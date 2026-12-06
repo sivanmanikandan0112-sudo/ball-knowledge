@@ -4,7 +4,7 @@ A brand-new, lesser-known NFL stat every day. Guess first, then learn what the s
 
 - **Launch set**: 40 stats in the Archive from day one, covering 11 categories: QBs, RBs, WRs, TEs, offensive line, defensive line, linebackers, defensive backs, team offense, team defense, teams overall.
 - **Daily releases**: a stat that has never been on the site, every day in season (September to mid-February) and Monday/Wednesday/Friday in the offseason. Each comes from the queue in `pipeline/stats_def.py`.
-- **Pages**: Today (newest daily stat), Archive (every released stat, filterable by category), Compare, About.
+- **Pages**: Today (newest daily stat), Archive (every released stat, filterable by category), Compare (players or teams from any season), About. Every stat page has a season picker, a league trend chart back to the first season the stat can be measured, a player/team-by-year lookup and the best seasons ever.
 
 This is a standalone project. It is not part of League HQ and shares no code, repo or deploy with it.
 
@@ -43,6 +43,10 @@ nflverse GitHub releases ──► pipeline/build.py ──► site/data/*.json 
   - State lives in `site/data/cards/index.json`.
 - **Cards**: `site/data/cards/<id>.json` holds the guess-first question (4 options, distractors drawn from regulars) and a snapshot of the numbers on release day. `site/data/stats/<id>.json` always has the latest numbers.
 - **Queue**: 69 stats are queued after launch day, spread round-robin across all 11 categories. That covers a daily release every day through 13 February 2027. The offseason (3 a week) then needs about 80 more by September. The build prints a GitHub warning when fewer than 7 queued stats remain.
+- **History**: `pipeline/history.py` computes every stat for every past season back to 1999 (Next Gen Stats from 2016, FTN from 2022). Its output is committed in `pipeline/history/`, because past seasons never change.
+  - The daily build copies the history of released stats into `site/data/history/`.
+  - A season is kept only when the stat's inputs were really recorded that year. `FIRST_SEASON` in `history.py` pins later start years where older data is patchy. For example, per-target stats start in 2009 because earlier play-by-play mostly logs the receiver only on completions.
+  - Once a season ends, run `python3 pipeline/history.py --from <season> --to <season>` and commit `pipeline/history/`. The build prints a GitHub warning when this is overdue.
 - **`.github/workflows/daily.yml`**: runs every day at 14:00 UTC. It builds the data, commits it (so the archive persists) and deploys to GitHub Pages.
   - Not active until the repo is pushed to GitHub and Pages is set to "GitHub Actions".
 

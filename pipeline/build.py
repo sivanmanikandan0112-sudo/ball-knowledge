@@ -48,6 +48,7 @@ from stats_def import CATEGORIES, CATEGORY_POSITION, SOURCES, STATS
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "site" / "data"
+HISTORY = ROOT / "pipeline" / "history"
 TZ = ZoneInfo("America/New_York")
 QUEUE_WARN = 7          # warn when fewer queued stats than this remain
 OFFSEASON_DAYS = (0, 2, 4)  # Mon, Wed, Fri
@@ -249,12 +250,15 @@ def compute_all(f, season):
     week = int(pbp.week.max())
     cx = Ctx(f["players"])
 
-    ftn = f["ftn"].rename(columns={"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"})
+    has_ftn = f.get("ftn") is not None  # FTN charting starts in 2022; older seasons have none
+    ftn = f["ftn"] if has_ftn else pd.DataFrame({c: pd.Series(dtype="object") for c in SCHEMA["ftn"]})
+    ftn = ftn.rename(columns={"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"})
     ftn = ftn.drop(columns=["week"])
     pbp["play_id"] = pbp["play_id"].astype("int64")
     ftn["play_id"] = ftn["play_id"].astype("int64")
+    ftn["game_id"] = ftn["game_id"].astype(pbp["game_id"].dtype)
     fp = pbp.merge(ftn, on=["game_id", "play_id"], how="inner")
-    if len(fp) < 0.5 * len(pbp[pbp.play_type.isin(["pass", "run"])]):
+    if has_ftn and len(fp) < 0.5 * len(pbp[pbp.play_type.isin(["pass", "run"])]):
         raise PipelineError(
             f"FTN charting only matched {len(fp)} plays; the join keys may have changed."
         )
@@ -545,8 +549,8 @@ def compute_batch2(out, v):
     fdb = fdrop.dropna(subset=["epa"])
     out["qb_blitz_epa"] = mean_of(fdb[fdb.n_blitzers > 0], "id", "epa", max(25, 4 * week), dropback_team)
     g = fdb.dropna(subset=["id"]).groupby(["id", fdb.is_play_action == True]).epa  # noqa: E712
-    pa = g.mean().unstack()
-    cnt = g.size().unstack().fillna(0)
+    pa = g.mean().unstack().reindex(columns=[False, True])
+    cnt = g.size().unstack().reindex(columns=[False, True]).fillna(0)
     ok = (cnt.get(True, 0) >= max(15, 3 * week)) & (cnt.sum(axis=1) >= qb_min)
     a = pd.DataFrame({"value": (pa[True] - pa[False])[ok], "sample": cnt[True][ok].astype(int)})
     out["qb_pa_boost"] = cx.rows(a.dropna(), dropback_team)
@@ -903,6 +907,21 @@ def main():
     if len(empty) > len(STATS) // 3:
         raise PipelineError(f"Too many empty stats ({empty}); refusing to publish.")
 
+    # Past seasons (pipeline/history, built by history.py) for the year-by-year views.
+    past = {}
+    for s in STATS:
+        src = HISTORY / f"{s['id']}.json"
+        if src.exists():
+            h = json.loads(src.read_text())
+            h["seasons"] = {y: v for y, v in h["seasons"].items() if int(y) < season}
+            h["directions"] = s.get("directions", ["high", "low"])
+            past[s["id"]] = h
+        stats_out[s["id"]]["past_seasons"] = [int(y) for y in past.get(s["id"], {}).get("seasons", {})]
+    newest = max((int(y) for h in past.values() for y in h["seasons"]), default=None)
+    if newest is not None and newest < season - 1:
+        print(f"::warning::History stops at {newest}. Run pipeline/history.py --from {newest + 1} "
+              f"--to {season - 1} and commit pipeline/history/.")
+
     index_path = OUT / "cards" / "index.json"
     state = None if args.relaunch or not index_path.exists() else json.loads(index_path.read_text())
     released, new, queued_left = plan_releases(today, state, stats_out, args.relaunch)
@@ -927,10 +946,18 @@ def main():
     for old in stats_dir.glob("*.json"):  # never leak unreleased stats
         if old.stem != "index" and old.stem not in released_ids:
             old.unlink()
+    hist_dir = OUT / "history"
+    for sid in released_ids:
+        if sid in past and past[sid]["seasons"]:
+            write_json(hist_dir / f"{sid}.json", past[sid])
+    for old in hist_dir.glob("*.json"):  # same rule: nothing unreleased
+        if old.stem not in released_ids or not stats_out[old.stem]["past_seasons"]:
+            old.unlink()
     write_json(stats_dir / "index.json", {
         "stats": [dict({k: v for k, v in by_id[i].items()
                         if not k.startswith("q_") and k not in ("release", "directions")},
-                       n=len(stats_out[i]["rows"])) for i in released_ids],
+                       n=len(stats_out[i]["rows"]), past_seasons=stats_out[i]["past_seasons"])
+                  for i in released_ids],
     })
     write_json(OUT / "meta.json", {
         "built_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),

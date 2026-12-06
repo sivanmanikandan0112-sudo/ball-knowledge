@@ -360,3 +360,26 @@ table.board { width: 100%; border-collapse: collapse; font-size: 15px; }
   .pbar .fill, .cmp-track .fill, .dot { forced-color-adjust: none; }
   .option.is-answer, .option.is-wrong { border-width: 3px; }
 }
+
+/* ---- Through the years */
+.tl { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.tl-avg { stroke: var(--data-muted); }
+.tl-p { stroke: var(--data); }
+.tp { stroke: var(--surface); stroke-width: 2; }
+.tp-avg { fill: var(--data-muted); }
+.tp-p { fill: var(--data); }
+.tp.partial { fill: var(--surface); }
+.tp-avg.partial { stroke: var(--data-muted); }
+.tp-p.partial { stroke: var(--data); }
+.lbl-muted { fill: var(--ink-2); font-weight: 600; }
+.xhair { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; pointer-events: none; }
+.season-bar { display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: end; }
+.season-bar .field select { min-width: 12rem; }
+details.tbl { margin-top: 12px; }
+details.tbl summary { cursor: pointer; color: var(--accent); font-weight: 600; min-height: 28px; display: flex; align-items: center; }
+details.tbl[open] summary { margin-bottom: 8px; }
+.slot { border: 0; margin: 0; padding: 0; display: grid; gap: 6px; min-width: 0; }
+.slot legend { font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; padding: 0; margin-bottom: 4px; }
+.slot .field select { width: 100%; min-width: 0; }
+@media (forced-colors: active) { .tl-p, .tp-p { forced-color-adjust: none; } }
+.nowrap { white-space: nowrap; }

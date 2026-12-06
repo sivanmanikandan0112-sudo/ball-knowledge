@@ -11,6 +11,7 @@
     MIN: "Minnesota Vikings", NE: "New England Patriots", NO: "New Orleans Saints", NYG: "New York Giants",
     NYJ: "New York Jets", PHI: "Philadelphia Eagles", PIT: "Pittsburgh Steelers", SEA: "Seattle Seahawks",
     SF: "San Francisco 49ers", TB: "Tampa Bay Buccaneers", TEN: "Tennessee Titans", WAS: "Washington Commanders",
+    OAK: "Oakland Raiders", SD: "San Diego Chargers", STL: "St. Louis Rams",
   };
   const PLAYER_WORD = {
     qb: "QBs", rb: "running backs", wr: "receivers", te: "tight ends", ol: "offensive linemen",
@@ -329,11 +330,249 @@
     cleanup.push(() => ro.disconnect());
   }
 
+
+  // ---------------------------------------------------------------- history (past seasons)
+  const seasonNote = (stat) => stat.past ? `Season ${stat.season}, full season` : `Season ${stat.season}, through week ${stat.through_week}`;
+
+  async function getHistory(def) {
+    if (!def.past_seasons || !def.past_seasons.length) return null;
+    try { return await getJSON(`data/history/${def.id}.json`); } catch (e) { return null; }
+  }
+  // A past season shaped like data/stats/<id>.json.
+  function histStat(def, h, season) {
+    const s = h && h.seasons[String(season)];
+    if (!s) return null;
+    const rows = s.rows.map((a) => {
+      const o = {};
+      h.cols.forEach((c, i) => { if (a[i] != null) o[c] = a[i]; });
+      return o;
+    });
+    return Object.assign({}, def, { season: +season, through_week: s.week, avg: s.avg, rows, past: true, directions: h.directions });
+  }
+  // Every season of a stat, oldest first, the current season last.
+  function allSeasons(cur, h) {
+    const list = h ? Object.keys(h.seasons).map((y) => histStat(cur, h, y)) : [];
+    if (h) cur.directions = h.directions;
+    list.push(cur);
+    return list;
+  }
+  function entityList(seasons, stat) {
+    const m = new Map();
+    for (const s of seasons) for (const r of s.rows) m.set(r.id, r); // the latest season wins
+    const isTeam = stat.entity === "team";
+    return [...m.values()].map((r) => ({
+      id: r.id,
+      name: isTeam ? teamName(r.id) : r.name,
+      label: isTeam ? teamName(r.id) : `${r.name} (${[r.pos, r.team].filter(Boolean).join(", ")})`,
+    })).sort((a, b) => a.label.localeCompare(b.label));
+  }
+
+  function trendChart(el, seasons, stat, pick) {
+    const W = Math.max(300, Math.round(el.clientWidth || 600));
+    const H = 260, padL = 56, top = 26, axisY = H - 30;
+    // Direct labels sit in a right-hand margin, clear of the lines.
+    const labelW = (t) => Math.min(130, 7 * t.length + 10);
+    const narrow = W < 520; // phones: the legend names the lines, so skip margin labels
+    const padR = narrow ? 14 : Math.max(labelW("League avg"), pick ? labelW(pick.name) : 0) + 4;
+    const first = seasons[0].season, last = seasons[seasons.length - 1].season;
+    const avgPts = seasons.map((s) => ({ season: s.season, v: s.avg, s }));
+    const pPts = pick ? seasons.map((s) => {
+      const r = s.rows.find((x) => x.id === pick.id);
+      return r ? { season: s.season, v: r.value, r, s } : null;
+    }).filter(Boolean) : [];
+    const vals = avgPts.map((q) => q.v).concat(pPts.map((q) => q.v));
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    if (lo === hi) { lo -= Math.abs(lo) * 0.1 || 1; hi += Math.abs(hi) * 0.1 || 1; }
+    const ticks = niceTicks(lo, hi, 4);
+    const tStep = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
+    if (ticks[ticks.length - 1] < hi) ticks.push(+(ticks[ticks.length - 1] + tStep).toFixed(10));
+    if (ticks[0] > lo) ticks.unshift(+(ticks[0] - tStep).toFixed(10));
+    lo = ticks[0]; hi = ticks[ticks.length - 1];
+    const x = (yr) => padL + (last === first ? 0.5 : (yr - first) / (last - first)) * (W - padL - padR);
+    const y = (v) => axisY - ((v - lo) / (hi - lo || 1)) * (axisY - top);
+    const path = (pts) => {
+      let d = "", prev = null;
+      for (const q of pts) { d += `${prev !== null && q.season === prev + 1 ? "L" : "M"}${x(q.season).toFixed(1)},${y(q.v).toFixed(1)}`; prev = q.season; }
+      return d;
+    };
+    const span = last - first;
+    const maxLabels = W < 480 ? 5 : 9;
+    const step = [1, 2, 5, 10].find((k) => span / k < maxLabels) || 10;
+    const label = pick ? `, with ${pick.name}'s line` : "";
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(
+      `Line chart of the league average ${stat.name.toLowerCase()} each season from ${first} to ${last}${label}. The table under the chart lists every season.`
+    )}">`;
+    for (const t of ticks) {
+      svg += `<line class="grid-line" x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}"/>`;
+      svg += `<text class="tick" x="${padL - 8}" y="${y(t) + 4}" text-anchor="end">${esc(fv(stat, t))}</text>`;
+    }
+    for (let yr = first; yr <= last; yr++) {
+      if ((yr - first) % step === 0) {
+        svg += `<text class="tick" x="${x(yr)}" y="${axisY + 18}" text-anchor="middle">${yr}</text>`;
+      }
+    }
+    svg += `<line class="axis-line" x1="${padL}" x2="${W - padR}" y1="${axisY}" y2="${axisY}"/>`;
+    svg += `<line class="xhair" data-xhair x1="0" x2="0" y1="${top - 6}" y2="${axisY}" visibility="hidden"/>`;
+    svg += `<path class="tl tl-avg" d="${path(avgPts)}"/>`;
+    if (pPts.length) svg += `<path class="tl tl-p" d="${path(pPts)}"/>`;
+    const dots = (pts, cls) => pts.map((q) => `<circle class="tp ${cls}${q.s.past ? "" : " partial"}" cx="${x(q.season).toFixed(1)}" cy="${y(q.v).toFixed(1)}" r="${narrow ? 4 : 4.5}"/>`).join("");
+    svg += dots(avgPts, "tp-avg") + dots(pPts, "tp-p");
+    // Direct labels in the right margin at each line's last value, nudged apart.
+    const ends = [{ q: avgPts[avgPts.length - 1], t: "League avg", muted: true }];
+    if (pPts.length) ends.push({ q: pPts[pPts.length - 1], t: pick.name });
+    ends.forEach((e) => { e.y = y(e.q.v) + 4; });
+    if (ends.length === 2 && Math.abs(ends[0].y - ends[1].y) < 16) {
+      const [a, b] = ends[0].y <= ends[1].y ? [ends[0], ends[1]] : [ends[1], ends[0]];
+      const mid = (a.y + b.y) / 2;
+      a.y = mid - 8; b.y = mid + 8;
+    }
+    for (const e of narrow ? [] : ends) {
+      if (e.q.season < last) {
+        // A line that stopped before this season (retired, moved position): label its end.
+        const ex = x(e.q.season), anchor = ex > W - padR - 100 ? "end" : "start";
+        svg += `<text class="lbl" x="${anchor === "end" ? ex - 8 : ex + 8}" y="${Math.max(12, y(e.q.v) - 8)}" text-anchor="${anchor}">${esc(e.t)}</text>`;
+        continue;
+      }
+      let t = e.t;
+      while (t.length > 3 && 7 * t.length + 10 > padR) t = t.slice(0, -2);
+      if (t !== e.t) t = t.trimEnd() + "…";
+      const ty = Math.max(12, Math.min(axisY - 2, e.y));
+      svg += `<text class="lbl${e.muted ? " lbl-muted" : ""}" x="${W - padR + 10}" y="${ty}">${esc(t)}</text>`;
+    }
+    svg += `</svg>`;
+    el.innerHTML = svg;
+
+    const svgEl = el.querySelector("svg"), xh = svgEl.querySelector("[data-xhair]");
+    svgEl.addEventListener("pointermove", (e) => {
+      const b = svgEl.getBoundingClientRect(), sc = b.width / W;
+      const mx = (e.clientX - b.left) / sc;
+      let best = avgPts[0];
+      for (const q of avgPts) if (Math.abs(x(q.season) - mx) < Math.abs(x(best.season) - mx)) best = q;
+      xh.setAttribute("x1", x(best.season)); xh.setAttribute("x2", x(best.season)); xh.setAttribute("visibility", "visible");
+      const s = best.s, pq = pPts.find((q) => q.season === best.season);
+      let html = `<strong>${best.season}${s.past ? "" : " (so far)"}</strong><br>League average ${esc(fv(stat, s.avg))} · ${s.rows.length} qualifiers`;
+      if (pick) html += `<br>${esc(pick.name)}: ${pq ? `${esc(fv(stat, pq.v))} · rank ${pq.r.rank} of ${s.rows.length}` : "didn't qualify"}`;
+      showTip(e, html);
+    });
+    svgEl.addEventListener("pointerleave", () => { hideTip(); xh.setAttribute("visibility", "hidden"); });
+  }
+
+  function yearsBlock(stat, seasons) {
+    const isTeam = stat.entity === "team";
+    const first = seasons[0].season;
+    const highOnly = stat.directions && stat.directions.length === 1;
+    return `<div class="card" data-years-card>
+      <h2 class="section-title" tabindex="-1" data-years-h>Through the years</h2>
+      <p class="muted small" style="margin-bottom:12px">The league average every season since ${first}, when the data first allows it (${seasons.length} seasons). Add a ${isTeam ? "team" : "player"} to see their line.${seasons[seasons.length - 1].past ? "" : ` The ${seasons[seasons.length - 1].season} point is the season so far.`}</p>
+      <div class="filters">
+        <label class="field">${isTeam ? "Team" : "Player"}
+          <input type="search" list="yr-list" data-yr-q placeholder="Start typing a name" autocomplete="off">
+        </label>
+        <button type="button" class="btn secondary" data-yr-clear>Clear</button>
+      </div>
+      <datalist id="yr-list"></datalist>
+      <div class="chart-wrap" data-trend></div>
+      <div class="chart-key" data-trend-key></div>
+      <details class="tbl"><summary>Show every season as a table</summary><div class="table-scroll" data-trend-table></div></details>
+      <div data-career aria-live="polite"></div>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Best seasons ever</h2>
+      <p class="muted small" style="margin-bottom:12px">Every qualifying ${isTeam ? "team" : "player"} season since ${first}${seasons[seasons.length - 1].past ? "" : `, including ${seasons[seasons.length - 1].season} so far`}.</p>
+      ${highOnly ? "" : `<fieldset class="seg"><legend class="visually-hidden">Order</legend>
+        <label><input type="radio" name="best" value="high" checked><span>Highest</span></label>
+        <label><input type="radio" name="best" value="low"><span>Lowest</span></label>
+      </fieldset>`}
+      <div class="table-scroll" data-best></div>
+    </div>`;
+  }
+
+  function mountYears(stat, seasons) {
+    const card = main.querySelector("[data-years-card]");
+    if (!card) return;
+    const isTeam = stat.entity === "team";
+    const ents = entityList(seasons, stat);
+    card.querySelector("#yr-list").innerHTML = ents.map((e) => `<option value="${esc(e.label)}"></option>`).join("");
+    const input = card.querySelector("[data-yr-q]"), clear = card.querySelector("[data-yr-clear]");
+    const chartEl = card.querySelector("[data-trend]"), keyEl = card.querySelector("[data-trend-key]");
+    const tableEl = card.querySelector("[data-trend-table]"), careerEl = card.querySelector("[data-career]");
+    const cur = seasons[seasons.length - 1];
+    let pick = cur.rows[0] ? ents.find((e) => e.id === cur.rows[0].id) || null : null;
+    if (pick) input.value = pick.label;
+
+    function draw() {
+      trendChart(chartEl, seasons, stat, pick);
+      const line = (v) => `<i style="width:16px;height:3px;border-radius:2px;background:var(${v})"></i>`;
+      keyEl.innerHTML = `<span class="k">${line("--data-muted")}League average</span>${pick ? `<span class="k">${line("--data")}${esc(pick.name)}</span>` : ""}<span class="k"><i style="background:var(--surface);box-shadow:inset 0 0 0 2px var(--ink-2)"></i>Season in progress</span>`;
+      const rowsNewest = seasons.slice().reverse();
+      tableEl.innerHTML = `<table class="board"><caption class="visually-hidden">${esc(stat.name)}, league average by season</caption>
+        <thead><tr><th scope="col">Season</th><th scope="col" class="num">League average</th><th scope="col">Leader</th>${pick ? `<th scope="col" class="num">${esc(pick.name)}</th>` : ""}<th scope="col" class="num">Qualifiers</th></tr></thead>
+        <tbody>${rowsNewest.map((s) => {
+          const lead = s.rows[0], pr = pick && s.rows.find((r) => r.id === pick.id);
+          return `<tr><td>${s.season}${s.past ? "" : " (so far)"}</td><td class="num">${esc(fv(stat, s.avg))}</td>
+            <td>${lead ? `${esc(who(lead, stat).name)}, ${esc(fv(stat, lead.value))}` : "–"}</td>
+            ${pick ? `<td class="num">${pr ? `${esc(fv(stat, pr.value))} <span class="muted small">(${ordinal(pr.rank)})</span>` : `<span class="muted">–</span>`}</td>` : ""}
+            <td class="num">${s.rows.length}</td></tr>`;
+        }).join("")}</tbody></table>`;
+      if (!pick) { careerEl.innerHTML = ""; return; }
+      const career = rowsNewest.map((s) => ({ s, r: s.rows.find((r) => r.id === pick.id) })).filter((c) => c.r);
+      careerEl.innerHTML = `<h3 class="group-h">${esc(pick.name)}, season by season</h3>
+        <div class="table-scroll"><table class="board">
+          <caption class="visually-hidden">${esc(pick.name)}: ${esc(stat.name)} by season</caption>
+          <thead><tr><th scope="col">Season</th>${isTeam ? "" : `<th scope="col">Team</th>`}<th scope="col" class="num">${esc(stat.name)}</th><th scope="col">Rank</th><th scope="col">Percentile</th><th scope="col" class="num col-sample">Sample</th></tr></thead>
+          <tbody>${career.map(({ s, r }) => `<tr>
+            <td><a href="#/stat/${esc(stat.id)}${s.past ? `?season=${s.season}` : ""}">${s.season}</a>${s.past ? "" : ` <span class="muted small">so far</span>`}</td>
+            ${isTeam ? "" : `<td>${esc(r.team || "–")}</td>`}
+            <td class="num"><strong>${esc(fv(stat, r.value))}</strong></td>
+            <td class="nowrap">${r.rank} of ${s.rows.length}</td>
+            <td><div class="pbar"><div class="track" aria-hidden="true"><div class="fill" style="width:${Math.max(2, r.pct)}%"></div></div><span class="pt"><span class="visually-hidden">Higher than </span>${r.pct}<span class="visually-hidden"> percent of qualifiers</span><span aria-hidden="true">%</span></span></div></td>
+            <td class="num col-sample muted small">${esc(sampleText(stat, r))}</td></tr>`).join("")}</tbody>
+        </table></div>
+        ${career.length < seasons.length ? `<p class="muted small" style="margin-top:8px">Seasons where ${esc(pick.name)} didn't qualify are left out.</p>` : ""}`;
+    }
+    function choose(final) {
+      const v = input.value.trim().toLowerCase();
+      if (!v) return;
+      let e = ents.find((x) => x.label.toLowerCase() === v) || ents.find((x) => x.name.toLowerCase() === v);
+      if (!e && final) e = ents.find((x) => x.label.toLowerCase().startsWith(v)) || ents.find((x) => x.label.toLowerCase().includes(v));
+      if (e && (!pick || e.id !== pick.id)) { pick = e; input.value = e.label; draw(); }
+    }
+    input.addEventListener("input", () => choose(false));
+    input.addEventListener("change", () => choose(true));
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); choose(true); } });
+    clear.addEventListener("click", () => { pick = null; input.value = ""; draw(); input.focus(); });
+
+    let t;
+    const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(() => trendChart(chartEl, seasons, stat, pick), 120); });
+    ro.observe(chartEl);
+    cleanup.push(() => ro.disconnect());
+    draw();
+
+    // Best seasons ever
+    const bestEl = main.querySelector("[data-best]");
+    function best(dir) {
+      const all = [];
+      for (const s of seasons) for (const r of s.rows) all.push({ s, r });
+      all.sort((a, b) => (dir === "high" ? b.r.value - a.r.value : a.r.value - b.r.value) || b.r.sample - a.r.sample);
+      const top = all.slice(0, 10);
+      bestEl.innerHTML = `<table class="board"><caption class="visually-hidden">${esc(stat.name)}: ${dir === "high" ? "highest" : "lowest"} single seasons</caption>
+        <thead><tr><th scope="col" class="rank">#</th><th scope="col">${isTeam ? "Team" : "Player"}</th><th scope="col">Season</th><th scope="col" class="num">${esc(stat.name)}</th><th scope="col" class="num col-sample">Sample</th></tr></thead>
+        <tbody>${top.map(({ s, r }, i) => {
+          const w = who(r, stat);
+          return `<tr><td class="rank">${i + 1}</td><td class="who-cell"><strong>${esc(w.name)}</strong><span>${esc(w.sub)}</span></td>
+            <td><a href="#/stat/${esc(stat.id)}${s.past ? `?season=${s.season}` : ""}">${s.season}</a>${s.past ? "" : ` <span class="muted small">so far</span>`}</td>
+            <td class="num"><strong>${esc(fv(stat, r.value))}</strong></td><td class="num col-sample muted small">${esc(sampleText(stat, r))}</td></tr>`;
+        }).join("")}</tbody></table>`;
+    }
+    main.querySelectorAll('input[name="best"]').forEach((r) => r.addEventListener("change", () => best(r.value)));
+    best("high");
+  }
+
   // ---------------------------------------------------------------- shared blocks
   function explainer(stat, sources) {
     const src = sources[stat.source];
     return `<div class="card">
-      <p class="eyebrow"><span class="chip">${esc(CATS[stat.cat] || stat.cat)}</span><span>Season ${stat.season}, through week ${stat.through_week}</span></p>
+      <p class="eyebrow"><span class="chip">${esc(CATS[stat.cat] || stat.cat)}</span><span>${esc(seasonNote(stat))}</span></p>
       <h2 class="stat-name">${esc(stat.name)}</h2>
       <p class="lede">${esc(stat.what)}</p>
       <p class="direction">${esc(DIRECTION[stat.higher])}</p>
@@ -551,7 +790,7 @@
         ${leaderboard(stat)}
         <div class="row-actions">
           ${compareLink}
-          <a class="btn secondary" href="#/stat/${esc(stat.id)}">Latest numbers</a>
+          <a class="btn secondary" href="#/stat/${esc(stat.id)}">Latest numbers and history</a>
           <button type="button" class="btn secondary" data-share>Copy my result</button>
         </div>
         <p class="muted small">This card shows the numbers from ${esc(prettyDate(card.date))} (data through week ${stat.through_week}). "Latest numbers" updates daily.</p>`;
@@ -583,26 +822,55 @@
     focusMain();
   }
 
-  async function viewStat(id) {
+  async function viewStat(id, params, keepFocus) {
     const meta = await getJSON("data/meta.json");
-    let stat;
-    try { stat = await getJSON(`data/stats/${id}.json`); } catch (e) { return notFound("That stat hasn't been released yet."); }
-    setTitle(stat.name);
+    let cur;
+    try { cur = await getJSON(`data/stats/${id}.json`); } catch (e) { return notFound("That stat hasn't been released yet."); }
+    const hist = await getHistory(cur);
+    const seasons = allSeasons(cur, hist);
+    const want = +((params && params.get("season")) || 0);
+    const stat = seasons.find((s) => s.season === want) || cur;
+    setTitle(stat.past ? `${stat.name}, ${stat.season}` : stat.name);
     const top3 = stat.rows.slice(0, 3).map((r) => r.id);
+    const cmpIds = top3.map((i) => (stat.past ? `${i}@${stat.season}` : i)).join(",");
+    const newestFirst = seasons.slice().reverse();
+    const picker = seasons.length > 1 ? `<div class="card season-bar">
+        <label class="field">Season
+          <select data-season>${newestFirst.map((s) => `<option value="${s.season}" ${s.season === stat.season ? "selected" : ""}>${s.season}${s.past ? "" : " (this season)"}</option>`).join("")}</select>
+        </label>
+        <p class="muted small">Measurable since ${seasons[0].season}. <button type="button" class="linkbtn" data-jump>See how it has changed</button></p>
+      </div>` : "";
     main.innerHTML = `<div class="stack">
-      <h1 class="visually-hidden">${esc(stat.name)}: latest numbers</h1>
+      <h1 class="visually-hidden">${esc(stat.name)}: ${stat.past ? `${stat.season} season` : "latest numbers"}</h1>
       ${explainer(stat, meta.sources)}
-      <div class="card"><h2 class="section-title">The numbers</h2>${tiles(stat)}</div>
+      ${picker}
+      <div class="card"><h2 class="section-title">The numbers${stat.past ? `, ${stat.season}` : ""}</h2>${tiles(stat)}</div>
       ${chartBlock(stat, { ids: top3, idsLabel: "Top 3" })}
       ${leaderboard(stat)}
+      ${seasons.length > 1 ? yearsBlock(stat, seasons) : `<div class="card"><h2 class="section-title">Through the years</h2><p class="muted">The data behind this stat starts in ${cur.season}, so there are no earlier seasons to compare yet.</p></div>`}
       <div class="row-actions">
-        <a class="btn" href="#/compare?g=${stat.entity === "team" ? "teams" : stat.cat}&ids=${encodeURIComponent(top3.join(","))}">Compare the top 3</a>
+        <a class="btn" href="#/compare?g=${stat.entity === "team" ? "teams" : stat.cat}&ids=${encodeURIComponent(cmpIds)}">Compare the top 3</a>
         <a class="btn secondary" href="#/card/${esc(stat.id)}">Play this stat's question</a>
       </div>
     </div>`;
     mountChart(stat, { ids: top3, label: stat.rows[0] && stat.rows[0].id });
     mountLeaderboard(stat);
-    focusMain();
+    if (seasons.length > 1) mountYears(cur, seasons);
+    const sel = main.querySelector("[data-season]");
+    if (sel) {
+      sel.addEventListener("change", () => {
+        const v = +sel.value;
+        const qs = v === cur.season ? "" : `season=${v}`;
+        history.replaceState(null, "", `#/stat/${id}${qs ? "?" + qs : ""}`);
+        viewStat(id, new URLSearchParams(qs), true);
+      });
+      main.querySelector("[data-jump]").addEventListener("click", () => {
+        const h = main.querySelector("[data-years-h]");
+        h.scrollIntoView({ block: "start" });
+        h.focus({ preventScroll: true });
+      });
+    }
+    if (keepFocus && sel) sel.focus(); else focusMain();
   }
 
   async function viewArchive(params, keepFocus) {
@@ -652,6 +920,8 @@
 
   async function viewCompare(params) {
     const idx = await getJSON("data/stats/index.json");
+    const meta = await getJSON("data/meta.json");
+    const CUR = meta.season;
     setTitle("Compare");
     // Groups: each player category with at least two released stats, plus all team stats together.
     const groups = {};
@@ -662,12 +932,16 @@
     groups.teams = { label: "Teams", stats: idx.stats.filter((s) => s.entity === "team"), team: true };
     const keys = Object.keys(groups);
     let group = keys.includes(params.get("g")) ? params.get("g") : keys[0];
-    let ids = (params.get("ids") || "").split(",").filter(Boolean);
+    // Each slot is a player (or team) in a season: "id" means this season, "id@2015" a past one.
+    let slots = (params.get("ids") || "").split(",").filter(Boolean).slice(0, 3).map((t) => {
+      const [id, yr] = t.split("@");
+      return { id, season: +yr || CUR };
+    });
 
     main.innerHTML = `<div class="stack">
       <div class="card">
         <h1 class="stat-name">Compare side by side</h1>
-        <p class="lede muted">Pick up to three. Each bar is a percentile among qualifiers: a bar past the middle line means more than half of them are lower.</p>
+        <p class="lede muted">Pick up to three, from any season. Each bar is a percentile among that season's qualifiers: a bar past the middle line means more than half of them were lower.</p>
         <fieldset class="seg" style="margin-top:16px"><legend>Compare</legend>
           ${keys.map((g) => `<label><input type="radio" name="grp" value="${g}" ${g === group ? "checked" : ""}><span>${esc(groups[g].label)}</span></label>`).join("")}
         </fieldset>
@@ -678,62 +952,110 @@
 
     const pickersEl = main.querySelector("[data-pickers]");
     const out = main.querySelector("[data-cmp]");
+    const dataCache = new Map();
 
-    async function load() {
-      const defs = groups[group].stats;
-      const isTeam = groups[group].team;
-      const stats = await Promise.all(defs.map((d) => getJSON(`data/stats/${d.id}.json`)));
+    // All of a group's stats for one season: Map(stat id -> stat with rows).
+    function seasonData(defs, season) {
+      const key = `${group}:${season}`;
+      if (!dataCache.has(key)) {
+        dataCache.set(key, Promise.all(defs.map(async (d) => {
+          if (season === CUR) return getJSON(`data/stats/${d.id}.json`);
+          if (!(d.past_seasons || []).includes(season)) return null;
+          return histStat(d, await getHistory(d), season);
+        })).then((list) => new Map(list.filter(Boolean).map((st) => [st.id, st]))));
+      }
+      return dataCache.get(key);
+    }
+    function peopleIn(data, isTeam) {
       const people = new Map();
-      for (const st of stats) for (const r of st.rows) {
+      for (const st of data.values()) for (const r of st.rows) {
         const prev = people.get(r.id);
         if (!prev) people.set(r.id, { id: r.id, name: r.name, team: r.team, pos: r.pos, sample: r.sample, n: 1 });
         else { prev.n++; if (r.sample > prev.sample) prev.sample = r.sample; }
       }
-      const list = [...people.values()].filter((p) => isTeam || p.n >= Math.min(2, defs.length));
+      const need = Math.min(2, data.size);
+      const list = [...people.values()].filter((p) => isTeam || p.n >= need);
       list.sort((a, b) => (isTeam ? teamName(a.team).localeCompare(teamName(b.team)) : a.name.localeCompare(b.name)));
-      ids = ids.filter((id) => people.has(id)).slice(0, 3);
-      if (!ids.length) ids = [...list].sort((a, b) => b.n - a.n || b.sample - a.sample).slice(0, 2).map((p) => p.id);
+      return { list, map: new Map(list.map((p) => [p.id, p])) };
+    }
+
+    async function load() {
+      const defs = groups[group].stats;
+      const isTeam = groups[group].team;
+      const seasonsAvail = [...new Set([CUR, ...defs.flatMap((d) => d.past_seasons || [])])].sort((a, b) => b - a);
+      slots = slots.filter((sl) => seasonsAvail.includes(sl.season));
+      const curData = await seasonData(defs, CUR);
+      if (!slots.length) {
+        slots = peopleIn(curData, isTeam).list.slice().sort((a, b) => b.n - a.n || b.sample - a.sample).slice(0, 2).map((p) => ({ id: p.id, season: CUR }));
+      }
+      while (slots.length < 3) slots.push({ id: "", season: CUR });
+      const data = {};
+      async function ensure(season) { if (!data[season]) data[season] = await seasonData(defs, season); return data[season]; }
+      await Promise.all(slots.map((sl) => ensure(sl.season)));
+      for (const sl of slots) if (sl.id && !peopleIn(data[sl.season], isTeam).map.has(sl.id)) sl.id = "";
+
       const label = (p) => isTeam ? teamName(p.team) : `${p.name} (${p.team || "–"}${p.pos ? ", " + p.pos : ""})`;
-      pickersEl.innerHTML = [0, 1, 2].map((i) => `<label class="field"><span><span class="sw sw-${i + 1}" aria-hidden="true"></span> ${isTeam ? "Team" : "Player"} ${i + 1}</span>
-        <select data-slot="${i}"><option value="">${i < 2 ? "Choose…" : "None"}</option>${list.map((p) => `<option value="${esc(p.id)}" ${ids[i] === p.id ? "selected" : ""}>${esc(label(p))}</option>`).join("")}</select></label>`).join("");
-      pickersEl.querySelectorAll("select").forEach((sel) => sel.addEventListener("change", () => {
-        ids = [...pickersEl.querySelectorAll("select")].map((s) => s.value);
-        draw();
-        history.replaceState(null, "", `#/compare?g=${group}&ids=${encodeURIComponent(ids.filter(Boolean).join(","))}`);
+      const word = isTeam ? "Team" : "Player";
+      pickersEl.innerHTML = slots.map((sl, i) => `<fieldset class="slot"><legend><span class="sw sw-${i + 1}" aria-hidden="true"></span> ${word} ${i + 1}</legend>
+        <label class="field">Season <select data-yr="${i}">${seasonsAvail.map((y) => `<option value="${y}" ${y === sl.season ? "selected" : ""}>${y}${y === CUR ? " (this season)" : ""}</option>`).join("")}</select></label>
+        <label class="field">${word} <select data-slot="${i}"></select></label>
+      </fieldset>`).join("");
+
+      function fillSlot(i) {
+        const sel = pickersEl.querySelector(`[data-slot="${i}"]`);
+        const { list } = peopleIn(data[slots[i].season], isTeam);
+        sel.innerHTML = `<option value="">${i < 2 ? "Choose…" : "None"}</option>` + list.map((p) => `<option value="${esc(p.id)}" ${slots[i].id === p.id ? "selected" : ""}>${esc(label(p))}</option>`).join("");
+      }
+      slots.forEach((_, i) => fillSlot(i));
+      const saveHash = () => history.replaceState(null, "", `#/compare?g=${group}&ids=${encodeURIComponent(slots.filter((sl) => sl.id).map((sl) => (sl.season === CUR ? sl.id : `${sl.id}@${sl.season}`)).join(","))}`);
+      pickersEl.querySelectorAll("[data-yr]").forEach((sel) => sel.addEventListener("change", async () => {
+        const i = +sel.dataset.yr;
+        slots[i].season = +sel.value;
+        await ensure(slots[i].season);
+        if (!peopleIn(data[slots[i].season], isTeam).map.has(slots[i].id)) slots[i].id = "";
+        fillSlot(i); draw(); saveHash();
+      }));
+      pickersEl.querySelectorAll("[data-slot]").forEach((sel) => sel.addEventListener("change", () => {
+        slots[+sel.dataset.slot].id = sel.value; draw(); saveHash();
       }));
 
-      function statRows(st, chosen, nm) {
-        const byId = Object.fromEntries(st.rows.map((r) => [r.id, r]));
-        return `<section class="cmp-stat" aria-labelledby="h-${st.id}">
-          <div class="cmp-head"><h3 id="h-${st.id}"><a href="#/stat/${esc(st.id)}">${esc(st.name)}</a></h3><span class="hint">${esc(DIRECTION[st.higher])}</span></div>
+      function statRows(def, chosen, nm) {
+        return `<section class="cmp-stat" aria-labelledby="h-${def.id}">
+          <div class="cmp-head"><h3 id="h-${def.id}"><a href="#/stat/${esc(def.id)}">${esc(def.name)}</a></h3><span class="hint">${esc(DIRECTION[def.higher])}</span></div>
           ${chosen.map((c) => {
-            const r = byId[c.id];
-            if (!r) return `<div class="cmp-row na"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span><span class="cmp-track" aria-hidden="true"><span class="mid"></span></span><span class="val">Doesn't qualify</span></div>`;
+            const st = data[c.season].get(def.id);
+            const r = st && st.rows.find((x) => x.id === c.id);
+            const why = !st ? `Not measurable in ${c.season}` : "Doesn't qualify";
+            if (!r) return `<div class="cmp-row na"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span><span class="cmp-track" aria-hidden="true"><span class="mid"></span></span><span class="val">${why}</span></div>`;
             return `<div class="cmp-row"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span>
               <span class="cmp-track" aria-hidden="true"><span class="fill f${c.slot}" style="width:${Math.max(2, r.pct)}%"></span><span class="mid"></span></span>
-              <span class="val"><strong>${esc(fv(st, r.value))}</strong> <small>· ${r.pct === 0 ? "lowest" : r.pct === 100 ? "highest" : ordinal(r.pct) + " pct"}<span class="visually-hidden">ile, rank ${r.rank} of ${st.rows.length}</span></small></span></div>`;
+              <span class="val"><strong>${esc(fv(st, r.value))}</strong> <small>· ${r.pct === 0 ? "lowest" : r.pct === 100 ? "highest" : ordinal(r.pct) + " pct"}<span class="visually-hidden">ile, rank ${r.rank} of ${st.rows.length} in ${c.season}</span></small></span></div>`;
           }).join("")}
         </section>`;
       }
 
       function draw() {
-        const chosen = ids.map((id, i) => ({ id, slot: i + 1, p: people.get(id) })).filter((c) => c.id && c.p);
+        const chosen = slots.map((sl, i) => ({ id: sl.id, season: sl.season, slot: i + 1, p: sl.id && peopleIn(data[sl.season], isTeam).map.get(sl.id) })).filter((c) => c.p);
         if (!chosen.length) { out.innerHTML = `<p class="muted">Choose at least one ${isTeam ? "team" : "player"} above.</p>`; return; }
-        const nm = (c) => isTeam ? teamName(c.p.team) : c.p.name;
+        const showYear = chosen.some((c) => c.season !== CUR);
+        const nm = (c) => `${isTeam ? teamName(c.p.team) : c.p.name}${showYear ? `, ${c.season}` : ""}`;
         const legend = `<div class="legend" aria-hidden="true">${chosen.map((c) => `<span><i class="sw sw-${c.slot}"></i>${esc(nm(c))}</span>`).join("")}</div>`;
+        // Stats measurable for everyone chosen come first; "not measurable in 2007" rows sink.
+        const measured = (d) => chosen.filter((c) => data[c.season].has(d.id)).length;
+        const ordered = defs.map((d, i) => ({ d, i, m: measured(d) })).sort((a, b) => b.m - a.m || a.i - b.i).map((o) => o.d);
         if (!isTeam) {
-          out.innerHTML = `<h2 class="visually-hidden">Results</h2>${legend}${stats.map((st) => statRows(st, chosen, nm)).join("")}`;
+          out.innerHTML = `<h2 class="visually-hidden">Results</h2>${legend}${ordered.map((d) => statRows(d, chosen, nm)).join("")}`;
           return;
         }
         // Teams: one heading per category
-        const cats = Object.keys(CATS).filter((c) => stats.some((s) => s.cat === c));
-        out.innerHTML = `${legend}${cats.map((c) => `<h2 class="group-h">${esc(CATS[c])}</h2>${stats.filter((s) => s.cat === c).map((st) => statRows(st, chosen, nm)).join("")}`).join("")}`;
+        const cats = Object.keys(CATS).filter((c) => defs.some((s) => s.cat === c));
+        out.innerHTML = `${legend}${cats.map((c) => `<h2 class="group-h">${esc(CATS[c])}</h2>${ordered.filter((s) => s.cat === c).map((d) => statRows(d, chosen, nm)).join("")}`).join("")}`;
       }
       draw();
     }
 
     main.querySelectorAll('input[name="grp"]').forEach((r) => r.addEventListener("change", () => {
-      group = r.value; ids = [];
+      group = r.value; slots = [];
       history.replaceState(null, "", `#/compare?g=${group}`);
       load();
     }));
@@ -752,6 +1074,8 @@
       <p>The site opened with a launch set covering ${Object.keys(meta.categories).length} categories: ${esc(Object.values(meta.categories).join(", "))}. Those live in the archive.</p>
       <p>After that, a stat that has never been on the site is released every day during the season (September to the Super Bowl), and on Mondays, Wednesdays and Fridays in the offseason. New releases can come from any category.</p>
       <p>Each card keeps the numbers from the day it was released. Every stat also has a "latest numbers" page that updates daily.</p>
+      <h2>Past seasons</h2>
+      <p>Every stat page goes back as far as the data allows: play-by-play and player stats to 1999, Next Gen Stats to 2016 and FTN charting to 2022. Some stats start later because older play-by-play didn't record what they need (for example, before 2009 the intended receiver is mostly logged only on completions). Teams are listed under today's names and abbreviations in every season.</p>
       <h2>Qualifiers</h2>
       <p>Small samples produce silly leaders, so only players with enough plays are ranked. Next Gen Stats uses its own season qualifiers. For the other stats the minimum grows each week (for example, 15 dropbacks per week played for quarterbacks), and defenders must be regulars with a minimum number of games and tackles.</p>
       <h2>What free data can't show</h2>
@@ -791,7 +1115,7 @@
       const id = /^[a-z0-9_]+$/.test(parts[1] || "") ? parts[1] : null;
       if (section === "today" || section === "day") await viewCard(null, true);
       else if (section === "card" && id) await viewCard(id, false);
-      else if (section === "stat" && id) await viewStat(id);
+      else if (section === "stat" && id) await viewStat(id, params);
       else if (section === "archive") await viewArchive(params);
       else if (section === "compare") await viewCompare(params);
       else if (section === "about") await viewAbout();
