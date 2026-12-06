@@ -52,7 +52,9 @@ nflverse GitHub releases ──► pipeline/build.py ──► site/data/*.json 
 
 ## Play lessons
 
-`#/plays` releases one play lesson a day, on the same schedule as the stats (daily during
+Today has two subtabs, the daily stat (`#/`) and the daily play (`#/today/play`). Archive
+has the same pair: stats (`#/archive`) and plays (`#/archive/plays`). Old `#/plays` links
+redirect. One play lesson is released a day, on the same schedule as the stats (daily during
 the season, Monday/Wednesday/Friday in the offseason). Each lesson pairs an offensive play
 with a defense and teaches both sides. Days alternate between an offense day and a defense
 day. The visitor answers a question about the key read, then steps through an animated

@@ -147,6 +147,23 @@ p { margin: 0; }
 }
 
 /* ---------- Layout bits ---------- */
+/* Subtabs under Today and Archive: links styled as an underlined tab row */
+.subtabs ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.subtabs li { flex: 1 1 0; }
+.subtabs a {
+  display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 12px;
+  color: var(--ink-2); text-decoration: none; font-weight: 700; font-size: 16px;
+  border-bottom: 3px solid transparent; margin-bottom: -1px; border-radius: 10px 10px 0 0;
+}
+.subtabs a:hover { color: var(--ink); background: var(--surface-2); }
+.subtabs a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--accent); }
+.subtabs a:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.subtab-n {
+  font-size: 13px; font-weight: 700; min-width: 24px; padding: 1px 7px; border-radius: 999px;
+  background: var(--surface-2); color: var(--ink-2); font-variant-numeric: tabular-nums;
+}
+.subtabs a[aria-current="page"] .subtab-n { background: var(--accent-soft); color: var(--ink); }
+@media (max-width: 560px) { .subtabs a { font-size: 15px; padding: 10px 6px; } }
 main { padding-top: 28px; padding-bottom: 48px; outline: none; }
 .loading, .error { padding: 40px 0; color: var(--ink-2); }
 .error { color: var(--bad); }

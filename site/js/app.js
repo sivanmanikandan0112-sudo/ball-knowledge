@@ -686,6 +686,18 @@
     return n;
   }
 
+  // ---------------------------------------------------------------- subtabs
+  // Today and Archive each have two subtabs. They're plain links (each has its own
+  // address), so they work with the back button, bookmarks and screen readers.
+  function subtabs(group, cur, counts) {
+    const tabs = group === "today"
+      ? [["stat", "#/", "Daily stat"], ["play", "#/today/play", "Daily play"]]
+      : [["stats", "#/archive", "Stats"], ["plays", "#/archive/plays", "Plays"]];
+    const c = counts || {};
+    return `<nav class="subtabs" aria-label="${group === "today" ? "Today" : "Archive"}"><ul>${tabs.map(([k, href, label]) =>
+      `<li><a href="${href}"${k === cur ? ' aria-current="page"' : ""}>${label}${c[k] != null ? ` <span class="subtab-n">${c[k]}</span>` : ""}</a></li>`).join("")}</ul></nav>`;
+  }
+
   // ---------------------------------------------------------------- views
   async function viewCard(id, asToday) {
     const { idx, daily } = await releases();
@@ -712,6 +724,7 @@
     }
 
     main.innerHTML = `<div class="stack">
+      ${asToday ? subtabs("today", "stat") : ""}
       <div class="card">
         ${banner}
         <p class="eyebrow"><span class="chip">${esc(label)}</span><span>${esc(when)}</span><span>${esc(CATS[stat.cat])}</span></p>
@@ -723,11 +736,9 @@
         <div class="row-actions" data-skip-wrap style="margin-top:8px"><button type="button" class="linkbtn" data-skip>Skip the guess and show me</button></div>
       </div>
       <div data-reveal></div>
-      ${asToday ? `<div class="card cta"><h2 class="section-title">Keep going</h2><p class="muted">${idx.released.length} stats are in the archive so far, across ${Object.keys(CATS).length} categories from quarterbacks to whole-team trends. Every one has a question to guess.</p><p style="margin-top:12px"><a class="btn" href="#/archive">Explore the archive</a></p></div>
-      <div data-today-play></div>` : ""}
+      ${asToday ? `<div class="card cta"><h2 class="section-title">Keep going</h2><p class="muted">${idx.released.length} stats are in the archive so far, across ${Object.keys(CATS).length} categories from quarterbacks to whole-team trends. Every one has a question to guess.</p><p style="margin-top:12px"><a class="btn" href="#/archive">Explore the archive</a></p></div>` : ""}
     </div>`;
 
-    if (asToday) todayPlayCard(main.querySelector("[data-today-play]"));
     const optsEl = main.querySelector("[data-options]");
     const rowById = Object.fromEntries(stat.rows.map((r) => [r.id, r]));
 
@@ -824,19 +835,6 @@
     focusMain();
   }
 
-  async function todayPlayCard(el) {
-    try {
-      const { plays } = await playsIndex();
-      const p = plays[plays.length - 1];
-      if (!p || !el.isConnected) return;
-      const a = (store.read().plays || {})[p.id];
-      const fresh = p.date === todayET();
-      el.innerHTML = `<div class="card cta"><h2 class="section-title">${fresh ? "Today's play" : "Latest play"}: ${esc(p.title)}</h2>
-        <p class="muted">${esc(SIDE_DAY[p.side])}. Guess the key read, then watch the play unfold step by step.${a ? (a.pick ? (a.correct ? " You got this one." : " You missed this one.") : " You skipped the guess.") : ""}</p>
-        <p style="margin-top:12px"><a class="btn${a ? " secondary" : ""}" href="#/plays">${a ? "See it again" : "Play it"}</a> <a class="btn secondary" href="#/plays/all">All play lessons</a></p></div>`;
-    } catch (e) { /* plays are optional on this page */ }
-  }
-
   async function viewStat(id, params, keepFocus) {
     const meta = await getJSON("data/meta.json");
     let cur;
@@ -891,7 +889,7 @@
   async function viewArchive(params, keepFocus) {
     const { idx, daily } = await releases();
     const defs = Object.fromEntries((await getJSON("data/stats/index.json")).stats.map((s) => [s.id, s]));
-    setTitle("Archive");
+    setTitle("Archived stats");
     const ans = store.read().answers;
     const cat = CATS[params.get("cat")] ? params.get("cat") : "";
     const counts = {};
@@ -908,10 +906,12 @@
     const dailyShown = shown.filter((r) => r.kind === "daily").sort((a, b) => b.date.localeCompare(a.date));
     const launchShown = shown.filter((r) => r.kind === "launch");
     const launchByCat = Object.keys(CATS).map((c) => [c, launchShown.filter((r) => r.cat === c)]).filter(([, l]) => l.length);
+    const playCount = await playsIndex().then((x) => x.plays.length).catch(() => null);
 
     main.innerHTML = `<div class="stack">
+      ${subtabs("archive", "stats", { stats: idx.released.length, plays: playCount })}
       <div class="card">
-        <h1 class="stat-name">Archive</h1>
+        <h1 class="stat-name">Archived stats</h1>
         <p class="lede muted">Every stat released so far: ${idx.released.length} and counting. A new one drops every day during the season. Pick any of them to guess, then dig into the rankings.</p>
         <fieldset class="seg" style="margin-top:16px"><legend>Category</legend>
           <label><input type="radio" name="cat" value="" ${!cat ? "checked" : ""}><span>All (${idx.released.length})</span></label>
@@ -1147,6 +1147,7 @@
     const n = plays.findIndex((p) => p.id === entry.id) + 1;
 
     main.innerHTML = `<div class="stack">
+      ${!id && !preview ? subtabs("today", "play") : ""}
       <div class="card">
         ${preview ? `<p class="badge-wait">Review preview. Nothing here is saved.</p>` : isToday ? `<p class="badge-new">New today</p>` : ""}
         <p class="eyebrow"><span class="chip">${esc(SIDE_DAY[play.side])}</span>${play.reviewed ? "" : `<span class="chip chip-muted">Not yet reviewed</span>`}<span>${preview ? "" : `Play #${n} · ${esc(prettyDate(entry.date))} · `}${esc(KIND_NAME[play.kind] || "")}</span></p>
@@ -1246,7 +1247,7 @@
         ${related.length ? `<div class="card"><h2 class="section-title">Related stats</h2><ul class="list">${related.map((r) => `<li><a href="#/stat/${esc(r.id)}"><span class="t">${esc(statName(r.id))}</span><span class="d">${esc(r.why)}</span></a></li>`).join("")}</ul></div>` : ""}
         <div class="row-actions">
           ${preview ? `<a class="btn secondary" href="#/review">Back to the review list</a>` : `<button type="button" class="btn secondary" data-share>Copy my result</button>
-          <a class="btn secondary" href="#/plays/all">All play lessons</a>
+          <a class="btn secondary" href="#/archive/plays">Archived plays</a>
           <a class="btn secondary" href="#/">Today's stat</a>`}
         </div>
         <p class="muted small">${esc(L.note)}</p>`;
@@ -1278,24 +1279,44 @@
     focusMain();
   }
 
-  async function viewPlaysList() {
+  async function viewArchivePlays(params, keepFocus) {
     const { idx, plays } = await playsIndex();
-    setTitle("All play lessons");
+    const statCount = await releases().then((x) => x.idx.released.length).catch(() => null);
+    setTitle("Archived plays");
     const answers = store.read().plays || {};
     const streak = playStreak(plays, answers);
+    const side = SIDE_DAY[params.get("side")] ? params.get("side") : "";
+    const count = (sd) => plays.filter((p) => !sd || p.side === sd).length;
+    const shown = plays.filter((p) => !side || p.side === side).slice().reverse();
     const row = (p) => {
       const a = answers[p.id];
-      const res = a ? (a.pick ? (a.correct ? `<span class="res good">Correct</span>` : `<span class="res bad">Missed</span>`) : `<span class="res">Skipped</span>`) : "";
-      return `<li><a href="#/play/${esc(p.id)}">${res}<span class="t">${esc(p.title)}</span><span class="d">${esc(SIDE_DAY[p.side])} · ${esc(prettyDate(p.date))}${p.reviewed ? "" : " · not yet reviewed"}</span></a></li>`;
+      const res = a ? (a.pick ? (a.correct ? `<span class="res good">Got it</span>` : `<span class="res bad">Missed</span>`) : `<span class="res">Skipped</span>`) : "";
+      const num = plays.indexOf(p) + 1;
+      return `<li><a href="#/play/${esc(p.id)}">${res}<span class="t">${esc(p.title)}</span><span class="d">${esc(SIDE_DAY[p.side])} · Play #${num} · ${esc(prettyDate(p.date))}${p.reviewed ? "" : " · not yet reviewed"}</span></a></li>`;
     };
-    main.innerHTML = `<div class="card">
-      <h1 class="stat-name">All play lessons</h1>
-      <p class="lede">One play a day, on the same schedule as the stats. Each one pairs an offensive play with a defense and teaches both sides.</p>
-      <p class="muted" style="margin-top:8px">${plays.length} so far · your play streak: ${streak}${idx.next_release ? ` · next one ${esc(prettyDate(idx.next_release, true))}` : ""}</p>
-      <ul class="list" style="margin-top:12px">${plays.slice().reverse().map(row).join("")}</ul>
-      <p style="margin-top:12px"><a href="#/glossary">Football words, explained</a></p>
+    main.innerHTML = `<div class="stack">
+      ${subtabs("archive", "plays", { stats: statCount, plays: plays.length })}
+      <div class="card">
+        <h1 class="stat-name">Archived plays</h1>
+        <p class="lede muted">Every play lesson released so far: ${plays.length}. A new one drops on the same days as the stats, alternating offense and defense.</p>
+        <p class="muted small" style="margin-top:6px">Your play streak: ${streak}${idx.next_release ? ` · next one ${esc(prettyDate(idx.next_release, true))}` : ""}</p>
+        <fieldset class="seg" style="margin-top:16px"><legend>Side of the ball</legend>
+          <label><input type="radio" name="side" value="" ${!side ? "checked" : ""}><span>All (${count("")})</span></label>
+          ${Object.entries(SIDE_DAY).map(([k, v]) => `<label><input type="radio" name="side" value="${k}" ${side === k ? "checked" : ""}><span>${esc(v.replace(" day", ""))} (${count(k)})</span></label>`).join("")}
+        </fieldset>
+      </div>
+      ${shown.length ? `<div class="card"><h2 class="section-title">Newest first</h2><ul class="list">${shown.map(row).join("")}</ul></div>`
+        : `<div class="card"><p class="muted">Nothing here yet. Check back soon.</p></div>`}
+      <p class="muted small"><a href="#/glossary">Football words, explained</a></p>
     </div>`;
-    focusMain();
+    main.querySelectorAll('input[name="side"]').forEach((r) => r.addEventListener("change", () => {
+      history.replaceState(null, "", r.value ? `#/archive/plays?side=${r.value}` : "#/archive/plays");
+      viewArchivePlays(new URLSearchParams(r.value ? `side=${r.value}` : ""), true);
+    }));
+    if (keepFocus) {
+      const checked = main.querySelector('input[name="side"]:checked');
+      if (checked) checked.focus();
+    } else focusMain();
   }
 
   async function viewReview() {
@@ -1343,20 +1364,26 @@
     const params = new URLSearchParams(qs || "");
     let section = parts[0] || "today";
     if (section === "stats") section = "archive";
-    const navKey = { card: "archive", stat: "archive", play: "plays", review: "plays", glossary: "plays" }[section] || section;
+    // Old play addresses now live under Today and Archive.
+    if (section === "plays") {
+      const to = parts[1] === "all" ? "#/archive/plays" : "#/today/play";
+      history.replaceState(null, "", to);
+      return route();
+    }
+    const navKey = { day: "today", card: "archive", stat: "archive", play: "archive", review: "", glossary: "" }[section] ?? section;
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     try {
       if (!Object.keys(CATS).length) CATS = (await getJSON("data/meta.json")).categories;
       const id = /^[a-z0-9_]+$/.test(parts[1] || "") ? parts[1] : null;
-      if (section === "today" || section === "day") await viewCard(null, true);
+      if (section === "today" && parts[1] === "play") await viewPlay(null);
+      else if (section === "today" || section === "day") await viewCard(null, true);
       else if (section === "card" && id) await viewCard(id, false);
       else if (section === "stat" && id) await viewStat(id, params);
+      else if (section === "archive" && parts[1] === "plays") await viewArchivePlays(params);
       else if (section === "archive") await viewArchive(params);
       else if (section === "compare") await viewCompare(params);
-      else if (section === "plays" && parts[1] === "all") await viewPlaysList();
-      else if (section === "plays") await viewPlay(null);
       else if (section === "play" && id) await viewPlay(id);
       else if (section === "review" && id) await viewPlay(id, true);
       else if (section === "review") await viewReview();
