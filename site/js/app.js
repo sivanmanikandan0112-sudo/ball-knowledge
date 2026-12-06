@@ -98,17 +98,16 @@
     const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     return p; // YYYY-MM-DD
   }
-  const PER_GAME = ["dl_qb_hits", "dl_run_stuffs", "lb_stops", "lb_pass_breakups", "db_ball_production", "db_stops"];
   function sampleText(stat, row) {
     const c = row.count;
     if (c != null) {
-      if (PER_GAME.includes(stat.id)) return `${c} in ${row.sample} games`;
-      if (stat.id === "drop_rate") return `${c} drops on ${row.sample} ${stat.sample_label}`;
+      if (stat.id === "drop_rate" || stat.id === "te_drop_rate") return `${c} drops on ${row.sample} ${stat.sample_label}`;
       if (stat.id === "contested_catch_rate") return `${c} of ${row.sample} contested`;
-      if (stat.id === "int_worthy_rate" || stat.id === "qb_throwaway_rate") return `${c} of ${row.sample} ${stat.sample_label}`;
       if (stat.id === "fourth_go_rate") return `${c} of ${row.sample} went for it`;
       if (stat.id === "ol_penalties") return `${c} holding, ${row.sample - c} false start`;
       if (stat.id === "team_one_score") return `${c} wins in ${row.sample} games`;
+      if (stat.sample_label === "games") return `${c} in ${row.sample} games`;
+      return `${c} of ${row.sample} ${stat.sample_label}`;
     }
     return `${row.sample} ${stat.sample_label}`;
   }

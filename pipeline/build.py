@@ -89,6 +89,11 @@ SCHEMA = {
         "no_huddle", "qb_dropback", "qb_scramble", "qb_spike", "pass_attempt", "sack",
         "complete_pass", "air_yards", "yards_gained", "first_down", "touchdown",
         "third_down_converted", "epa", "success", "id", "passer_player_id",
+        "fixed_drive", "fixed_drive_result", "drive_first_downs", "drive_time_of_possession",
+        "shotgun", "qtr", "score_differential", "game_seconds_remaining", "home_wp",
+        "interception", "fumble_lost", "field_goal_attempt", "field_goal_result",
+        "kick_distance", "qb_hit", "pass_location", "yards_after_catch",
+        "total_home_score", "total_away_score",
         "receiver_player_id", "rusher_player_id", "penalty", "penalty_type", "penalty_team",
         "penalty_yards", "penalty_player_id", "home_team", "away_team", "home_score",
         "away_score",
@@ -98,6 +103,7 @@ SCHEMA = {
         "is_screen_pass", "is_rpo", "is_interception_worthy", "is_catchable_ball",
         "is_contested_ball", "is_created_reception", "is_drop", "n_blitzers",
         "n_pass_rushers", "n_defense_box", "is_qb_out_of_pocket", "is_throw_away",
+        "is_qb_fault_sack",
     ],
     "ngs_passing": [
         "season", "season_type", "week", "player_gsis_id", "player_display_name",
@@ -113,12 +119,12 @@ SCHEMA = {
         "season", "season_type", "week", "player_gsis_id", "player_display_name",
         "player_position", "team_abbr", "rush_attempts", "rush_yards_over_expected_per_att",
         "percent_attempts_gte_eight_defenders", "avg_time_to_los", "efficiency",
-        "expected_rush_yards",
+        "expected_rush_yards", "rush_pct_over_expected",
     ],
     "players": ["gsis_id", "display_name", "position", "position_group", "latest_team"],
     "stats_player": [
         "player_id", "position_group", "recent_team", "games", "def_qb_hits", "def_sacks",
-        "def_tackles_solo", "def_tackle_assists",
+        "def_tackles_solo", "def_tackle_assists", "def_tackles_for_loss", "def_fumbles_forced",
     ],
 }
 
@@ -465,7 +471,264 @@ def compute_all(f, season):
     pen = pbp[(pbp.penalty == 1) & pbp.penalty_team.notna()].groupby("penalty_team").penalty_yards.sum()
     out["penalty_yards_pg"] = team_frame(pd.DataFrame({"value": pen / n.reindex(pen.index),
                                                        "sample": n.reindex(pen.index)}), "penalty_team")
+
+    compute_batch2(out, locals())
     return out, week
+
+
+def compute_batch2(out, v):
+    """Daily queue, batch 2. `v` is compute_all's locals (frames, filters, thresholds)."""
+    pbp, plays, dropbacks, designed_runs, rushes, targets = (
+        v["pbp"], v["plays"], v["dropbacks"], v["designed_runs"], v["rushes"], v["targets"])
+    fdrop, ftargets, cx, sp, week, season = (
+        v["fdrop"], v["ftargets"], v["cx"], v["sp"], v["week"], v["season"])
+    dropback_team, rec_team, rush_team, passer_team, sp_team = (
+        v["dropback_team"], v["rec_team"], v["rush_team"], v["passer_team"], v["sp_team"])
+    qb_min, rec_min, rush_min, games_min, regular = (
+        v["qb_min"], v["rec_min"], v["rush_min"], v["games_min"], v["regular"])
+    games, tackles, side, n, team_rate = v["games"], v["tackles"], v["side"], v["n"], v["team_rate"]
+    rec_tm = pd.Series(rec_team)
+
+    def rate(df, key, flag, min_n, teams, count=True):
+        g = df.dropna(subset=[key]).groupby(key)
+        a = pd.DataFrame({"value": g[flag].mean() * 100, "sample": g.size()})
+        if count:
+            a["count"] = g[flag].sum()
+        return cx.rows(a[a["sample"] >= min_n], teams)
+
+    def mean_of(df, key, col, min_n, teams):
+        g = df.dropna(subset=[key, col]).groupby(key)
+        a = pd.DataFrame({"value": g[col].mean(), "sample": g.size()})
+        return cx.rows(a[a["sample"] >= min_n], teams)
+
+    def team_mean(df, team_col, col, scale=1):
+        g = df.dropna(subset=[team_col, col]).groupby(team_col)
+        return team_frame(pd.DataFrame({"value": g[col].mean() * scale, "sample": g.size()}), team_col)
+
+    def regulars(group):
+        return [i for i in sp.index if sp.at[i, "position_group"] == group
+                and games.get(i, 0) >= games_min and tackles.get(i, 0) >= regular[group]]
+
+    def per_game(counts, group, total=False):
+        a = pd.DataFrame(index=pd.Index(regulars(group), name="pid"))
+        a["count"] = counts.reindex(a.index).fillna(0).astype(float)
+        a["sample"] = games.reindex(a.index).astype(int)
+        a["value"] = a["count"] if total else a["count"] / a["sample"]
+        if total:
+            a = a.drop(columns="count")
+        return cx.rows(a, sp_team)
+
+    def team_share(col, group, min_count):
+        vals = sp[col].fillna(0) if isinstance(col, str) else col
+        team_tot = vals.groupby(sp["recent_team"]).sum()
+        ids = [i for i in regulars(group) if vals.get(i, 0) >= min_count]
+        a = pd.DataFrame(index=pd.Index(ids, name="pid"))
+        a["sample"] = vals.reindex(a.index).round().astype(int)
+        a["value"] = vals.reindex(a.index) / sp["recent_team"].reindex(a.index).map(team_tot) * 100
+        return cx.rows(a, sp_team)
+
+    def flags(types, teams_col="penalty_team"):
+        fl = pbp[(pbp.penalty == 1) & pbp.penalty_type.isin(types)].dropna(subset=["penalty_player_id"])
+        c = fl.groupby("penalty_player_id").size()
+        a = pd.DataFrame({"value": c.astype(float), "sample": c})
+        return cx.rows(a, last_team(fl, "penalty_player_id", teams_col))
+
+    conv = lambda d: (d.first_down == 1) | (d.touchdown == 1)  # noqa: E731
+    short = lambda d: d[d.down.isin([3, 4]) & (d.ydstogo <= 2)]  # noqa: E731
+
+    # ---------------- QB
+    deep = pbp[(pbp.pass_attempt == 1) & (pbp.sack != 1) & (pbp.air_yards >= 20)]
+    out["qb_deep_accuracy"] = rate(deep, "passer_player_id", "complete_pass", max(10, 2 * week), passer_team)
+    db = dropbacks.dropna(subset=["epa"])
+    out["qb_third_long_epa"] = mean_of(db[(db.down == 3) & (db.ydstogo >= 7)], "id", "epa",
+                                       max(15, 2 * week), dropback_team)
+    fdb = fdrop.dropna(subset=["epa"])
+    out["qb_blitz_epa"] = mean_of(fdb[fdb.n_blitzers > 0], "id", "epa", max(25, 4 * week), dropback_team)
+    g = fdb.dropna(subset=["id"]).groupby(["id", fdb.is_play_action == True]).epa  # noqa: E712
+    pa = g.mean().unstack()
+    cnt = g.size().unstack().fillna(0)
+    ok = (cnt.get(True, 0) >= max(15, 3 * week)) & (cnt.sum(axis=1) >= qb_min)
+    a = pd.DataFrame({"value": (pa[True] - pa[False])[ok], "sample": cnt[True][ok].astype(int)})
+    out["qb_pa_boost"] = cx.rows(a.dropna(), dropback_team)
+    out["qb_scramble_rate"] = rate(dropbacks, "id", "qb_scramble", qb_min, dropback_team)
+    clutch = db[(db.qtr == 4) & (db.score_differential.abs() <= 8)]
+    out["qb_clutch_epa"] = mean_of(clutch, "id", "epa", max(15, 2 * week), dropback_team)
+
+    # ---------------- RB
+    r = rushes.assign(expl=rushes.yards_gained >= 10, stuff=rushes.yards_gained <= 0)
+    out["rb_explosive_rate"] = rate(r, "rusher_player_id", "expl", rush_min, rush_team)
+    out["rb_stuff_rate"] = rate(r, "rusher_player_id", "stuff", rush_min, rush_team)
+    sy = short(rushes).assign(conv=conv)
+    out["rb_short_yardage"] = rate(sy, "rusher_player_id", "conv", max(4, week // 2), rush_team)
+    gl_runs = designed_runs[designed_runs.yardline_100 <= 5]
+    gl_team = gl_runs.groupby("posteam").size()
+    c = gl_runs.dropna(subset=["rusher_player_id"]).groupby("rusher_player_id").size()
+    a = pd.DataFrame({"sample": c})
+    a["value"] = a["sample"] / pd.Series(rush_team).reindex(a.index).map(gl_team).values * 100
+    out["rb_goal_line_share"] = cx.rows(a[a["sample"] >= max(3, week // 3)].dropna(), rush_team)
+    ngs_ru = v["ngs_ru"]
+    beat = cx.ngs(ngs_ru, season, "rush_pct_over_expected", "rush_attempts")
+    beat["value"] = beat["value"] * 100
+    out["rb_beat_model"] = beat
+    comp = targets[targets.complete_pass == 1]
+    out["rb_rec_yac"] = mean_of(comp, "receiver_player_id", "yards_after_catch", max(8, week + 5), rec_team)
+
+    # ---------------- WR / TE
+    third = targets[targets.down == 3]
+    third_team = third.groupby("posteam").size()
+    c = third.groupby("receiver_player_id").size()
+    a = pd.DataFrame({"sample": c})
+    a["value"] = a["sample"] / rec_tm.reindex(a.index).map(third_team).values * 100
+    third_share = cx.rows(a[a["sample"] >= max(5, week)].dropna(), rec_team)
+    out["wr_third_down_share"] = third_share
+    out["te_third_down_share"] = third_share.copy()
+    ngs_r = v["ngs_r"]
+    out["wr_yac_oe"] = cx.ngs(ngs_r, season, "avg_yac_above_expectation", "receptions")
+    out["te_separation"] = cx.ngs(ngs_r, season, "avg_separation", "targets")
+    out["te_air_yards_share"] = cx.ngs(ngs_r, season, "percent_share_of_intended_air_yards", "targets")
+    ft = ftargets.assign(catchable=ftargets.is_catchable_ball.fillna(False).astype(bool))
+    out["wr_catchable_rate"] = rate(ft, "receiver_player_id", "catchable", rec_min, rec_team)
+    epa_t = mean_of(targets, "receiver_player_id", "epa", rec_min, rec_team)
+    out["wr_epa_target"] = epa_t
+    out["te_epa_target"] = epa_t.copy()
+    out["wr_middle_share"] = rate(targets.assign(mid=targets.pass_location == "middle"),
+                                  "receiver_player_id", "mid", rec_min, rec_team)
+    t = targets.dropna(subset=["air_yards"]).assign(
+        ryds=lambda d: d.yards_gained.where(d.complete_pass == 1, 0))
+    g = t.groupby("receiver_player_id")
+    air = g.air_yards.sum()
+    a = pd.DataFrame({"value": g.ryds.sum() / air.where(air >= 50), "sample": g.size()})
+    out["wr_racr"] = cx.rows(a[a["sample"] >= rec_min].dropna(), rec_team)
+    catchable = ft[ft.catchable]
+    g = catchable.groupby("receiver_player_id")
+    a = pd.DataFrame({"value": g.is_drop.mean() * 100, "sample": g.size(), "count": g.is_drop.sum()})
+    out["te_drop_rate"] = cx.rows(a[a["sample"] >= max(10, 2 * week)], rec_team)
+
+    # ---------------- Offensive line (team)
+    out["ol_hit_rate"] = team_rate(dropbacks.assign(hit=(dropbacks.qb_hit == 1) | (dropbacks.sack == 1)),
+                                   "posteam", "hit")
+    dr = designed_runs.assign(stuff=designed_runs.yards_gained <= 0)
+    out["ol_stuff_allowed"] = team_rate(dr, "posteam", "stuff")
+    out["ol_power_success"] = team_rate(short(designed_runs).assign(conv=conv), "posteam", "conv")
+    sacks = fdrop[fdrop.sack == 1].assign(qbf=lambda d: d.is_qb_fault_sack.fillna(False).astype(bool))
+    a = team_rate(sacks, "posteam", "qbf")
+    a["count"] = sacks.groupby("posteam").qbf.sum().reindex(a["id"]).values
+    out["ol_qb_fault_share"] = a
+
+    # ---------------- Defensive line
+    out["dl_batted_passes"] = per_game(credits(pbp[pbp.pass_attempt == 1], ["pass_defense_1_player_id",
+                                                                           "pass_defense_2_player_id"]),
+                                       "DL", total=True)
+    out["dl_sacks_pg"] = per_game(sp["def_sacks"].fillna(0), "DL")
+    out["dl_hit_share"] = team_share("def_qb_hits", "DL", 3)
+    out["dl_offside_flags"] = flags(["Defensive Offside", "Neutral Zone Infraction", "Encroachment"])
+    out["dl_forced_fumbles"] = per_game(sp["def_fumbles_forced"].fillna(0), "DL", total=True)
+
+    # ---------------- Linebackers
+    out["lb_qb_hits_pg"] = per_game(sp["def_qb_hits"].fillna(0), "LB")
+    out["lb_tfl_pg"] = per_game(sp["def_tackles_for_loss"].fillna(0), "LB")
+    out["lb_tackle_share"] = team_share(tackles, "LB", 0)
+    stops3 = plays[(plays.down == 3) & (plays.third_down_converted == 0)]
+    out["lb_third_down_stops"] = per_game(credits(stops3, TACKLE_COLS), "LB")
+    out["lb_coverage_tackles"] = per_game(credits(plays[plays.complete_pass == 1], TACKLE_COLS), "LB")
+
+    # ---------------- Defensive backs
+    out["db_flags"] = flags(["Defensive Pass Interference", "Defensive Holding", "Illegal Contact"])
+    out["db_tackle_share"] = team_share(tackles, "DB", 0)
+    out["db_tfl_pg"] = per_game(sp["def_tackles_for_loss"].fillna(0), "DB")
+    out["db_blitz_hits_pg"] = per_game(sp["def_qb_hits"].fillna(0), "DB")
+    deep_att = pbp[(pbp.pass_attempt == 1) & (pbp.air_yards >= 20)]
+    out["db_deep_breakups"] = per_game(credits(deep_att, BALL_COLS), "DB", total=True)
+
+    # ---------------- Drives (offense, defense, teams)
+    d = pbp.dropna(subset=["fixed_drive", "posteam"])
+    d = d.sort_values(["game_id", "play_id"])
+    scr = d[d.down.notna()]
+    drives = d.groupby(["game_id", "fixed_drive"]).agg(
+        posteam=("posteam", "first"), defteam=("defteam", "first"),
+        result=("fixed_drive_result", "first"), best=("yardline_100", "min"),
+        fds=("drive_first_downs", "max"), top=("drive_time_of_possession", "first"),
+        to=("interception", "max"), fl=("fumble_lost", "max"))
+    drives["start"] = 100 - scr.groupby(["game_id", "fixed_drive"]).yardline_100.first()
+    drives["take"] = (drives.to == 1) | (drives.fl == 1)
+    drives = drives.reset_index()
+
+    rz = drives[drives.best <= 20].assign(td=lambda x: x.result == "Touchdown")
+    out["off_rz_td_rate"] = team_rate(rz, "posteam", "td")
+    out["def_rz_td_allowed"] = team_rate(rz, "defteam", "td")
+    live = drives[drives.result != "End of half"]
+    out["off_three_and_out"] = team_rate(
+        live.assign(tao=(live.fds == 0) & (live.result == "Punt")), "posteam", "tao")
+    out["def_takeaway_rate"] = team_rate(drives, "defteam", "take")
+
+    st = drives.dropna(subset=["start"])
+    own = st.groupby("posteam").start.agg(["mean", "size"])
+    opp = st.groupby("defteam").start.mean()
+    out["team_field_position"] = team_frame(
+        pd.DataFrame({"value": own["mean"] - opp.reindex(own.index), "sample": own["size"]}), "posteam")
+
+    def secs(s):
+        try:
+            m, sec = str(s).split(":")
+            return int(m) * 60 + int(sec)
+        except ValueError:
+            return None
+    top = drives.assign(t=drives.top.map(secs)).dropna(subset=["t"])
+    mine = top.groupby("posteam").t.sum()
+    theirs = top.groupby("defteam").t.sum()
+    out["team_possession_share"] = team_frame(pd.DataFrame(
+        {"value": mine / (mine + theirs.reindex(mine.index)) * 100, "sample": n.reindex(mine.index)}),
+        "posteam")
+
+    # ---------------- Team offense / defense (plays)
+    neutral1 = plays[(plays.down == 1) & plays.wp.between(0.2, 0.8) & (plays.half_seconds_remaining > 120)]
+    out["off_first_down_pass"] = team_rate(neutral1, "posteam", "pass")
+    out["off_shotgun_rate"] = team_rate(plays, "posteam", "shotgun")
+    out["off_epa_play"] = team_mean(plays, "posteam", "epa")
+    p = plays[(plays.qtr <= 3) & (plays.score_differential.abs() <= 7)].dropna(subset=["fixed_drive"])
+    p = p.sort_values(["game_id", "play_id"])
+    gap = p.groupby(["game_id", "fixed_drive"]).game_seconds_remaining.diff(-1)
+    gap = gap[(gap > 0) & (gap <= 60)]
+    gp = p.loc[gap.index].assign(gap=gap)
+    out["off_pace"] = team_mean(gp, "posteam", "gap")
+
+    out["def_sack_rate"] = team_rate(dropbacks, "defteam", "sack")
+    explosive = ((plays.play_type == "run") & (plays.yards_gained >= 10)) | \
+                ((plays.play_type == "pass") & (plays.yards_gained >= 20))
+    out["def_explosive_allowed"] = team_rate(plays.assign(expl=explosive), "defteam", "expl")
+    out["def_yac_allowed"] = team_mean(pbp[pbp.complete_pass == 1], "defteam", "yards_after_catch")
+    out["def_stuff_rate"] = team_rate(dr, "defteam", "stuff")
+
+    # ---------------- Teams overall
+    sc = plays.assign(gave=(plays.interception == 1) | (plays.fumble_lost == 1))
+    gave = sc.groupby("posteam").gave.sum()
+    took = sc.groupby("defteam").gave.sum()
+    out["team_turnover_margin"] = team_frame(pd.DataFrame(
+        {"value": (took.reindex(n.index, fill_value=0) - gave.reindex(n.index, fill_value=0)) / n,
+         "sample": n}), "team")
+
+    q3 = pbp[pbp.qtr <= 3].sort_values(["game_id", "play_id"]).groupby("game_id").agg(
+        home=("home_team", "first"), away=("away_team", "first"),
+        hs=("total_home_score", "last"), as_=("total_away_score", "last"))
+    gm = v["gm"]
+    q3 = q3.join(gm[["hs", "as_"]].rename(columns={"hs": "fh", "as_": "fa"}))
+    blown = pd.concat([
+        pd.DataFrame({"team": q3.home, "b": (q3.hs > q3.as_) & (q3.fh <= q3.fa)}),
+        pd.DataFrame({"team": q3.away, "b": (q3.as_ > q3.hs) & (q3.fa <= q3.fh)}),
+    ]).groupby("team").b.sum()
+    out["team_blown_leads"] = team_frame(pd.DataFrame(
+        {"value": blown.reindex(n.index, fill_value=0).astype(float), "sample": n}), "team")
+
+    wp = pbp.dropna(subset=["home_wp"])
+    wps = pd.concat([pd.DataFrame({"team": wp.home_team, "wp": wp.home_wp}),
+                     pd.DataFrame({"team": wp.away_team, "wp": 1 - wp.home_wp})]).groupby("team").wp.mean()
+    out["team_avg_wp"] = team_frame(pd.DataFrame({"value": wps * 100, "sample": n.reindex(wps.index)}), "team")
+
+    fg = pbp[(pbp.field_goal_attempt == 1) & (pbp.kick_distance >= 40)]
+    fg = fg.assign(made=fg.field_goal_result == "made")
+    a = team_rate(fg, "posteam", "made")
+    a["count"] = fg.groupby("posteam").made.sum().reindex(a["id"]).values
+    out["team_long_fg"] = a[a["sample"] >= 3]
 
 
 def finalize(stat, df):

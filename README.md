@@ -29,7 +29,7 @@ Useful flags:
 ```
 nflverse GitHub releases ──► pipeline/build.py ──► site/data/*.json ──► static site (site/)
    (parquet)                 schema check            ~250 KB            vanilla JS, no build step
-                             compute 50 stats
+                             compute 110 stats
                              pick today's card
 ```
 
@@ -42,7 +42,7 @@ nflverse GitHub releases ──► pipeline/build.py ──► site/data/*.json 
   - Unreleased stats are never written to `site/data`, so nobody can peek ahead.
   - State lives in `site/data/cards/index.json`.
 - **Cards**: `site/data/cards/<id>.json` holds the guess-first question (4 options, distractors drawn from regulars) and a snapshot of the numbers on release day. `site/data/stats/<id>.json` always has the latest numbers.
-- **Queue**: the build prints a GitHub warning when fewer than 7 queued stats remain. 9 are queued today. Daily releases through mid-February need about 60 more, then about 3 a week in the offseason.
+- **Queue**: 69 stats are queued after launch day, spread round-robin across all 11 categories. That covers a daily release every day through 13 February 2027. The offseason (3 a week) then needs about 80 more by September. The build prints a GitHub warning when fewer than 7 queued stats remain.
 - **`.github/workflows/daily.yml`**: runs every day at 14:00 UTC. It builds the data, commits it (so the archive persists) and deploys to GitHub Pages.
   - Not active until the repo is pushed to GitHub and Pages is set to "GitHub Actions".
 
