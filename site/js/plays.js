@@ -10,7 +10,8 @@
   const HASHES = [23.58, 29.75];
   const SPEED = 0.33;        // play-seconds per real second: about 3x slow motion
   const PAUSE_MS = 900;      // pause at each step while playing through
-  const MIN_W = 560;         // narrower screens scroll the field sideways instead of shrinking it
+  const READ_SCALE = 10.5;   // px per yard below which markers start to crowd: narrower screens zoom in
+  const ZOOM_PAD = 3;        // yards kept either side of the key players when zoomed in
   let uid = 0;
 
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -52,6 +53,7 @@
     fake: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path fake" d="M2 9H24"/></svg>`,
     zone: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><ellipse class="pf-zone" cx="13" cy="9" rx="11" ry="6"/></svg>`,
     man: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-man" d="M2 9H24"/></svg>`,
+    los: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-los" d="M2 9H24"/></svg>`,
     pass: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-throw" d="M2 9H24"/></svg>`,
   };
   const KIND_NAME = { route: "Route", carry: "Ball carrier", block: "Block", rush: "Pass rush or blitz", drop: "Drop into coverage", motion: "Motion", fake: "Fake (no ball)" };
@@ -87,35 +89,45 @@
       if (!p.path || (showKinds && !showKinds.has(p.path.kind))) continue;
       for (const b of player ? order : [order[0]]) kinds.add(pathKind(p, b));
     }
-    let key = `<span>${icon.off}Offense</span><span>${icon.def}Defense</span>`;
+    let key = `<span>${icon.off}Offense</span><span>${icon.def}Defense</span><span>${icon.los}Line of scrimmage</span>`;
     for (const k of ["route", "carry", "fake", "block", "rush", "drop"]) if (kinds.has(k)) key += `<span>${icon[k]}${KIND_NAME[k]}</span>`;
     if (player && (play.zones || []).length) key += `<span>${icon.zone}Zone</span>`;
     if (player && (play.man || []).length) key += `<span>${icon.man}Man coverage</span>`;
     if (player && anyThrow) key += `<span>${icon.pass}Pass</span>`;
 
-    root.innerHTML = `
-      <div class="pf-wrap"><svg class="pf" role="img" aria-labelledby="${id}-t"></svg></div>
-      <p class="pf-hint muted small" hidden></p>
-      <p class="pf-key legend" aria-hidden="true">${key}</p>
-      ${player ? `
-      ${order.length > 1 ? `<fieldset class="seg pf-branch">
-        <legend>${esc(play.branchQuestion)}</legend>
-        ${order.map((b, i) => `<label><input type="radio" name="${id}-b" value="${esc(b)}"${i === 0 ? " checked" : ""}><span>${esc(play.branches[b].label)}</span></label>`).join("")}
-      </fieldset>` : ""}
-      <div class="pf-cap" aria-live="polite" aria-atomic="true"></div>
-      <div class="pf-controls row-actions">
-        <button type="button" class="btn secondary" data-prev>Back</button>
-        <button type="button" class="btn" data-play>Play</button>
-        <button type="button" class="btn secondary" data-next>Next step</button>
+    // Wide screens open the key; phones fold it away under a button.
+    const keyOpen = window.matchMedia("(min-width: 700px)").matches ? " open" : "";
+    const keyBox = `<details class="pf-keybox"${keyOpen}><summary>Key: what the marks mean</summary><p class="pf-key legend" aria-hidden="true">${key}</p></details>`;
+    const stage = `<div class="pf-stage">
+        <div class="pf-wrap"><svg class="pf" role="img" aria-labelledby="${id}-t"></svg></div>
+        <p class="pf-hint muted small" hidden><span data-hint-text></span> <button type="button" class="linkbtn" data-zoom></button></p>
+      </div>`;
+    root.classList.add(player ? "pf-player" : "pf-static");
+    root.innerHTML = player ? `
+      ${stage}
+      <div class="pf-side">
+        <div class="pf-controls">
+          <button type="button" class="btn secondary" data-prev>Back</button>
+          <button type="button" class="btn" data-play>Play</button>
+          <button type="button" class="btn secondary" data-next>Next step</button>
+        </div>
+        <div class="pf-cap" aria-live="polite" aria-atomic="true"></div>
+        ${order.length > 1 ? `<fieldset class="seg pf-branch">
+          <legend>${esc(play.branchQuestion)}</legend>
+          ${order.map((b, i) => `<label><input type="radio" name="${id}-b" value="${esc(b)}"${i === 0 ? " checked" : ""}><span>${esc(play.branches[b].label)}</span></label>`).join("")}
+        </fieldset>` : ""}
         ${hasCover ? `<label class="pf-check"><input type="checkbox" data-cover checked> Show coverage</label>` : ""}
+        ${keyBox}
       </div>
-      <details class="tbl pf-all"><summary>Read every step</summary><ol class="pf-steps"></ol></details>
-      <details class="tbl"><summary>Who's who</summary>
-        <div class="table-scroll"><table class="board"><caption class="visually-hidden">Players in this play</caption>
-          <thead><tr><th scope="col">Mark</th><th scope="col">Side</th><th scope="col">Role</th></tr></thead>
-          <tbody>${play.players.map((p) => `<tr><td><strong>${esc(p.label)}</strong></td><td>${p.side === "off" ? "Offense" : "Defense"}</td><td>${esc(p.role)}</td></tr>`).join("")}</tbody>
-        </table></div>
-      </details>` : ""}`;
+      <div class="pf-more">
+        <details class="tbl pf-all"><summary>Read every step</summary><ol class="pf-steps"></ol></details>
+        <details class="tbl"><summary>Who's who</summary>
+          <div class="table-scroll"><table class="board"><caption class="visually-hidden">Players in this play</caption>
+            <thead><tr><th scope="col">Mark</th><th scope="col">Side</th><th scope="col">Role</th></tr></thead>
+            <tbody>${play.players.map((p) => `<tr><td><strong>${esc(p.label)}</strong></td><td>${p.side === "off" ? "Offense" : "Defense"}</td><td>${esc(p.role)}</td></tr>`).join("")}</tbody>
+          </table></div>
+        </details>
+      </div>` : `${stage}${keyBox}`;
 
     const wrap = root.querySelector(".pf-wrap");
     const svg = root.querySelector("svg.pf");
@@ -123,25 +135,53 @@
     let g = {};
     let X, Y, scale, R;
 
-    // Where the narrow-screen view starts: the spot the ball ends up, unless the lesson says otherwise.
-    function focusX() {
-      if (play.focusX != null) return play.focusX;
-      const b = play.branches[order[0]];
-      const end = b.holders[b.holders.length - 1];
-      const tr = trackOf(byId[end[1]], order[0]);
-      return tr[tr.length - 1][1];
+    // The part of the field that matters: key players, everyone who holds or catches the ball,
+    // and the players the guess asks about, across every version of the play.
+    const focusRange = (() => {
+      const ids = new Set(play.players.filter((p) => p.key).map((p) => p.id));
+      for (const b of order) {
+        for (const h of play.branches[b].holders) ids.add(h[1]);
+        for (const th of play.branches[b].throws) ids.add(th.to);
+      }
+      for (const o of play.options || []) if (o.player) ids.add(o.player);
+      let lo = FIELD_W, hi = 0;
+      for (const pid of ids) {
+        const p = byId[pid];
+        if (!p) continue;
+        for (const b of order) for (const k of trackOf(p, b)) { lo = Math.min(lo, k[1]); hi = Math.max(hi, k[1]); }
+      }
+      return hi > lo ? [lo, hi] : [0, FIELD_W];
+    })();
+    let wholeField = false;   // the reader can turn the zoom off
+    let fitKey = "";
+
+    // How much field to show, and how big. Never wider than the screen, never taller than it.
+    function fit() {
+      const avail = Math.max(240, Math.round(wrap.clientWidth));
+      const [y0, y1] = play.view;
+      const depth = y1 - y0;
+      const maxH = Math.max(220, window.innerHeight - (player ? 110 : 170));
+      const zoomable = avail / FIELD_W < READ_SCALE;
+      let span = FIELD_W;
+      if (zoomable && !wholeField) span = Math.min(FIELD_W, Math.max(avail / READ_SCALE, focusRange[1] - focusRange[0] + ZOOM_PAD * 2));
+      let sc = avail / span;
+      if (sc * depth > maxH) { sc = maxH / depth; span = Math.min(FIELD_W, avail / sc); }
+      const mid = (focusRange[0] + focusRange[1]) / 2;
+      const x0 = span >= FIELD_W - 0.01 ? 0 : Math.max(0, Math.min(FIELD_W - span, mid - span / 2));
+      return { W: Math.round(span * sc), H: Math.round(depth * sc), sc, x0, y1, span, zoomable };
     }
 
     // ------------------------------------------------------------ drawing
     function build() {
-      const avail = Math.round(wrap.clientWidth);
-      const W = Math.max(MIN_W, avail);
-      const [y0, y1] = play.view;
-      scale = W / FIELD_W;
-      const H = Math.round((y1 - y0) * scale);
-      X = (x) => x * scale;
+      const f = fit();
+      fitKey = `${f.W}x${f.H}@${f.x0.toFixed(2)}`;
+      const { W, H, x0, y1 } = f;
+      const y0 = play.view[0];
+      scale = f.sc;
+      X = (x) => (x - x0) * scale;
       Y = (y) => (y1 - y) * scale;
-      R = Math.max(10, Math.min(14, scale * 0.8));
+      // Markers keep their size down to the reading scale, then shrink a little rather than hide the play.
+      R = scale >= READ_SCALE ? Math.max(10, Math.min(14, scale * 0.8)) : Math.max(8, scale * 0.95);
       const rs = R * 0.85;
 
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
@@ -170,7 +210,8 @@
           for (const hx of HASHES) node("line", { x1: X(hx) - 3, x2: X(hx) + 3, y1: Y(y), y2: Y(y), class: "pf-hash" }, svg);
         }
       }
-      node("text", { x: 4, y: Y(0) - 4, class: "pf-depth" }, svg).textContent = "Line of scrimmage";
+      // Zoomed in, the label would sit on top of the linemen; the key names the line instead.
+      if (x0 === 0 && f.span >= FIELD_W - 0.01) node("text", { x: 4, y: Y(0) - 4, class: "pf-depth" }, svg).textContent = "Line of scrimmage";
 
       // Coverage layer (player mode): zones, man pairings, highlighted areas.
       g.cover = node("g", {}, svg);
@@ -235,20 +276,11 @@
       if (g.pickable) svg.querySelectorAll(".pm").forEach((pg) => pg.classList.toggle("pickable", g.pickable.includes(pg.dataset.id)));
       g.ball = node("ellipse", { class: "pf-ball", rx: 5, ry: 3.4 }, svg);
 
-      // Scrolling field: start where the play happens.
-      const scrolls = W > avail;
-      hint.hidden = !scrolls;
-      if (scrolls) {
-        wrap.setAttribute("tabindex", "0");
-        wrap.setAttribute("role", "region");
-        wrap.setAttribute("aria-label", "Play diagram, scrolls sideways");
-        const fx = X(focusX());
-        wrap.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
-        const side = fx < W * 0.4 ? "on the left" : fx > W * 0.6 ? "on the right" : "in the middle";
-        hint.textContent = `The key part of the play is ${side}. Scroll the field sideways to see the rest.`;
-      } else {
-        ["tabindex", "role", "aria-label"].forEach((a) => wrap.removeAttribute(a));
-      }
+      // Zoomed in on a narrow screen: say so, and offer the whole field.
+      const cropped = f.span < FIELD_W - 0.01;
+      hint.hidden = !(f.zoomable && (cropped || wholeField));
+      hint.querySelector("[data-hint-text]").textContent = cropped ? "Zoomed in on the key players." : "Showing the whole field.";
+      hint.querySelector("[data-zoom]").textContent = cropped ? "Show the whole field" : "Zoom back in";
       draw();
     }
 
@@ -395,6 +427,14 @@
       playBtn.textContent = on ? "Pause" : (state.step === last ? "Play again" : "Play");
       if (!on) stopAnim();
     }
+    // Bring the field and the buttons fully on screen before the play moves.
+    function showStage() {
+      const st = root.querySelector(".pf-stage").getBoundingClientRect();
+      const ct = root.querySelector(".pf-controls").getBoundingClientRect();
+      const top = Math.min(st.top, ct.top), bottom = Math.max(st.bottom, ct.bottom);
+      if (top >= 0 && bottom <= window.innerHeight) return;
+      window.scrollBy({ top: top - 12, behavior: reduced() ? "auto" : "smooth" });
+    }
     function playOn() {
       if (!state.playing) return;
       if (state.step >= last) { setPlaying(false); return; }
@@ -415,12 +455,13 @@
 
       playBtn.addEventListener("click", () => {
         if (state.playing) { setPlaying(false); return; }
+        showStage();
         if (state.step === last) goStep(0, false);
         setPlaying(true);
         playOn();
       });
-      nextBtn.addEventListener("click", () => { setPlaying(false); goStep(state.step + 1, true, () => setPlaying(false)); });
-      prevBtn.addEventListener("click", () => { setPlaying(false); goStep(state.step - 1, false); setPlaying(false); });
+      nextBtn.addEventListener("click", () => { showStage(); setPlaying(false); goStep(state.step + 1, true, () => setPlaying(false)); });
+      prevBtn.addEventListener("click", () => { showStage(); setPlaying(false); goStep(state.step - 1, false); setPlaying(false); });
       const cov = root.querySelector("[data-cover]");
       if (cov) cov.addEventListener("change", (e) => { state.cover = e.target.checked; draw(); });
       stepsEl.addEventListener("click", (e) => {
@@ -433,6 +474,7 @@
       root.querySelectorAll(`input[name="${id}-b"]`).forEach((inp) => inp.addEventListener("change", () => {
         state.branch = inp.value;
         setPlaying(false);
+        showStage();
         renderStepList();
         build();
         // Replay from the step where the versions split.
@@ -455,12 +497,17 @@
     build();
     if (player) { goStep(0, false); setPlaying(false); }
 
+    hint.querySelector("[data-zoom]").addEventListener("click", () => { wholeField = !wholeField; build(); });
+
+    // Redraw only when the fit actually changes (phones change height as the address bar slides).
     let rz = 0;
-    const ro = new ResizeObserver(() => {
+    const refit = () => {
       cancelAnimationFrame(rz);
-      rz = requestAnimationFrame(() => { if (svg.getAttribute("width") !== String(Math.max(MIN_W, Math.round(wrap.clientWidth)))) build(); });
-    });
+      rz = requestAnimationFrame(() => { const f = fit(); if (`${f.W}x${f.H}@${f.x0.toFixed(2)}` !== fitKey) build(); });
+    };
+    const ro = new ResizeObserver(refit);
     ro.observe(wrap);
+    window.addEventListener("resize", refit);
 
     return {
       highlight(pid) { state.hl = pid; draw(); },
@@ -468,7 +515,7 @@
         g.pickable = ids;
         svg.querySelectorAll(".pm").forEach((pg) => pg.classList.toggle("pickable", !!ids && ids.includes(pg.dataset.id)));
       },
-      destroy() { stopAnim(); ro.disconnect(); cancelAnimationFrame(rz); },
+      destroy() { stopAnim(); ro.disconnect(); window.removeEventListener("resize", refit); cancelAnimationFrame(rz); },
     };
   }
 

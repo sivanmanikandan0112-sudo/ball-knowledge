@@ -1233,7 +1233,7 @@
       const rev = main.querySelector("[data-reveal]");
       rev.className = "stack reveal-in";
       rev.innerHTML = `
-        <div class="card">
+        <div class="card card-wide">
           <h2 class="section-title">Watch it develop</h2>
           <p class="muted" style="margin-bottom:14px">Step through the play, or press Play to watch it at about a third of real speed.${play.branchOrder.length > 1 ? " Then switch the choice below and see how the play changes." : ""}</p>
           <div data-player></div>

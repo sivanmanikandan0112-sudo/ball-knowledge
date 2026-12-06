@@ -403,9 +403,10 @@ details.tbl[open] summary { margin-bottom: 8px; }
 
 /* ---- Play lessons */
 .chip-muted { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
-.pf-wrap { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; overflow-y: hidden; }
-.pf { display: block; max-width: none; }
-.pf-hint { margin-top: 6px; }
+.pf-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.pf { display: block; max-width: 100%; margin: 0 auto; }
+.pf-hint { margin-top: 2px; display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.pf-hint .linkbtn { padding: 4px 0; min-height: 36px; font-size: 14px; }
 .pf-field { fill: var(--surface-2); }
 .pf-yl { stroke: var(--line); stroke-width: 1; }
 .pf-hash { stroke: var(--axis); stroke-width: 1; }
@@ -444,16 +445,21 @@ details.tbl[open] summary { margin-bottom: 8px; }
 .pf-eyes-lbl { fill: var(--ink-2); font-size: 11px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; }
 .pf-throw { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 4; }
 .pf-ball { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
-.pf-key { margin-top: 10px; color: var(--ink-2); font-size: 13px; }
+.pf-keybox { margin-top: 10px; }
+.pf-keybox summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 14px; min-height: 36px; display: flex; align-items: center; }
+.pf-key { margin-top: 4px; color: var(--ink-2); font-size: 13px; }
 .pf-key svg { flex: none; }
-.pf-branch { margin-top: 16px; margin-bottom: 0; }
+.pf-branch { margin-top: 14px; margin-bottom: 0; }
 .pf-cap {
-  margin-top: 14px; background: var(--surface-2); border-left: 4px solid var(--accent);
+  margin-top: 12px; background: var(--surface-2); border-left: 4px solid var(--accent);
   border-radius: 12px; padding: 14px 16px; min-height: 9.5em;
 }
 .pf-cap .pf-n { font-size: 13px; font-weight: 700; color: var(--ink-2); }
 .pf-cap h3 { font-size: 17px; margin: 2px 0 4px; }
-.pf-controls { margin-top: 12px; }
+.pf-controls { margin-top: 12px; display: flex; gap: 8px; }
+.pf-controls .btn { flex: 1 1 0; min-width: 0; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+.pf-side .pf-check { margin-left: 0; margin-top: 6px; }
+.pf-more { margin-top: 4px; }
 .pf-controls .btn[disabled] { opacity: .45; cursor: default; filter: none; }
 .pf-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; margin-left: auto; cursor: pointer; }
 .pf-check input { width: 20px; height: 20px; accent-color: var(--accent); }
@@ -465,10 +471,29 @@ details.tbl[open] summary { margin-bottom: 8px; }
 .pf-list { margin: 0; padding-left: 1.2em; }
 .pf-list li { margin: 4px 0; }
 .pf-risk { margin-top: 10px; font-size: 15px; }
+/* Wide screens: the play gets the room. Field on the left, steps and buttons beside it. */
+@media (min-width: 1100px) {
+  .card-wide { margin-left: calc(50% - min(620px, 50vw - 28px)); margin-right: calc(50% - min(620px, 50vw - 28px)); }
+  .pf-player { display: grid; grid-template-columns: minmax(0, 1fr) 330px; column-gap: 24px; align-items: start; }
+  .pf-player .pf-stage { grid-column: 1; grid-row: 1 / span 2; }
+  .pf-player .pf-side { grid-column: 2; grid-row: 1; }
+  .pf-player .pf-more { grid-column: 1 / -1; }
+  .pf-player .pf-controls { margin-top: 0; }
+}
+/* Phones: the field runs edge to edge, the buttons stay pinned while the play is on screen. */
+@media (max-width: 520px) {
+  .pf-player .pf-side { display: contents; }   /* so the buttons can stay pinned over the whole player */
+  .pf-wrap { margin-left: -32px; margin-right: -32px; border-radius: 0; border-left: 0; border-right: 0; }
+  .pf-player .pf-controls {
+    position: sticky; bottom: 0; z-index: 2; margin: 8px -16px 0; padding: 8px 16px calc(8px + env(safe-area-inset-bottom));
+    background: var(--surface); border-top: 1px solid var(--line);
+  }
+}
 @media (max-width: 560px) {
-  .pf-cap { min-height: 12em; }
+  .pf-cap { min-height: 0; padding: 12px 14px; }
   .pf-check { margin-left: 0; }
-  .pf-controls .btn { flex: 1 1 auto; padding: 10px 12px; }
+  .pf-branch label { flex: 1 1 140px; }
+  .pf-branch span { width: 100%; justify-content: center; text-align: center; min-height: 44px; }
 }
 @media (forced-colors: active) {
   .pf-wrap { forced-color-adjust: none; }
