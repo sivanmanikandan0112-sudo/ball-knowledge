@@ -1,0 +1,112 @@
+{
+  "id": "empty_motion_tell",
+  "title": "Empty: making the defense show its coverage",
+  "offense": "Motion to empty",
+  "defense": "Man or zone",
+  "side": "offense",
+  "kind": "formation",
+  "concepts": ["empty", "motion"],
+  "reviewed": false,
+  "terms": ["empty", "motion", "man_coverage", "zone_coverage", "slant", "hitch"],
+  "question": "The running back motions out wide, leaving the backfield empty. A linebacker follows him all the way out. What does that tell the quarterback?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Before the snap, the running back will motion out to the right.",
+  "options": [
+    { "id": "man", "label": "It's man coverage, with a linebacker on the running back", "why": "Right. In zone, defenders stay in their areas and let motion go. A defender who travels with the motion is following a man. And a linebacker on a running back in space is a matchup the offense wants." },
+    { "id": "blitz", "label": "The linebacker is going to blitz", "why": "He moved away from the quarterback. Blitzers move toward the line, not out to the sideline." },
+    { "id": "zone", "label": "It's zone coverage", "why": "In zone he'd stay inside and let the running back go." },
+    { "id": "nothing", "label": "Nothing: linebackers always follow motion", "why": "Whether anyone follows is the whole point of the motion." }
+  ],
+  "answer": "man",
+  "view": [-8.5, 16],
+  "staticPaths": [],
+  "focusX": 38,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: quick throw", "track": [[0, 26.67, -5], [0.6, 26.67, -6.4]] },
+    "RB": { "key": true, "role": "Running back: motions out, then runs a slant", "route": 1.2,
+      "track": [[-2.0, 24.4, -5], [-1.3, 30.0, -4.0], [-0.2, 40.4, -2.0], [0, 41.6, -1.8], [0.4, 41.0, 1.6], [0.8, 38.6, 4.0], [1.2, 35.6, 6.0]],
+      "then": { "man": [[1.8, 31.4, 8.4], [2.3, 29.0, 11.0]], "zone": [[1.8, 31.6, 7.4]] } },
+    "Z": { "role": "Right outside receiver: hitch", "route": 1.1, "track": [[0, 47, -1.8], [0.9, 46.8, 5.6], [1.1, 46.4, 4.8]],
+      "then": { "zone": [[1.5, 46.4, 4.8], [2.0, 46.8, 7.4]] } },
+    "Y": { "role": "Right slot receiver: seam", "route": 2.0, "track": [[0, 38, -0.8], [1.2, 38.4, 9.0], [2.0, 38.6, 15.0]] },
+    "X": { "role": "Left outside receiver", "route": 1.2, "track": [[0, 6, -0.8], [1.2, 6.4, 9.0]] },
+    "H": { "role": "Left slot receiver", "route": 1.2, "track": [[0, 13.5, -1.8], [1.2, 14.0, 8.0]] },
+
+    "W": { "key": true, "role": "Linebacker", "track": [[-2.0, 23.2, 5.2]],
+      "then": {
+        "man": [[-1.2, 27.0, 5.0], [-0.3, 36.4, 4.6], [0, 39.4, 4.4], [0.4, 40.0, 3.6], [0.8, 39.6, 4.0], [1.2, 37.4, 5.2], [1.8, 33.6, 7.6], [2.3, 30.4, 10.0]],
+        "zone": [[-1.0, 23.6, 5.4], [0, 23.2, 5.2], [1.0, 21.6, 8.0], [1.8, 21.0, 9.0]] } },
+    "M": { "role": "Linebacker", "track": [[0, 30, 5.2], [1.0, 31.0, 7.4], [1.8, 31.4, 8.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5]],
+      "then": { "man": [[1.0, 47.6, 6.0], [1.6, 47.0, 5.4]], "zone": [[1.0, 48.4, 9.0], [1.6, 47.6, 7.6], [2.0, 47.0, 7.2]] } },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [1.2, 37.8, 8.4], [2.0, 38.0, 13.0]] },
+    "SS": { "role": "Right safety", "track": [[0, 32.4, 13], [1.2, 33.0, 14.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.2, 5.2, 9.4]] },
+    "FS": { "role": "Left safety", "track": [[0, 21, 13], [1.2, 19.0, 13.6]] }
+  },
+  "branchQuestion": "What does the linebacker do when the running back motions out?",
+  "branchOrder": ["man", "zone"],
+  "branches": {
+    "man": { "label": "Follows him: man coverage", "throws": [{ "to": "RB", "release": 0.7, "arrive": 1.2 }] },
+    "zone": { "label": "Stays inside: zone coverage", "throws": [{ "to": "Z", "release": 0.8, "arrive": 1.5 }] }
+  },
+  "steps": [
+    { "t": -2.0, "title": "Before the snap",
+      "text": "The running back starts next to the quarterback, then motions out to the right. The backfield is empty: five receivers spread across the field." },
+    { "t": 0, "title": "The tell",
+      "text": {
+        "man": "The linebacker follows the running back all the way out. That's man coverage, and it's a linebacker trying to cover a running back in open space.",
+        "zone": "The linebacker lets the running back go and stays inside. Nobody travels with the motion: it's zone."
+      } },
+    { "t": { "man": 1.2, "zone": 1.5 }, "title": "The throw",
+      "text": {
+        "man": "The running back runs a slant and the linebacker can't stay with him. The quarterback throws it right away.",
+        "zone": "The slant runs into the middle linebacker's zone. The quarterback throws the hitch outside instead, where the corner is backing up."
+      } },
+    { "t": { "man": 2.3, "zone": 2.0 }, "title": "The result",
+      "text": {
+        "man": "A gain of about 12. Empty found the matchup and the motion told the quarterback where it was.",
+        "zone": "A gain of about 7. Knowing it was zone, the quarterback threw where zone is soft."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: empty and motion",
+      "points": [
+        "Emptying the backfield spreads five receivers across the field.",
+        "Motion before the snap forces the defense to react, and the reaction reveals the coverage.",
+        "A defender who travels with motion usually means man coverage.",
+        "The offense can pick the matchup it wants: often a running back against a linebacker."
+      ],
+      "risks": "With nobody in the backfield, only five can block. A blitz with six gets a free rusher, so the ball has to come out quickly."
+    },
+    "defense": {
+      "name": "The defense: handling empty",
+      "points": [
+        "Defenses have to match five receivers, which pulls linebackers out of the box.",
+        "Zone defenses adjust to motion by shifting, not following.",
+        "Man defenses can swap who covers whom to avoid giving away the coverage."
+      ],
+      "risks": "A linebacker on a running back in space. Disguising the reaction to motion is hard."
+    },
+    "counters": [
+      { "name": "Bump instead of follow", "text": "Defenders slide over one spot each, so it looks like zone even in man." },
+      { "name": "Blitz", "text": "Empty only has five blockers. Six rushers means someone is free." },
+      { "name": "Swap matchups", "text": "Put a safety on the running back when he goes wide." }
+    ],
+    "tv": [
+      "A running back motioning out wide before the snap.",
+      "A linebacker jogging out toward the sideline with him, or staying put.",
+      "The quarterback alone in the backfield.",
+      "Quick throws to running backs matched up on linebackers."
+    ],
+    "related": [
+      { "id": "motion_rate", "why": "Which offenses use motion most." },
+      { "id": "rb_target_share", "why": "Which running backs get the most targets." },
+      { "id": "off_shotgun_rate", "why": "Which offenses line up in the shotgun most." },
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "dl_screen_read",
+  "title": "Sniffing out the screen",
+  "offense": "Running back screen",
+  "defense": "Defensive end reads the screen",
+  "side": "defense",
+  "kind": "adjust",
+  "concepts": ["screen", "read"],
+  "reviewed": false,
+  "terms": ["screen", "pocket", "read", "protection"],
+  "question": "The left tackle barely touches the defensive end and lets him run free toward the quarterback. What should the end do?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The offense is running a screen to the running back on the left. Watch the end on that side.",
+  "options": [
+    { "id": "stop", "label": "Stop, look for the running back, and get back to him", "why": "Right. Offensive linemen don't let rushers go free by accident. An easy path to the quarterback is a warning sign: the line is setting up a screen behind him." },
+    { "id": "rush", "label": "Rush as fast as possible before the throw", "why": "That's what the screen wants. The faster he rushes, the further he is from the running back when the ball arrives." },
+    { "id": "drop", "label": "Drop into deep coverage", "why": "The screen is behind the line. Going deep takes him further away." },
+    { "id": "hands", "label": "Jump to block the pass", "why": "The throw goes over him, to the side. Jumping only helps on throws straight down the field." }
+  ],
+  "answer": "stop",
+  "view": [-10.5, 15],
+  "staticPaths": [],
+  "focusX": 18,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: drifts back, then throws the screen", "track": [[0, 26.67, -5], [0.8, 26.67, -7.4], [1.2, 26.67, -8.2]],
+      "then": { "rush": [[1.8, 26.67, -8.4]] } },
+    "RB": { "key": true, "role": "Running back: slips out for the screen", "track": [[0, 24.4, -5], [0.6, 23.4, -4.0], [1.2, 20.6, -3.4], [1.7, 19.0, -2.8]],
+      "then": { "retrace": [[2.1, 18.8, -1.6], [2.4, 18.6, -1.0]], "rush": [[2.1, 18.2, 0.6], [2.6, 17.4, 5.0], [3.3, 16.8, 11.6]] } },
+    "LT": { "role": "Left tackle: lets the end go, then leads", "track": [[0, 22.5, -0.8], [0.6, 21.8, -2.0], [1.2, 21.0, -1.0], [1.8, 19.6, 0.6]] },
+    "LG": { "role": "Left guard: releases to lead", "track": [[0, 24.6, -0.8], [0.6, 24.4, -1.8], [1.3, 22.6, -0.4], [2.0, 20.4, 1.8]] },
+    "C": { "role": "Center: releases to lead", "track": [[0, 26.67, -0.8], [0.6, 26.6, -1.8], [1.3, 24.4, -0.6], [2.0, 22.0, 2.4]] },
+    "X": { "role": "Left outside receiver: runs off", "track": [[0, 6, -0.8], [1.2, 6.6, 8.0], [2.2, 7.6, 12.0]] },
+    "H": { "role": "Left slot receiver: runs off", "track": [[0, 13.5, -1.8], [1.2, 14.0, 7.0], [2.2, 15.0, 12.0]] },
+    "Y": { "role": "Right slot receiver", "track": [[0, 38, -0.8], [1.2, 38.4, 8.0]] },
+    "Z": { "role": "Right outside receiver", "track": [[0, 47, -1.8], [1.2, 46.8, 9.0]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end", "track": [[0, 20.6, 0.9], [0.6, 20.0, -1.6]],
+      "then": {
+        "retrace": [[1.0, 20.2, -3.0], [1.4, 20.0, -3.2], [1.8, 19.4, -2.4], [2.4, 18.8, -1.4]],
+        "rush": [[1.0, 21.0, -4.0], [1.4, 23.4, -6.4], [1.8, 25.6, -7.8]] } },
+    "W": { "role": "Linebacker", "track": [[0, 23.2, 5.2], [1.0, 22.4, 4.0], [2.0, 21.4, 2.8]] },
+    "M": { "role": "Linebacker", "track": [[0, 30, 5.2], [1.0, 30.6, 7.0], [2.0, 27.6, 6.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.2, 5.4, 9.0], [2.2, 6.4, 11.0]],
+      "then": { "rush": [[3.3, 15.4, 11.2]] } },
+    "FS": { "role": "Left safety", "track": [[0, 21, 13], [1.4, 19.0, 12.6], [2.4, 17.6, 11.6]],
+      "then": { "rush": [[3.3, 17.0, 12.4]] } },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [1.2, 37.4, 7.4]] },
+    "SS": { "role": "Right safety", "track": [[0, 32.4, 13], [1.2, 33.4, 14.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [1.2, 48.0, 9.0]] }
+  },
+  "branchQuestion": "What does the left end do when nobody blocks him?",
+  "branchOrder": ["retrace", "rush"],
+  "branches": {
+    "retrace": { "label": "Reads it and gets back to the running back", "throws": [{ "to": "RB", "release": 1.3, "arrive": 1.7 }] },
+    "rush": { "label": "Rushes straight at the quarterback", "throws": [{ "to": "RB", "release": 1.3, "arrive": 1.7 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "A normal-looking pass play. The offense has called a screen to the running back on the left." },
+    { "t": 1.0, "title": "Too easy",
+      "text": {
+        "retrace": "The left tackle gives the end a light bump and lets him go. The end has rushed for years and nobody lets him through for free. He stops and looks for the running back.",
+        "rush": "The left tackle gives the end a light bump and lets him go. He has a clear path to the quarterback, and he takes it at full speed."
+      } },
+    { "t": 1.7, "title": "The screen",
+      "text": {
+        "retrace": "The quarterback lobs it to the running back. The end is already on his way back, and the linemen releasing in front haven't set up yet.",
+        "rush": "The quarterback lobs it over the end to the running back. Three linemen are out in front of him, and the end is 7 yards behind the play."
+      } },
+    { "t": { "retrace": 2.4, "rush": 3.3 }, "title": "The result",
+      "text": {
+        "retrace": "A loss of about 1. Reading the screen turned the offense's trick into a wasted down.",
+        "rush": "A gain of about 15. The rush the screen was built to fool did exactly what the offense wanted."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: reading the screen",
+      "points": [
+        "Screens let rushers through on purpose, then throw behind them.",
+        "Clues: a light block, linemen not setting deep, a running back slipping out late, the quarterback drifting back.",
+        "A rusher who reads it stops, turns, and chases the running back from the inside.",
+        "Linebackers and defensive backs then attack the blockers out in front."
+      ],
+      "risks": "Stopping a rush on a real pass gives the quarterback time. Defenders have to be sure."
+    },
+    "offense": {
+      "name": "The offense: the screen",
+      "points": [
+        "The line lets the pass rush through, then releases to block in front of the running back.",
+        "The quarterback drifts back to pull the rushers deeper.",
+        "It turns an aggressive pass rush into an advantage."
+      ],
+      "risks": "A rusher who reads it is right where the throw is going. Interceptions on screens happen this way."
+    },
+    "counters": [
+      { "name": "Retrace", "text": "The rusher turns and chases the running back as soon as he senses it." },
+      { "name": "Linebacker read", "text": "Linebackers see linemen releasing past them and attack the screen." },
+      { "name": "Fewer rushers", "text": "Rushing three leaves more defenders near where screens go." }
+    ],
+    "tv": [
+      "A defensive end running free toward the quarterback, then stopping.",
+      "Offensive linemen running out toward the sideline.",
+      "A lob to a running back behind the line of scrimmage.",
+      "Screens stopped for a loss when a lineman reads it."
+    ],
+    "related": [
+      { "id": "screen_rate", "why": "Which offenses throw the most screens." },
+      { "id": "def_yac_allowed", "why": "Which defenses allow the least after the catch." },
+      { "id": "dl_qb_hits", "why": "Which defensive linemen hit the quarterback most." },
+      { "id": "rb_rec_yac", "why": "Which backs gain the most after the catch." }
+    ]
+  }
+}

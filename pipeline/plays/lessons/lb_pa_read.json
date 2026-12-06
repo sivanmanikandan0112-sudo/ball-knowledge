@@ -1,0 +1,112 @@
+{
+  "id": "lb_pa_read",
+  "title": "Linebackers vs play action",
+  "offense": "Play action dig",
+  "defense": "Cover 3, linebacker reads the guard",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["play_action", "read"],
+  "reviewed": false,
+  "terms": ["play_action", "read", "dig", "hook", "cover_3"],
+  "question": "The offense fakes a handoff. What should the middle linebacker watch to know it's a pass?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The quarterback will fake a handoff to the running back, then throw. Z, on the right, runs a dig behind the linebackers.",
+  "options": [
+    { "id": "guard", "label": "The guard in front of him", "why": "Right. On a run, the guard fires forward to block. On play action he steps back to pass-block. The running back can fake, but linemen can't go downfield on a pass, so the guard tells the truth." },
+    { "id": "rb", "label": "The running back", "why": "He's the one doing the faking. Watching him is what play action wants." },
+    { "id": "qb", "label": "The quarterback's eyes", "why": "Quarterbacks look one way to move defenders. His eyes aren't reliable." },
+    { "id": "wr", "label": "The receiver in front of him", "why": "Receivers run the same first steps on runs and passes." }
+  ],
+  "answer": "guard",
+  "view": [-9.5, 18],
+  "staticPaths": [],
+  "focusX": 32,
+  "splitStep": 1,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: fakes the handoff, then throws", "track": [[0, 26.67, -1.5], [0.3, 26.9, -2.6], [0.6, 27.8, -3.6], [1.0, 27.0, -6.0], [1.5, 26.67, -7.4]] },
+    "RB": { "role": "Running back: fakes the run", "path": { "until": 1.6, "kind": "carry" }, "track": [[0, 26.67, -6.5], [0.6, 28.2, -4.0], [1.2, 29.4, -1.0], [1.6, 30.0, 0.4]],
+      "then": { "read": [[2.2, 31.6, 2.0], [2.6, 32.4, 3.0], [2.8, 32.8, 3.4]], "bite": [[2.2, 31.0, 1.0]] } },
+    "RG": { "key": true, "role": "Right guard: steps back to pass-block", "track": [[0, 28.73, -0.8], [0.6, 28.9, -1.8], [1.6, 29.0, -2.6]] },
+    "Z": { "key": true, "role": "Right outside receiver: dig behind the linebackers", "route": 2.9, "track": [[0, 47, -1.8], [1.2, 46.8, 10.0], [1.8, 44.4, 12.4], [2.4, 38.0, 13.2], [2.9, 32.6, 13.6]],
+      "then": { "bite": [[3.4, 29.4, 15.6]] } },
+    "Y": { "role": "Tight end: flat route", "route": 1.6, "track": [[0, 32.9, -0.8], [0.8, 35.0, 1.6], [1.6, 39.0, 2.4]] },
+    "X": { "role": "Left outside receiver: go route", "route": 2.2, "track": [[0, 6, -0.8], [1.2, 6.4, 9.0], [2.2, 6.8, 17.0]] },
+    "H": { "role": "Left slot receiver: seam", "route": 2.0, "track": [[0, 13.5, -1.8], [1.2, 14.0, 9.0], [2.0, 14.4, 15.0]] },
+
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 27.6, 5.0]],
+      "then": {
+        "read": [[0.5, 27.8, 4.6], [1.0, 28.6, 7.0], [1.6, 30.2, 10.0], [2.4, 32.2, 11.4]],
+        "bite": [[0.5, 28.4, 3.6], [1.0, 29.4, 2.2], [1.6, 30.0, 1.8], [2.4, 30.6, 4.6], [2.9, 31.4, 8.6], [3.4, 30.0, 13.6]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6], [1.0, 35.6, 6.0], [2.0, 34.4, 5.0], [2.7, 33.0, 3.6]] },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.3, 4.8], [0.6, 23.6, 3.6], [1.4, 22.0, 6.0]] },
+    "SS": { "role": "Strong safety: flat on the right", "track": [[0, 38, 8], [1.0, 38.6, 7.0], [1.6, 40.0, 5.0]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.2, 47.6, 11.0], [2.0, 46.6, 15.0], [2.6, 44.0, 16.0]] },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5.0, 7], [1.2, 5.4, 11.0], [2.2, 6.0, 17.0]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 13], [1.2, 27.0, 14.6], [2.4, 29.0, 15.6], [3.4, 29.6, 15.4]] }
+  },
+  "branchQuestion": "What does the middle linebacker do on the fake?",
+  "branchOrder": ["read", "bite"],
+  "branches": {
+    "read": { "label": "Reads the guard and drops", "throws": [{ "to": "RB", "release": 2.2, "arrive": 2.6 }] },
+    "bite": { "label": "Bites on the run fake", "throws": [{ "to": "Z", "release": 2.2, "arrive": 2.9 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Cover 3 behind a 4-3 front. The offense has run the ball well, and the linebackers want to stop it." },
+    { "t": 1.0, "title": "The fake",
+      "text": {
+        "read": "The quarterback fakes the handoff. The middle linebacker ignores the running back and looks at the right guard, who is stepping back. That means pass. He drops to his zone.",
+        "bite": "The quarterback fakes the handoff. The middle linebacker watches the running back and comes forward to stop the run."
+      } },
+    { "t": 2.2, "title": "The throw",
+      "text": {
+        "read": "Z's dig comes in at 13 yards, right into the linebacker's zone. The quarterback has to check it down to the running back.",
+        "bite": "Z's dig comes in at 13 yards, right where the linebacker should be. He's 10 yards away, near the line. The quarterback throws."
+      } },
+    { "t": { "read": 2.8, "bite": 3.4 }, "title": "The result",
+      "text": {
+        "read": "A gain of about 4. Reading the guard kept the linebacker in his zone.",
+        "bite": "A gain of about 16. One step forward was all play action needed."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: reading play action",
+      "points": [
+        "Running backs and quarterbacks fake. Offensive linemen can't: they're not allowed downfield on a pass.",
+        "A guard who steps back is pass-blocking. A guard who fires forward is run-blocking.",
+        "Linebackers who read the guard react to the real play, not the fake.",
+        "One false step forward is enough to open the area behind the linebackers."
+      ],
+      "risks": "Reading the guard takes discipline. A linebacker who's slow to react to the real run gives up yards the other way."
+    },
+    "offense": {
+      "name": "The offense: play action",
+      "points": [
+        "A fake handoff pulls linebackers forward.",
+        "Routes like the dig attack the space behind them.",
+        "It works best when the offense has been running the ball well."
+      ],
+      "risks": "The quarterback turns his back to the defense during the fake. Disciplined linebackers take away the throws behind them."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Run it", "text": "Linebackers reading pass from the guard are a step late on real runs." },
+      { "name": "Pull the guard", "text": "Some play-action plays pull a guard to look like a run. See Power vs the 4-3." },
+      { "name": "Throw elsewhere", "text": "If the linebackers drop, the check-down or the flat is open in front of them." }
+    ],
+    "tv": [
+      "Linebackers stepping forward on a fake handoff, then turning to run back.",
+      "Receivers catching passes behind the linebackers, in front of the safeties.",
+      "Big play-action gains in games where the offense has run the ball well.",
+      "A linebacker who doesn't move on the fake."
+    ],
+    "related": [
+      { "id": "play_action_rate", "why": "Which offenses use play action most." },
+      { "id": "qb_pa_boost", "why": "Which quarterbacks gain the most from play action." },
+      { "id": "lb_pass_breakups", "why": "Which linebackers break up the most passes." },
+      { "id": "lb_coverage_tackles", "why": "Which linebackers make the most tackles after catches." }
+    ]
+  }
+}

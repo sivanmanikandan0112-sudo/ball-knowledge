@@ -1,0 +1,111 @@
+{
+  "id": "bubble_count",
+  "title": "The bubble screen and the count",
+  "offense": "Bubble screen",
+  "defense": "Nickel, safety high or walked down",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["bubble", "box"],
+  "reviewed": false,
+  "terms": ["bubble", "box", "slot", "screen"],
+  "question": "Before throwing the bubble screen, the quarterback counts defenders on the side with three receivers. Why?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Three receivers on the right. H, in the middle, will catch the bubble while the other two block.",
+  "options": [
+    { "id": "count", "label": "If there are only two, the two blockers take them and H has room", "why": "Right. Two blockers against two defenders leaves H free. If a third defender is out there, someone is unblocked, and the bubble goes nowhere." },
+    { "id": "deep", "label": "To see if anyone is deep", "why": "The bubble is a short throw. Deep defenders matter less than how many are near the line." },
+    { "id": "rush", "label": "To check the pass rush", "why": "The ball comes out almost instantly. The rush hardly matters." },
+    { "id": "rule", "label": "It's a rule that he must count", "why": "There's no rule. It's how he decides whether the bubble will work." }
+  ],
+  "answer": "count",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 42,
+  "splitStep": 1,
+  "formation": { "offense": "gun_trips_right", "defense": "nickel_1high" },
+  "protection": "run",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: catches the snap and throws", "track": [[0, 26.67, -5], [0.35, 26.67, -5.2]] },
+    "RB": { "role": "Running back: blocks", "track": [[0, 24.4, -5], [0.6, 25.6, -3.4]] },
+    "H": { "key": true, "role": "Middle receiver: catches the bubble", "path": { "until": 2.6, "kind": "carry" },
+      "track": [[0, 39.5, -1.8], [0.3, 40.4, -2.8], [0.6, 42.0, -3.0], [0.9, 43.4, -2.4]],
+      "then": { "two": [[1.4, 44.6, 0.8], [2.0, 45.4, 5.0], [2.6, 45.8, 8.6]], "three": [[1.4, 44.4, -0.6], [1.7, 44.6, 0.0]] } },
+    "Y": { "role": "Inside receiver: blocks the nickel", "track": [[0, 32.9, -0.8], [0.6, 36.0, 1.4], [1.2, 39.4, 3.2]], "path": { "until": 1.2, "kind": "block" } },
+    "Z": { "role": "Outside receiver: blocks the corner", "track": [[0, 47, -1.8], [0.6, 47.4, 1.6], [1.2, 47.6, 3.6]], "path": { "until": 0.6, "kind": "block" } },
+    "X": { "role": "Left receiver", "track": [[0, 6, -0.8], [1.0, 6.4, 4.0]] },
+
+    "N": { "role": "Nickel", "track": [[0, 40.6, 5.0], [0.6, 40.8, 3.4], [1.2, 40.4, 3.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [0.6, 48.2, 5.0], [1.2, 48.0, 4.0]] },
+    "SS": { "key": true, "role": "Strong safety", "track": [[-1.0, 38.5, 9.0]],
+      "then": {
+        "two": [[0, 38.0, 11.0], [1.0, 40.0, 9.0], [2.0, 43.0, 7.4], [2.6, 45.0, 8.4]],
+        "three": [[0, 43.6, 4.6], [0.6, 44.0, 2.0], [1.2, 44.4, 0.6], [1.7, 44.4, 0.8]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2], [1.0, 33.0, 4.0], [2.0, 37.0, 3.6]] },
+    "W": { "role": "Linebacker", "track": [[0, 23.2, 5.2], [1.0, 25.0, 4.6]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 14], [1.0, 30.0, 12.0], [2.0, 36.0, 10.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5.0, 7], [1.0, 5.4, 6.0]] }
+  },
+  "branchQuestion": "How many defenders are on the trips side?",
+  "branchOrder": ["two", "three"],
+  "branches": {
+    "two": { "label": "Two, with the safety deep", "throws": [{ "to": "H", "release": 0.35, "arrive": 0.9 }] },
+    "three": { "label": "Three: the safety walks down", "throws": [{ "to": "H", "release": 0.35, "arrive": 0.9 }] }
+  },
+  "steps": [
+    { "t": -1.0, "title": "Before the snap",
+      "text": "Three receivers on the right: trips. The quarterback counts the defenders out there with them: the corner, the nickel, and maybe the strong safety." },
+    { "t": 0, "title": "The count",
+      "text": {
+        "two": "The safety backs up to 11 yards. That leaves two defenders near the line against two blockers.",
+        "three": "The safety walks down to 5 yards, right over the receivers. That's three defenders against two blockers."
+      } },
+    { "t": 0.9, "title": "The catch",
+      "text": {
+        "two": "H drifts back and outside and catches it. Z blocks the corner, Y blocks the nickel.",
+        "three": "H drifts back and outside and catches it. Z blocks the corner, Y blocks the nickel, and the safety is unblocked, already coming."
+      } },
+    { "t": { "two": 2.6, "three": 1.7 }, "title": "The result",
+      "text": {
+        "two": "A gain of about 9 before the safety arrives from deep.",
+        "three": "A gain of about 2. The count said three: the quarterback should have handed off, with one fewer defender in the box."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the bubble",
+      "points": [
+        "A quick throw to a receiver drifting backward and outside.",
+        "The other receivers on that side block the defenders in front of him.",
+        "The quarterback counts before the snap: more blockers than defenders means throw it.",
+        "It's often paired with a run as an RPO: whichever side is short a defender gets the ball."
+      ],
+      "risks": "A wrong count leaves a defender unblocked. The ball is thrown backward, so a drop is a live fumble."
+    },
+    "defense": {
+      "name": "The defense: matching numbers",
+      "points": [
+        "Defenses have to balance defenders in the box against defenders outside.",
+        "Walking a safety down to the trips side takes away the bubble but leaves one fewer near the middle or deep.",
+        "Corners and nickels who beat blocks quickly can blow up the bubble alone."
+      ],
+      "risks": "Every defender moved outside is one fewer against the run."
+    },
+    "countersTitle": "How defenses fight back",
+    "counters": [
+      { "name": "Walk a safety down", "text": "Three defenders on three receivers, so the bubble has nowhere to go." },
+      { "name": "Beat the block", "text": "A corner who gets past the receiver's block makes the tackle behind the line." },
+      { "name": "Disguise", "text": "Rotate down at the snap, after the quarterback has counted. See Disguising the coverage." }
+    ],
+    "tv": [
+      "Three receivers on one side, with one drifting backward at the snap.",
+      "A throw that goes sideways or slightly back.",
+      "Receivers blocking defenders on the outside.",
+      "A safety walking down before the snap, followed by a handoff instead."
+    ],
+    "related": [
+      { "id": "screen_rate", "why": "Which offenses throw the most screens." },
+      { "id": "rpo_rate", "why": "Which offenses use RPOs most." },
+      { "id": "yac_oe", "why": "Who gains the most after the catch." },
+      { "id": "def_light_box", "why": "Which defenses play the run with fewer in the box." }
+    ]
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "id": "pursuit_angle",
+  "title": "The pursuit angle",
+  "offense": "Breakaway run",
+  "defense": "Free safety's angle",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["pursuit", "explosive"],
+  "reviewed": false,
+  "terms": ["pursuit", "alley", "edge"],
+  "question": "The running back is through the line and heading up the right side. Where should the free safety aim?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Watch the free safety, starting 13 yards deep in the middle.",
+  "options": [
+    { "id": "ahead", "label": "At a spot ahead of the runner, where their paths will meet", "why": "Right. The runner keeps moving. Aiming where he'll be, not where he is, means the safety arrives in front of him. Aiming at him means arriving behind him." },
+    { "id": "at", "label": "Straight at the runner", "why": "By the time he gets there, the runner has moved on. He ends up chasing from behind." },
+    { "id": "goal", "label": "Back toward his own goal line", "why": "That gives up yards for nothing. He needs to cut the runner off." },
+    { "id": "wait", "label": "Stay in the middle and wait", "why": "The runner is on the sideline. Waiting in the middle lets him run past." }
+  ],
+  "answer": "ahead",
+  "view": [-8.5, 34],
+  "staticPaths": [],
+  "focusX": 34,
+  "splitStep": 1,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off", "track": [[0, 26.67, -1.5], [0.3, 26.67, -2.6], [0.5, 27.2, -3.6], [1.0, 26.4, -4.4]] },
+    "RB": { "key": true, "role": "Running back: breaks through the line", "path": { "until": 5.0, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.5, 27.6, -4.6], [1.0, 31.0, -2.6], [1.5, 34.4, 0.2], [2.0, 36.0, 4.6], [2.6, 37.0, 10.4], [3.2, 37.6, 16.4], [3.8, 38.0, 22.0]],
+      "then": { "angle": [[4.3, 38.2, 25.4]], "chase": [[4.4, 38.4, 27.6], [5.0, 38.6, 33.4]] } },
+    "RT": { "role": "Right tackle: blocks the end inside", "track": [[0, 30.8, -0.8], [0.6, 32.0, -0.2], [1.4, 31.6, 0.4]] },
+    "Y": { "role": "Tight end: blocks the linebacker", "track": [[0, 32.9, -0.8], [0.6, 33.6, 1.6], [1.4, 33.4, 2.4]] },
+    "Z": { "role": "Right outside receiver: blocks the safety", "track": [[0, 47, -1.8], [1.0, 44.0, 4.0], [1.8, 41.0, 7.0]] },
+    "X": { "role": "Left outside receiver", "track": [[0, 6, -0.8], [1.0, 6.4, 4.0]] },
+    "H": { "role": "Left slot receiver", "track": [[0, 13.5, -1.8], [1.0, 14.0, 3.6]] },
+
+    "FS": { "key": true, "role": "Free safety", "track": [[0, 26.67, 13]],
+      "then": {
+        "angle": [[0.8, 26.8, 13.6], [1.6, 28.6, 15.4], [2.4, 31.6, 18.6], [3.2, 34.8, 21.6], [3.8, 37.0, 24.0], [4.3, 37.8, 25.0]],
+        "chase": [[0.8, 26.8, 13.0], [1.6, 28.8, 11.0], [2.4, 32.8, 11.6], [3.2, 36.0, 15.0], [3.8, 37.0, 19.6], [4.4, 37.6, 24.4], [5.0, 38.0, 29.6]] } },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.6, 33.0, 0.4], [1.4, 32.2, 0.8]] },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6], [0.6, 34.4, 3.4], [1.4, 33.8, 3.0]] },
+    "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 39.4, 7.0], [1.8, 40.4, 7.2]] },
+    "M": { "role": "Middle linebacker", "track": [[0, 27.6, 5.0], [1.0, 30.0, 3.6], [2.0, 32.6, 5.0], [3.2, 34.6, 12.0]] },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.3, 4.8], [1.2, 26.0, 4.0], [2.4, 31.0, 6.0], [3.6, 34.4, 12.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.4, 46.6, 8.0], [3.0, 44.0, 14.0], [4.0, 41.6, 22.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5.0, 7], [1.0, 5.6, 6.0], [3.0, 12.0, 10.0]] }
+  },
+  "branchQuestion": "Where does the free safety aim?",
+  "branchOrder": ["angle", "chase"],
+  "branches": {
+    "angle": { "label": "Ahead of the runner", "holders": [[0.5, "RB"]] },
+    "chase": { "label": "Straight at the runner", "holders": [[0.5, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "A 4-3 front with one safety deep in the middle. The offense will run off the right tackle." },
+    { "t": 2.0, "title": "Through the line",
+      "text": "The blocks hold and the running back is through the line, heading up the right side. The free safety is the last defender who can get in front of him." },
+    { "t": 3.2, "title": "The angle",
+      "text": {
+        "angle": "The safety runs toward a spot well ahead of the runner, near the sideline, where their paths will cross.",
+        "chase": "The safety runs straight at the runner. But every step the runner takes moves the target further up the field."
+      } },
+    { "t": { "angle": 4.3, "chase": 5.0 }, "title": "The result",
+      "text": {
+        "angle": "A gain of about 25, and no more. The safety got there first because he aimed where the runner was going.",
+        "chase": "A gain of about 40, and the safety is still a step behind. A bad angle turns a long run into a much longer one."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: pursuit angles",
+      "points": [
+        "Every defender chasing a ball carrier picks an angle.",
+        "Aim at where he's going, not where he is now.",
+        "Faster runners need deeper angles: the defender has to aim further ahead.",
+        "Good angles turn big gains into medium ones. Bad angles turn them into touchdowns."
+      ],
+      "risks": "Aiming too far ahead lets the runner cut back inside. The defender has to stay just inside him."
+    },
+    "offense": {
+      "name": "The offense: the breakaway",
+      "points": [
+        "Once a runner is past the line and the linebackers, safeties are the last line.",
+        "A runner who reads the safety's angle can cut inside or outside him.",
+        "Explosive runs often come from one bad angle, not one great block."
+      ],
+      "risks": "Running into a safety who took the right angle."
+    },
+    "counters": [
+      { "name": "Inside-out", "text": "The safety stays inside the runner so he can't cut back, and uses the sideline as an extra defender." },
+      { "name": "Know the runner", "text": "Against faster backs, aim further ahead." },
+      { "name": "Breakdown", "text": "Slow down and square up just before contact, so one move doesn't beat the tackle." }
+    ],
+    "tv": [
+      "A safety running toward the sideline, cutting off a runner.",
+      "Defenders chasing from behind after a bad angle.",
+      "Long runs where the last defender dived at the runner's heels.",
+      "Runners pushed out of bounds by a defender who got in front."
+    ],
+    "related": [
+      { "id": "def_explosive_allowed", "why": "Which defenses give up the fewest big plays." },
+      { "id": "rb_explosive_rate", "why": "Which running backs make the most big runs." },
+      { "id": "db_tackle_share", "why": "Which defensive backs make the most of their team's tackles." },
+      { "id": "ryoe", "why": "Which running backs gain more than expected." }
+    ]
+  }
+}

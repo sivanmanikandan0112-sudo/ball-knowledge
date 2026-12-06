@@ -1,0 +1,118 @@
+{
+  "id": "rush_lanes_vs_mobile_qb",
+  "title": "Rush lanes vs a mobile quarterback",
+  "offense": "Quarterback escape",
+  "defense": "Four-man rush in lanes",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["rush_lane", "pocket"],
+  "reviewed": false,
+  "terms": ["rush_lane", "pocket", "contain", "man_coverage"],
+  "question": "Against a quarterback who can run, why do the defensive ends rush around the outside instead of cutting inside, even when inside is faster?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Four rushers, man coverage behind them. Watch the left end.",
+  "options": [
+    { "id": "box", "label": "To keep the quarterback boxed in the pocket", "why": "Right. Each rusher has a lane. The ends keep the outside closed, so the quarterback can't escape and run. If one cuts inside, there's a gap behind him." },
+    { "id": "rules", "label": "The rules don't allow inside rushes", "why": "Rushers can go anywhere. The lanes are a defensive choice, not a rule." },
+    { "id": "block", "label": "The inside is always blocked", "why": "Often it isn't. The end stays outside to keep the quarterback in, not because inside is closed." },
+    { "id": "slow", "label": "To give the coverage more time", "why": "It's the opposite: lanes keep the quarterback from extending the play, which helps the coverage." }
+  ],
+  "answer": "box",
+  "view": [-9.5, 18],
+  "staticPaths": [],
+  "focusX": 22,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: looks to throw, then runs if he can", "path": { "until": 4.0, "kind": "carry" },
+      "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.6, 26.67, -7.4]],
+      "then": { "lanes": [[2.2, 26.8, -7.0], [2.6, 26.9, -6.8]], "inside": [[2.0, 25.0, -7.4], [2.4, 22.0, -6.4], [2.9, 19.0, -3.0], [3.5, 17.6, 2.4], [4.0, 17.0, 6.4]] } },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver", "route": 2.4, "track": [[0, 6, -0.8], [1.4, 6.4, 12.0], [2.4, 6.8, 16.0]] },
+    "H": { "role": "Left slot receiver", "route": 2.4, "track": [[0, 13.5, -1.8], [1.4, 14.0, 10.0], [2.4, 18.0, 13.0]] },
+    "Y": { "role": "Right slot receiver", "route": 2.4, "track": [[0, 38, -0.8], [1.4, 38.4, 10.0], [2.4, 35.0, 13.0]] },
+    "Z": { "role": "Right outside receiver", "route": 2.4, "track": [[0, 47, -1.8], [1.4, 46.8, 10.0], [2.4, 46.6, 16.0]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end", "track": [[0, 20.6, 0.9]], "path": { "until": 2.6, "kind": "rush" },
+      "then": {
+        "lanes": [[0.9, 20.0, -2.0], [1.8, 21.6, -5.4], [2.6, 25.8, -7.4]],
+        "inside": [[0.9, 21.6, -1.4], [1.6, 23.6, -3.4], [2.2, 25.0, -5.0], [2.6, 24.4, -5.6], [3.2, 22.0, -2.0]] } },
+    "RE": { "label": "E", "role": "Right defensive end: rushes outside", "track": [[0, 32.6, 0.9], [0.9, 33.2, -1.6], [1.8, 32.0, -4.8], [2.6, 28.0, -6.6]], "path": { "until": 2.6, "kind": "rush" } },
+    "M": { "role": "Linebacker: robber in the middle", "track": [[0, 30, 5.2], [1.0, 28.6, 8.0], [2.0, 25.0, 8.6]],
+      "then": { "lanes": [[2.6, 25.0, 8.4]], "inside": [[3.0, 21.0, 7.6], [4.0, 17.6, 7.0]] } },
+    "W": { "role": "Linebacker: robber underneath", "track": [[0, 23.2, 5.2], [1.0, 22.0, 7.4], [2.0, 20.6, 8.0]],
+      "then": { "lanes": [[2.6, 21.0, 8.0]], "inside": [[3.0, 19.0, 6.0], [4.0, 17.8, 6.0]] } },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 5.0, 7], [1.4, 5.6, 11.6], [2.4, 6.2, 16.4]] },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.5, 5], [1.4, 14.4, 9.6], [2.4, 17.6, 12.4]] },
+    "SS": { "role": "Strong safety: man-to-man on Y", "track": [[0, 38.5, 7.5], [1.4, 38.6, 10.0], [2.4, 35.6, 12.4]] },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 48.3, 7], [1.4, 47.6, 11.0], [2.4, 47.0, 16.4]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.4, 26.0, 15.0]] }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.4 }, { "def": "N", "off": "H", "to": 2.4 },
+    { "def": "SS", "off": "Y", "to": 2.4 }, { "def": "CBR", "off": "Z", "to": 2.4 }
+  ],
+  "branchQuestion": "How does the left end rush?",
+  "branchOrder": ["lanes", "inside"],
+  "branches": {
+    "lanes": { "label": "Stays in his lane, around the outside", "throws": [] },
+    "inside": { "label": "Cuts inside toward the quarterback", "throws": [] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Four rushers and man coverage. The quarterback is a dangerous runner. The ends' job: rush around the outside and keep him in the pocket." },
+    { "t": 1.6, "title": "Everyone's covered",
+      "text": {
+        "lanes": "The receivers are covered and the quarterback is looking for somewhere to go. Both ends are coming around the outside, squeezing the pocket from both sides.",
+        "inside": "The receivers are covered. The left end sees the tackle leaning outside and cuts inside, taking the shortest path to the quarterback."
+      } },
+    { "t": { "lanes": 2.2, "inside": 2.4 }, "title": "The escape",
+      "text": {
+        "lanes": "The quarterback looks for a way out, but both edges are closed. He can only step up, into the tackles.",
+        "inside": "The end is now inside the quarterback, with nobody outside him. The quarterback spins away to his left and is out of the pocket."
+      } },
+    { "t": { "lanes": 2.6, "inside": 4.0 }, "title": "The result",
+      "text": {
+        "lanes": "Sack. The rush stayed in its lanes and the quarterback had nowhere to run.",
+        "inside": "A gain of about 7 on the scramble. One rusher leaving his lane opened the door."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: rush lanes",
+      "points": [
+        "Every rusher has a lane. The ends rush outside, the tackles inside.",
+        "Together they squeeze the pocket from all sides, so the quarterback can't escape.",
+        "Against mobile quarterbacks, staying in the lane matters more than getting there fastest.",
+        "Man coverage makes it even more important: every defender behind the rush has his back to the quarterback."
+      ],
+      "risks": "Disciplined rushers get fewer free shots at the quarterback, so sacks can take longer."
+    },
+    "offense": {
+      "name": "The offense: the scramble",
+      "points": [
+        "When coverage holds, mobile quarterbacks look for a lane to escape.",
+        "A rusher who cuts inside leaves the edge open.",
+        "Scrambles against man coverage often go a long way."
+      ],
+      "risks": "Holding the ball while looking for lanes leads to sacks when the rush stays disciplined."
+    },
+    "counters": [
+      { "name": "Contain rushers", "text": "The ends rush to the quarterback's outside shoulder, never past it." },
+      { "name": "A spy", "text": "One defender watches the quarterback. See Spying a scrambling quarterback." },
+      { "name": "Zone coverage", "text": "Defenders facing the quarterback can react to scrambles faster." }
+    ],
+    "tv": [
+      "Defensive ends rushing wide around the tackles.",
+      "A quarterback escaping the pocket through a gap where a rusher should have been.",
+      "Rushers pointing and keeping their spacing as the pocket collapses.",
+      "Long scrambles on 3rd down."
+    ],
+    "related": [
+      { "id": "qb_scramble_rate", "why": "Which quarterbacks run the most." },
+      { "id": "qb_out_of_pocket", "why": "Which quarterbacks throw from outside the pocket most." },
+      { "id": "def_sack_rate", "why": "Which defenses get the most sacks per dropback." },
+      { "id": "dl_sacks_pg", "why": "Which defensive linemen get the most sacks per game." }
+    ]
+  }
+}

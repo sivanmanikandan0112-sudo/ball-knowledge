@@ -85,6 +85,11 @@
     { "id": "simulated_pressure", "term": "Simulated pressure", "def": "Showing a blitz with six or more players near the line, then rushing only four and dropping the rest into coverage." },
     { "id": "option_route", "term": "Option route", "def": "A route where the receiver decides where to break based on how the defender plays him: away from the defender's leverage." },
     { "id": "two_man", "term": "2-man", "def": "Man coverage underneath with two safeties deep. Defenders can play tight and underneath because they have help over the top." },
-    { "id": "trail", "term": "Trail technique", "def": "Covering a receiver from a step behind and underneath, trusting a safety to help over the top." }
+    { "id": "trail", "term": "Trail technique", "def": "Covering a receiver from a step behind and underneath, trusting a safety to help over the top." },
+    { "id": "speed_option", "term": "Speed option", "def": "The quarterback runs toward the edge with the running back trailing a few yards outside him. He reads the unblocked end: keep it if the end takes the pitch, pitch it if the end takes him." },
+    { "id": "empty", "term": "Empty", "def": "A formation with nobody in the backfield except the quarterback. Five receivers spread the defense out." },
+    { "id": "rush_lane", "term": "Rush lane", "def": "The path a pass rusher is assigned to, keeping the quarterback boxed in. Rushers who leave their lanes open escape routes." },
+    { "id": "bubble", "term": "Bubble screen", "def": "A quick throw to a receiver drifting backward and outside, with the other receivers on that side blocking." },
+    { "id": "pursuit", "term": "Pursuit angle", "def": "The path a defender takes to the ball carrier. A good angle aims where the runner is going, not where he is." }
   ]
 }

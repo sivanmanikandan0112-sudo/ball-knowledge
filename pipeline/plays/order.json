@@ -48,8 +48,15 @@
   "disguise_rotation",
   "split_zone_vs_4_3",
   "sim_pressure",
-  "qb_sneak_4th_and_1",
+  "speed_option_vs_4_3",
   "two_man_under",
-  "option_route_vs_leverage"
+  "qb_sneak_4th_and_1",
+  "dl_screen_read",
+  "option_route_vs_leverage",
+  "lb_pa_read",
+  "empty_motion_tell",
+  "rush_lanes_vs_mobile_qb",
+  "bubble_count",
+  "pursuit_angle"
  ]
 }
