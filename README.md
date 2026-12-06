@@ -50,6 +50,17 @@ nflverse GitHub releases ──► pipeline/build.py ──► site/data/*.json 
 - **`.github/workflows/daily.yml`**: runs every day at 14:00 UTC. It builds the data, commits it (so the archive persists) and deploys to GitHub Pages.
   - Not active until the repo is pushed to GitHub and Pages is set to "GitHub Actions".
 
+## Play lessons (prototype)
+
+`#/plays` teaches one offensive play against the defense it's built to beat: guess the
+quarterback's read, then step through an animated diagram with a choice of what the key
+defender does. Each lesson is hand-written JSON in `site/data/plays/` (listed in
+`site/data/plays/index.json`) and drawn by `site/js/plays.js`. Coordinates are yards from
+the left sideline (x, 0 to 53.33) and downfield from the line of scrimmage (y); each player
+has a track of `[seconds, x, y]` keyframes plus optional per-branch continuations.
+Diagrams are drawn, never game film. Have someone who knows the game review a lesson
+before it goes out.
+
 ## Data and licences
 
 | Source | Used for | Licence / credit |

@@ -1,0 +1,12 @@
+{
+  "plays": [
+    {
+      "id": "smash_vs_cover_2",
+      "title": "Smash vs Cover 2",
+      "offense": "Smash",
+      "defense": "Cover 2",
+      "date": "2026-12-06",
+      "prototype": true
+    }
+  ]
+}

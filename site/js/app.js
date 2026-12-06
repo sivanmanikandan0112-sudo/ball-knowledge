@@ -723,7 +723,8 @@
         <div class="row-actions" data-skip-wrap style="margin-top:8px"><button type="button" class="linkbtn" data-skip>Skip the guess and show me</button></div>
       </div>
       <div data-reveal></div>
-      ${asToday ? `<div class="card cta"><h2 class="section-title">Keep going</h2><p class="muted">${idx.released.length} stats are in the archive so far, across ${Object.keys(CATS).length} categories from quarterbacks to whole-team trends. Every one has a question to guess.</p><p style="margin-top:12px"><a class="btn" href="#/archive">Explore the archive</a></p></div>` : ""}
+      ${asToday ? `<div class="card cta"><h2 class="section-title">Keep going</h2><p class="muted">${idx.released.length} stats are in the archive so far, across ${Object.keys(CATS).length} categories from quarterbacks to whole-team trends. Every one has a question to guess.</p><p style="margin-top:12px"><a class="btn" href="#/archive">Explore the archive</a></p></div>
+      <div class="card cta"><h2 class="section-title">New: play lessons</h2><p class="muted">Learn how a common NFL play beats a common defense. Guess the quarterback's read, then watch it unfold step by step. First up: Smash vs Cover 2.</p><p style="margin-top:12px"><a class="btn secondary" href="#/plays">Try the play lesson</a></p></div>` : ""}
     </div>`;
 
     const optsEl = main.querySelector("[data-options]");
@@ -1076,6 +1077,8 @@
       <p>Each card keeps the numbers from the day it was released. Every stat also has a "latest numbers" page that updates daily.</p>
       <h2>Past seasons</h2>
       <p>Every stat page goes back as far as the data allows: play-by-play and player stats to 1999, Next Gen Stats to 2016 and FTN charting to 2022. Some stats start later because older play-by-play didn't record what they need (for example, before 2009 the intended receiver is mostly logged only on completions). Teams are listed under today's names and abbreviations in every season.</p>
+      <h2>Play lessons</h2>
+      <p>Each play lesson pairs an offensive play with the defense it's built to beat. The diagrams are drawn by Ball Knowledge, not taken from game film (the NFL owns all game footage), and positions and timing are simplified to make the idea clear.</p>
       <h2>Qualifiers</h2>
       <p>Small samples produce silly leaders, so only players with enough plays are ranked. Next Gen Stats uses its own season qualifiers. For the other stats the minimum grows each week (for example, 15 dropbacks per week played for quarterbacks), and defenders must be regulars with a minimum number of games and tackles.</p>
       <h2>What free data can't show</h2>
@@ -1087,6 +1090,127 @@
       <p>No accounts, cookies, analytics or ads. Your answers and streak are saved only in this browser (local storage) and never leave your device.</p>
       <p class="muted small">Data last refreshed ${esc(new Date(meta.built_at).toLocaleString("en-US", { dateStyle: "medium", timeStyle: "short" }))}, season ${meta.season} through week ${meta.through_week}.</p>
     </div>`;
+    focusMain();
+  }
+
+  // ---------------------------------------------------------------- play lessons
+  async function viewPlay(id) {
+    const { plays } = await getJSON("data/plays/index.json");
+    if (!plays.length) return notFound("No play lessons yet.");
+    const entry = id ? plays.find((p) => p.id === id) : plays[plays.length - 1];
+    if (!entry) return notFound("That play lesson doesn't exist.");
+    const play = await getJSON(`data/plays/${entry.id}.json`);
+    const statIdx = await getJSON("data/stats/index.json").catch(() => null);
+    setTitle(id ? play.title : "Today's play");
+    const L = play.lesson;
+
+    main.innerHTML = `<div class="stack">
+      <div class="card">
+        <p class="eyebrow"><span class="chip">Play lesson</span>${entry.prototype ? `<span class="chip chip-muted">Prototype</span>` : ""}<span>${esc(play.offense)} (offense) vs ${esc(play.defense)} (defense)</span></p>
+        <h1 class="question">${esc(play.question)}</h1>
+        <p class="muted" style="margin-bottom:14px" data-setup>${esc(play.setup)}</p>
+        <div data-diagram></div>
+        <fieldset class="options" data-options style="margin-top:16px">
+          <legend class="visually-hidden">Pick one defender</legend>
+        </fieldset>
+        <div data-result aria-live="polite"></div>
+        <div class="row-actions" data-skip-wrap style="margin-top:8px"><button type="button" class="linkbtn" data-skip>Skip the guess and show me</button></div>
+      </div>
+      <div data-reveal></div>
+    </div>`;
+
+    const optsEl = main.querySelector("[data-options]");
+    let diagram = BKPlay.mount(main.querySelector("[data-diagram]"), play, { mode: "static" });
+    cleanup.push(() => diagram && diagram.destroy());
+
+    function drawOptions(state) {
+      optsEl.querySelectorAll("button").forEach((b) => b.remove());
+      for (const o of play.options) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "option";
+        let tag = "";
+        if (state) {
+          b.disabled = true;
+          if (o.id === play.answer) { b.classList.add("is-answer"); tag = state.pick === o.id ? "Your pick · correct" : "Answer"; }
+          else if (o.id === state.pick) { b.classList.add("is-wrong"); tag = "Your pick"; }
+        }
+        b.innerHTML = `${tag ? `<span class="tag">${esc(tag)}</span>` : ""}<span class="opt-name">${esc(o.label)}</span>`;
+        if (!state) b.addEventListener("click", () => answer(o.id));
+        optsEl.appendChild(b);
+      }
+    }
+
+    function reveal(state, announce) {
+      drawOptions(state);
+      main.querySelector("[data-skip-wrap]").hidden = true;
+      const ans = play.options.find((o) => o.id === play.answer);
+      const pick = play.options.find((o) => o.id === state.pick);
+      const resEl = main.querySelector("[data-result]");
+      if (!state.pick) {
+        resEl.innerHTML = `<div class="result neutral" tabindex="-1"><strong>The answer: ${esc(ans.label)}</strong><span>${esc(ans.why)}</span></div>`;
+      } else if (state.correct) {
+        resEl.innerHTML = `<div class="result good" tabindex="-1"><strong>Correct. That's ball knowledge.</strong><span>${esc(ans.why)}</span></div>`;
+      } else {
+        resEl.innerHTML = `<div class="result bad" tabindex="-1"><strong>Not quite. It's the ${esc(ans.label.replace(/ \(.*\)$/, "").toLowerCase())}.</strong><span>${esc(pick.why)}</span></div>`;
+      }
+      if (announce) resEl.firstElementChild.focus();
+
+      // The static picture gives way to the step-through player below.
+      diagram.destroy();
+      main.querySelector("[data-diagram]").remove();
+      main.querySelector("[data-setup]").hidden = true;
+      main.querySelector("[data-options]").style.marginTop = "0";
+
+      const released = new Set(statIdx ? (statIdx.stats || statIdx).map((s) => s.id) : []);
+      const related = L.related.filter((r) => !statIdx || released.has(r.id));
+      const statName = (sid) => {
+        const s = statIdx && (statIdx.stats || statIdx).find((x) => x.id === sid);
+        return s ? s.name : sid.replace(/_/g, " ");
+      };
+      const listSection = (sec) => `<section><h3>${esc(sec.name)}</h3><ul class="pf-list">${sec.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="pf-risk"><strong>Where it struggles:</strong> ${esc(sec.risks)}</p></section>`;
+
+      const rev = main.querySelector("[data-reveal]");
+      rev.className = "stack reveal-in";
+      rev.innerHTML = `
+        <div class="card">
+          <h2 class="section-title">Watch it develop</h2>
+          <p class="muted" style="margin-bottom:14px">Step through the play, or press Play to watch it at about a third of real speed. Then switch what the corner does and see how the throw changes.</p>
+          <div data-player></div>
+        </div>
+        <div class="card"><h2 class="section-title">Both sides of the ball</h2><div class="explain">${listSection(L.offense)}${listSection(L.defense)}</div></div>
+        <div class="card"><h2 class="section-title">How defenses fight back</h2>
+          <div class="explain">${L.counters.map((c) => `<section><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></section>`).join("")}</div>
+        </div>
+        <div class="card"><h2 class="section-title">Spot it on TV</h2><ul class="pf-list">${L.tv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        ${related.length ? `<div class="card"><h2 class="section-title">Related stats</h2><ul class="list">${related.map((r) => `<li><a href="#/stat/${esc(r.id)}"><span class="t">${esc(statName(r.id))}</span><span class="d">${esc(r.why)}</span></a></li>`).join("")}</ul></div>` : ""}
+        <div class="row-actions">
+          <button type="button" class="btn secondary" data-share>Copy my result</button>
+          <a class="btn secondary" href="#/">Today's stat</a>
+        </div>
+        <p class="muted small">${esc(L.note)}</p>`;
+      diagram = BKPlay.mount(rev.querySelector("[data-player]"), play, { mode: "player" });
+
+      rev.querySelector("[data-share]").addEventListener("click", async (e) => {
+        const mark = state.pick ? (state.correct ? "✅" : "❌") : "(skipped)";
+        const text = `Ball Knowledge · Play: ${play.title} ${mark} · ${location.href.split("#")[0]}#/play/${play.id}`;
+        try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
+        catch (err) { e.target.textContent = "Couldn't copy"; }
+      });
+    }
+
+    function save(pick) {
+      const st = store.read();
+      st.plays = st.plays || {};
+      st.plays[play.id] = { pick, correct: pick === play.answer };
+      store.write(st);
+      reveal(st.plays[play.id], true);
+    }
+    const answer = (pick) => save(pick);
+    main.querySelector("[data-skip]").addEventListener("click", () => save(null));
+
+    const saved = (store.read().plays || {})[play.id];
+    if (saved) reveal(saved, false); else drawOptions(null);
     focusMain();
   }
 
@@ -1106,7 +1230,7 @@
     const params = new URLSearchParams(qs || "");
     let section = parts[0] || "today";
     if (section === "stats") section = "archive";
-    const navKey = { card: "archive", stat: "archive" }[section] || section;
+    const navKey = { card: "archive", stat: "archive", play: "plays" }[section] || section;
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -1118,6 +1242,8 @@
       else if (section === "stat" && id) await viewStat(id, params);
       else if (section === "archive") await viewArchive(params);
       else if (section === "compare") await viewCompare(params);
+      else if (section === "plays") await viewPlay(null);
+      else if (section === "play" && id) await viewPlay(id);
       else if (section === "about") await viewAbout();
       else notFound("That page doesn't exist.");
     } catch (e) {

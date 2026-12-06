@@ -1,0 +1,127 @@
+{
+  "id": "smash_vs_cover_2",
+  "title": "Smash vs Cover 2",
+  "offense": "Smash",
+  "defense": "Cover 2",
+  "question": "Smash is called against Cover 2. Which defender is the quarterback reading?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The dashed blue lines are the routes the offense has called. Pick the one defender whose move tells the quarterback where to throw.",
+  "options": [
+    { "id": "CBR", "label": "Right cornerback (CB)", "why": "Right. In Cover 2 he's the only defender who can reach both the hitch and the corner route, so whichever one he takes, the quarterback throws the other." },
+    { "id": "SS", "label": "Right safety (SS)", "why": "The safety matters, because he has to cover the corner route from the hash. But he starts too far away to be the one who decides the throw. The cornerback decides it." },
+    { "id": "N", "label": "Nickel (N)", "why": "The nickel drops into the curl zone, inside both receivers. He only changes the throw if the defense calls a trap (see How defenses fight back)." },
+    { "id": "M", "label": "Linebacker (M)", "why": "The middle linebacker matters on throws over the middle. Smash attacks the sideline, far from him." }
+  ],
+  "answer": "CBR",
+  "view": [-9.5, 24],
+  "zonesFrom": 0.45,
+  "eyes": { "from": 0.9, "target": "CBR", "label": "QB's eyes" },
+  "hole": { "x1": 41.5, "y1": 10.8, "x2": 53.33, "y2": 17.9, "from": 1.4, "label": "The hole" },
+  "branchQuestion": "What does the right cornerback do?",
+  "branchOrder": ["squat", "sink"],
+  "branches": {
+    "squat": { "label": "Jumps the hitch", "throw": { "to": "Y", "release": 1.95, "arrive": 3.0 } },
+    "sink": { "label": "Drops under the corner route", "throw": { "to": "Z", "release": 1.55, "arrive": 2.35 } }
+  },
+  "players": [
+    { "id": "LT", "label": "T", "side": "off", "small": true, "role": "Left tackle", "track": [[0, 22.5, -0.8], [0.7, 21.4, -2.2], [2.2, 21.4, -3.4]] },
+    { "id": "LG", "label": "G", "side": "off", "small": true, "role": "Left guard", "track": [[0, 24.6, -0.8], [0.5, 24.5, -1.7]] },
+    { "id": "C", "label": "C", "side": "off", "small": true, "role": "Center", "track": [[0, 26.67, -0.8], [0.5, 26.67, -1.7]] },
+    { "id": "RG", "label": "G", "side": "off", "small": true, "role": "Right guard", "track": [[0, 28.73, -0.8], [0.5, 28.83, -1.7]] },
+    { "id": "RT", "label": "T", "side": "off", "small": true, "role": "Right tackle", "track": [[0, 30.8, -0.8], [0.7, 31.9, -2.2], [2.2, 31.9, -3.4]] },
+    { "id": "QB", "label": "QB", "side": "off", "key": true, "role": "Quarterback: three-step drop from the shotgun", "track": [[0, 26.67, -5], [0.8, 26.67, -7.6], [1.4, 26.67, -7.2]] },
+    { "id": "RB", "label": "RB", "side": "off", "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    { "id": "X", "label": "X", "side": "off", "route": 1.6, "role": "Left outside receiver: hitch", "track": [[0, 6, -0.8], [1.3, 6, 5.6], [1.6, 6.5, 5.0]] },
+    { "id": "H", "label": "H", "side": "off", "route": 2.9, "role": "Left slot receiver: corner route", "track": [[0, 13.5, -1.8], [1.5, 13.2, 9.8], [2.9, 7.2, 16.8], [3.6, 5.4, 18.6]] },
+    { "id": "Y", "label": "Y", "side": "off", "key": true, "route": 3.0, "role": "Tight end, split out right: corner route", "track": [[0, 38, -0.8], [1.5, 38.4, 10.2], [3.0, 45.6, 17.4], [3.6, 48.0, 20.2]] },
+    { "id": "Z", "label": "Z", "side": "off", "key": true, "route": 1.6, "role": "Right outside receiver: hitch", "track": [[0, 47, -1.8], [1.3, 47, 5.6], [1.6, 46.5, 5.0]],
+      "then": { "sink": [[2.35, 46.5, 5.0], [3.2, 47.3, 8.6]] } },
+
+    { "id": "LE", "label": "E", "side": "def", "small": true, "role": "Defensive end: rushes", "track": [[0, 20.6, 0.9], [0.9, 20.0, -1.6], [2.2, 19.9, -3.8]] },
+    { "id": "LDT", "label": "T", "side": "def", "small": true, "role": "Defensive tackle: rushes", "track": [[0, 25.4, 0.9], [0.6, 25.4, -0.3]] },
+    { "id": "RDT", "label": "T", "side": "def", "small": true, "role": "Defensive tackle: rushes", "track": [[0, 28.2, 0.9], [0.6, 28.2, -0.3]] },
+    { "id": "RE", "label": "E", "side": "def", "small": true, "role": "Defensive end: rushes", "track": [[0, 32.6, 0.9], [0.9, 33.3, -1.6], [2.2, 33.4, -3.8]] },
+    { "id": "W", "label": "W", "side": "def", "role": "Linebacker: left curl zone", "track": [[0, 23.2, 5.2], [0.9, 20.0, 8.0], [1.6, 17.6, 10.0], [2.4, 18.2, 10.4]] },
+    { "id": "M", "label": "M", "side": "def", "role": "Linebacker: middle hook zone", "track": [[0, 30, 5.2], [0.9, 30.4, 8.4], [1.6, 29.6, 10.0]] },
+    { "id": "N", "label": "N", "side": "def", "key": true, "role": "Nickel cornerback: right curl zone", "track": [[0, 37, 5], [0.9, 36.8, 7.8], [1.5, 36.6, 9.8]],
+      "then": { "squat": [[1.95, 37.6, 10.6], [3.0, 41.6, 13.6], [3.6, 45.0, 17.2]], "sink": [[1.8, 37.2, 9.6], [2.35, 40.4, 8.6], [3.2, 45.4, 8.2]] } },
+    { "id": "CBL", "label": "CB", "side": "def", "role": "Left cornerback: left flat zone", "track": [[0, 4.7, 6.5], [0.9, 5.0, 6.4], [1.5, 5.6, 6.4], [2.4, 5.8, 6.8]] },
+    { "id": "CBR", "label": "CB", "side": "def", "key": true, "role": "Right cornerback: right flat zone, and the player Smash attacks", "track": [[0, 48.6, 6.5], [0.9, 48.3, 6.4], [1.2, 48.1, 6.4]],
+      "then": { "squat": [[1.5, 48.0, 6.4], [1.95, 47.9, 6.3], [2.3, 47.8, 6.4], [3.0, 47.6, 8.8], [3.6, 47.6, 12.4]], "sink": [[1.55, 47.6, 8.4], [2.35, 46.6, 11.2], [3.2, 46.9, 9.4]] } },
+    { "id": "FS", "label": "FS", "side": "def", "role": "Free safety: deep left half", "track": [[0, 21, 13], [0.9, 19.4, 15.0], [1.5, 18.0, 16.6], [2.2, 17.2, 17.4]] },
+    { "id": "SS", "label": "SS", "side": "def", "key": true, "role": "Strong safety: deep right half", "track": [[0, 32.4, 13], [0.9, 34.0, 15.0], [1.5, 35.4, 16.6], [1.8, 36.0, 17.2]],
+      "then": { "squat": [[2.2, 37.6, 17.6], [3.0, 42.6, 18.1], [3.6, 47.2, 20.6]], "sink": [[2.35, 37.2, 17.2], [3.2, 40.5, 13.5]] } }
+  ],
+  "zones": [
+    { "owner": "CBL", "label": "Flat", "cx": 6.5, "cy": 7, "rx": 6, "ry": 3.2 },
+    { "owner": "W", "label": "Curl", "cx": 17, "cy": 10, "rx": 5.5, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 28, "cy": 10, "rx": 5, "ry": 3.2 },
+    { "owner": "N", "label": "Curl", "cx": 38.2, "cy": 10, "rx": 5, "ry": 3.2 },
+    { "owner": "CBR", "label": "Flat", "cx": 46.8, "cy": 7, "rx": 6, "ry": 3.2 },
+    { "owner": "FS", "label": "Deep half", "cx": 13.5, "cy": 20.2, "rx": 13, "ry": 3.8 },
+    { "owner": "SS", "label": "Deep half", "cx": 39.8, "cy": 20.2, "rx": 13, "ry": 3.8 }
+  ],
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has Smash called on both sides. The outside receivers (X and Z) run a short hitch. The inside receivers (H and Y) run a corner route toward the sideline behind them. The defense shows two safeties about 13 yards deep and both corners about 6 yards off their receivers: the classic Cover 2 look." },
+    { "t": 0.9, "title": "The snap",
+      "text": "Four defenders rush and the other seven drop into zones (the shaded areas). The corners stay shallow because they own the flats, the short areas by the sidelines. Each safety backs up and widens to cover his deep half of the field." },
+    { "t": 1.45, "title": "The routes split",
+      "text": "Z stops at 6 yards and turns back to the quarterback. Y keeps climbing to 10 yards, then bends toward the sideline. Now the right corner has two receivers in his area, one in front of him and one behind him. He can't cover both. That's the whole idea of Smash: put one defender in a no-win spot." },
+    { "t": { "squat": 1.95, "sink": 1.55 }, "title": "The read",
+      "text": {
+        "squat": "The quarterback has been watching the corner, not the receivers. The corner bites on the hitch and sits down on it. The moment he does, the ball goes over his head to Y.",
+        "sink": "The quarterback has been watching the corner. This time the corner drops back under the corner route. That leaves Z alone at 6 yards, so the ball comes out right away."
+      } },
+    { "t": { "squat": 3.0, "sink": 2.35 }, "title": "The catch",
+      "text": {
+        "squat": "Y catches it about 17 yards downfield, near the sideline. The safety started near the hash, about 14 yards from this spot, and can't get there in time. The ball lands in the gap between the corner and the safety, the soft spot Cover 2 leaves along the sideline.",
+        "sink": "Z catches it 5 yards past the line with room in front of him. The corner is 6 yards deeper, still covering the corner route."
+      } },
+    { "t": { "squat": 3.6, "sink": 3.2 }, "title": "The result",
+      "text": {
+        "squat": "About 20 yards before the safety pushes Y out of bounds. If the corner had dropped instead, the hitch was open. Switch the corner's choice above to see that version.",
+        "sink": "Z turns upfield and gains about 9 yards before the corner and the nickel catch him. Not flashy, but 9 yards on first down is a win. If corners keep jumping the hitch to stop this, the corner route opens. Switch the corner's choice above to see it."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: Smash",
+      "points": [
+        "Two receivers on one side. The outside one runs a hitch: 5 to 6 yards, then turns back. The inside one runs a corner route: 10 to 12 yards up, then breaks toward the sideline.",
+        "The two routes sit at different depths in one defender's area. Coaches call this a high-low.",
+        "The quarterback reads one player, the cornerback. If the corner drops, throw the hitch. If the corner comes up, throw the corner route.",
+        "Most teams run it on both sides, and the quarterback picks the side with the better look before the snap."
+      ],
+      "risks": "The corner route needs time to develop, so a quick pass rush can kill it. The throw has to go to the receiver's outside shoulder, away from the safety. And if the safety starts wider or deeper than usual, the window closes."
+    },
+    "defense": {
+      "name": "The defense: Cover 2",
+      "points": [
+        "Two safeties each guard a deep half of the field.",
+        "Five defenders cover short zones: the two corners take the flats, and the linebackers and nickel take the hook and curl areas between them.",
+        "Four players rush the quarterback.",
+        "Its strength: short throws to the outside. The corners sit right on top of them and can hit receivers at the line."
+      ],
+      "risks": "Two soft spots. One is the deep middle between the safeties, which seam routes attack. The other is along the sideline, between a shallow corner and a safety who starts near the hash. Smash goes after that second one."
+    },
+    "counters": [
+      { "name": "Sink or trap the corner", "text": "The corner drops under the corner route on purpose, and the nickel or a linebacker widens to jump the hitch. The quarterback sees the corner drop, throws the hitch, and runs into a defender he wasn't reading." },
+      { "name": "Switch to Quarters (Cover 4)", "text": "The safety watches the inside receiver. When that receiver goes deep, the safety stays with him, which takes away the corner route, and the corner is free to sit on the hitch." },
+      { "name": "Play 2-Man", "text": "Two deep safeties, but man-to-man coverage underneath. Every receiver has his own defender, so no one is stuck covering two." },
+      { "name": "Bring pressure", "text": "The corner route takes around two seconds to come open. A blitz can force the quarterback to throw before it does." }
+    ],
+    "tv": [
+      "Two safeties deep at the snap, both about 12 or more yards back.",
+      "Corners 5 to 7 yards off, on the outside shoulder of their receivers, and not running with them.",
+      "An inside receiver running toward the sideline while the outside receiver stops short.",
+      "Watch the corner on that side, not the ball. His first steps tell you where the throw is going."
+    ],
+    "related": [
+      { "id": "time_to_throw", "why": "Corner routes need time. See which quarterbacks hold the ball longest." },
+      { "id": "cushion", "why": "How far off defenders line up. Soft corners give hitches away." },
+      { "id": "blitz_rate", "why": "Pressure is one way defenses fight back against Smash." },
+      { "id": "separation", "why": "How much space receivers get at the catch." }
+    ],
+    "note": "Prototype lesson. The diagram is drawn by Ball Knowledge, not taken from a real game, and positions and timing are simplified to make the idea clear. It hasn't been reviewed by a coach yet."
+  }
+}

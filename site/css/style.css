@@ -383,3 +383,61 @@ details.tbl[open] summary { margin-bottom: 8px; }
 .slot .field select { width: 100%; min-width: 0; }
 @media (forced-colors: active) { .tl-p, .tp-p { forced-color-adjust: none; } }
 .nowrap { white-space: nowrap; }
+
+/* ---- Play lessons */
+.chip-muted { background: var(--surface-2); color: var(--ink-2); border: 1px solid var(--line); }
+.pf-wrap { border: 1px solid var(--line); border-radius: 12px; overflow-x: auto; overflow-y: hidden; }
+.pf { display: block; max-width: none; }
+.pf-hint { margin-top: 6px; }
+.pf-field { fill: var(--surface-2); }
+.pf-yl { stroke: var(--line); stroke-width: 1; }
+.pf-hash { stroke: var(--axis); stroke-width: 1; }
+.pf-los { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.pf-depth { fill: var(--ink-2); font-size: 11px; font-weight: 600; }
+.pm-shape { fill: var(--surface); stroke-width: 2.5; }
+.pm-shape.off { stroke: var(--s1); }
+.pm-shape.def { stroke: var(--s2); }
+.pm:not(.key) .pm-shape { stroke-width: 1.5; }
+.pf .pm:not(.key) .pm-shape { stroke-opacity: .55; }
+.pm-lbl { fill: var(--ink); font-weight: 800; text-anchor: middle; dominant-baseline: central; }
+.pf-route { fill: none; stroke: var(--s1); stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.pf-route.dim { stroke-opacity: .45; }
+.pf-arrow { fill: var(--s1); }
+.pf-zone { fill: var(--s2); fill-opacity: .08; stroke: var(--s2); stroke-opacity: .6; stroke-width: 1.5; stroke-dasharray: 4 4; }
+.pf-zone-lbl { fill: var(--ink-2); font-size: 11px; font-weight: 600; text-anchor: middle; }
+.pf-hatch { stroke: var(--ink-2); stroke-width: 1.5; stroke-opacity: .35; }
+.pf-hole { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 2 3; }
+.pf-hole-lbl { fill: var(--ink); font-size: 12px; font-weight: 800; text-anchor: middle; dominant-baseline: central; paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; }
+.pf-eyes { stroke: var(--ink-2); stroke-width: 1.5; stroke-dasharray: 1 4; stroke-linecap: round; }
+.pf-eyes-lbl { fill: var(--ink-2); font-size: 11px; font-weight: 700; text-anchor: middle; paint-order: stroke; stroke: var(--surface-2); stroke-width: 4px; }
+.pf-throw { stroke: var(--ink); stroke-width: 2; stroke-dasharray: 7 4; }
+.pf-ball { fill: var(--ink); stroke: var(--surface); stroke-width: 1.5; }
+.pf-key { margin-top: 10px; color: var(--ink-2); font-size: 13px; }
+.pf-key svg { flex: none; }
+.pf-branch { margin-top: 16px; margin-bottom: 0; }
+.pf-cap {
+  margin-top: 14px; background: var(--surface-2); border-left: 4px solid var(--accent);
+  border-radius: 12px; padding: 14px 16px; min-height: 9.5em;
+}
+.pf-cap .pf-n { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+.pf-cap h3 { font-size: 17px; margin: 2px 0 4px; }
+.pf-controls { margin-top: 12px; }
+.pf-controls .btn[disabled] { opacity: .45; cursor: default; filter: none; }
+.pf-check { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; margin-left: auto; cursor: pointer; }
+.pf-check input { width: 20px; height: 20px; accent-color: var(--accent); }
+.pf-steps { margin: 0; padding-left: 1.4em; }
+.pf-steps li { padding: 2px 0 8px; }
+.pf-steps li .linkbtn { min-height: 36px; padding: 6px 0; font-weight: 700; }
+.pf-steps li[aria-current="step"] .linkbtn { color: var(--ink); text-decoration: none; }
+.pf-steps li[aria-current="step"] .linkbtn::after { content: " · now showing"; color: var(--ink-2); font-weight: 600; font-size: 13px; }
+.pf-list { margin: 0; padding-left: 1.2em; }
+.pf-list li { margin: 4px 0; }
+.pf-risk { margin-top: 10px; font-size: 15px; }
+@media (max-width: 560px) {
+  .pf-cap { min-height: 12em; }
+  .pf-check { margin-left: 0; }
+  .pf-controls .btn { flex: 1 1 auto; padding: 10px 12px; }
+}
+@media (forced-colors: active) {
+  .pf-wrap { forced-color-adjust: none; }
+}
