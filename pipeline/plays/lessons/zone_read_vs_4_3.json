@@ -1,0 +1,131 @@
+{
+  "id": "zone_read_vs_4_3",
+  "title": "The zone read",
+  "offense": "Zone read",
+  "defense": "4-man front with the end unblocked",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["zone_read", "read_option"],
+  "reviewed": false,
+  "terms": ["read_option", "read", "zone_blocking", "double_team", "box"],
+  "question": "On the zone read, nobody blocks the defensive end on the left. Why leave him free on purpose?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The running back will run to the right. Watch the defensive end on the far left of the line.",
+  "options": [
+    { "id": "read", "player": "LE", "label": "The quarterback reads him to decide who keeps the ball", "why": "Right. If the end chases the running back, the quarterback pulls the ball and runs where the end just left. If the end stays put, he hands it off. Either way, the end is wrong, and the blocker who would have taken him is free to block a linebacker." },
+    { "id": "far", "label": "He's too far from the play to matter", "why": "He's close enough to tackle the running back from behind. That's exactly why the quarterback watches him." },
+    { "id": "mistake", "label": "It's a blocking mistake", "why": "It's on purpose. The left tackle skips him and climbs to a linebacker instead." },
+    { "id": "cutback", "label": "To open a cutback lane for the running back", "why": "The running back's cutbacks are inside. Leaving the end free is about the quarterback's choice, not the back's." }
+  ],
+  "answer": "read",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 25,
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "run",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: reads the defensive end, then gives or keeps", "path": { "until": 3.6, "kind": "carry" },
+      "track": [[0, 26.67, -5], [0.5, 26.4, -5.2], [0.9, 26.0, -5.2]],
+      "then": {
+        "give": [[1.3, 25.2, -5.4], [1.8, 23.4, -5.0]],
+        "keep": [[1.3, 24.4, -4.6], [1.8, 21.6, -2.6], [2.4, 19.0, 1.4], [3.0, 17.4, 6.0], [3.6, 16.6, 10.0]] } },
+    "RB": { "key": true, "role": "Running back: inside zone to the right", "path": { "until": 3.0, "kind": "carry" },
+      "track": [[0, 24.4, -5], [0.5, 25.6, -5.0], [0.9, 27.2, -4.6], [1.3, 28.6, -2.4]],
+      "then": {
+        "give": [[1.8, 30.4, 0.4], [2.4, 31.2, 4.4], [3.0, 31.6, 8.6]],
+        "keep": [[1.8, 29.2, -0.6]] } },
+    "LT": { "key": true, "role": "Left tackle: skips the end and climbs to the linebacker", "track": [[0, 22.5, -0.8], [0.5, 23.2, 0.6], [1.2, 24.0, 3.2], [1.8, 24.4, 3.0]], "path": { "until": 1.2, "kind": "block" } },
+    "LG": { "role": "Left guard: double-team on the defensive tackle", "track": [[0, 24.6, -0.8], [0.4, 25.2, 0.0], [1.2, 25.6, 0.6]], "path": { "until": 0.4, "kind": "block" } },
+    "C": { "role": "Center: double-team, then up to the middle linebacker", "track": [[0, 26.67, -0.8], [0.4, 26.2, 0.0], [0.9, 26.4, 0.6], [1.6, 28.6, 3.2]], "path": { "until": 1.6, "kind": "block" } },
+    "RG": { "role": "Right guard: blocks the defensive tackle", "track": [[0, 28.73, -0.8], [0.4, 29.2, 0.2], [1.2, 29.6, 0.8]], "path": { "until": 0.4, "kind": "block" } },
+    "RT": { "role": "Right tackle: blocks the defensive end", "track": [[0, 30.8, -0.8], [0.4, 31.6, 0.2], [1.2, 32.6, 0.8]], "path": { "until": 0.4, "kind": "block" } },
+    "X": { "role": "Left outside receiver: runs off the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 14.0]] },
+    "H": { "role": "Left slot receiver: blocks the safety", "track": [[0, 13.5, -1.8], [1.0, 15.0, 4.0], [2.0, 17.0, 8.6], [2.8, 18.0, 10.2]], "path": { "until": 2.0, "kind": "block" } },
+    "Y": { "role": "Right receiver: runs off", "track": [[0, 38, -0.8], [1.2, 38.4, 4.4]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.2, 3.5]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end: left unblocked on purpose", "track": [[0, 21.0, 0.9], [0.4, 21.4, -0.2]],
+      "then": {
+        "give": [[0.9, 22.0, -2.2], [1.3, 23.0, -3.8], [1.8, 23.8, -4.6]],
+        "keep": [[0.9, 24.0, -2.6], [1.3, 26.4, -3.4], [1.8, 28.0, -1.0]] } },
+    "LDT": { "role": "Defensive tackle", "track": [[0, 25.6, 0.9], [0.5, 25.6, 0.5], [1.2, 25.8, 1.2]] },
+    "RDT": { "role": "Defensive tackle", "track": [[0, 29.4, 0.9], [0.5, 29.6, 0.8], [1.2, 30.0, 1.4]] },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.5, 32.8, 0.8], [1.2, 33.2, 1.2]] },
+    "W": { "role": "Linebacker", "track": [[0, 23.2, 5.2], [0.6, 23.6, 4.6], [1.2, 24.2, 3.8], [1.8, 24.6, 3.6]],
+      "then": { "keep": [[2.4, 22.6, 4.4], [3.0, 20.6, 6.4], [3.6, 18.6, 8.6]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2], [0.6, 29.6, 4.4], [1.6, 28.8, 3.6]] },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [1.0, 37.4, 5.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.0, 5.0, 8.0], [2.0, 5.6, 13.0]],
+      "then": { "keep": [[3.0, 9.6, 12.0], [3.6, 14.0, 11.4]] } },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [1.0, 48.0, 5.0]] },
+    "FS": { "role": "Free safety", "track": [[0, 21, 13], [1.0, 21.0, 11.4]],
+      "then": { "give": [[2.0, 24.6, 10.4], [3.0, 30.4, 9.6]], "keep": [[2.0, 19.4, 9.8], [2.8, 18.6, 10.6]] } },
+    "SS": { "role": "Strong safety", "track": [[0, 32.4, 13], [1.0, 32.4, 11.6], [2.0, 32.0, 10.0]],
+      "then": { "give": [[3.0, 32.6, 9.4]] } }
+  },
+  "branchQuestion": "What does the defensive end do?",
+  "branchOrder": ["keep", "give"],
+  "branches": {
+    "keep": { "label": "Chases the running back", "holders": [] },
+    "give": { "label": "Stays put, facing the quarterback", "holders": [[0.9, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The quarterback is in the shotgun with the running back beside him. The offense has called the zone read: the line blocks inside zone to the right, and nobody is assigned to the defensive end on the left." },
+    { "t": 0.6, "title": "The mesh",
+      "text": "The quarterback holds the ball out in the running back's belly, but he isn't looking at the back. He's watching the unblocked end. The left tackle, who would normally block that end, goes up to the linebacker instead." },
+    { "t": 0.9, "title": "The read",
+      "text": {
+        "keep": "The end crashes down the line toward the running back. The quarterback pulls the ball back out and keeps it.",
+        "give": "The end stays wide, facing the quarterback. The quarterback hands off and lets the running back go."
+      } },
+    { "t": 1.8, "title": "Who has the ball",
+      "text": {
+        "keep": "The end tackles the running back, who doesn't have the ball. The quarterback runs through the spot the end just left, with the slot receiver blocking the safety ahead of him.",
+        "give": "The end is stuck out wide with the quarterback. The running back has one fewer defender to beat inside, and the linebacker on that side is blocked."
+      } },
+    { "t": { "keep": 3.6, "give": 3.0 }, "title": "The result",
+      "text": {
+        "keep": "A gain of about 10 before the corner and linebacker catch the quarterback. The end made the play he was taught, but he was the one being read.",
+        "give": "A gain of about 8. Whatever the end does, it's the wrong choice: that's the idea behind every read option."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the zone read",
+      "points": [
+        "The line blocks inside zone, but leaves one defender, usually the backside end, unblocked on purpose.",
+        "The quarterback reads that defender during the handoff. If he chases the running back, the quarterback keeps. If he stays home, the quarterback hands off.",
+        "Because one defender is read instead of blocked, the blocker who would have taken him can block someone else.",
+        "It needs a quarterback who's a real threat to run, or the defense will ignore him."
+      ],
+      "risks": "The quarterback takes hits when he keeps. And a defender who can stall, playing both options for a moment, can confuse the read."
+    },
+    "defense": {
+      "name": "The defense: the unblocked end",
+      "points": [
+        "The end is free, but he can only take one player.",
+        "If he chases the running back, someone else has to be ready for the quarterback.",
+        "If he waits for the quarterback, the run inside has one fewer defender against it."
+      ],
+      "risks": "Making the choice too early. A quarterback with a good read will always hand the ball to the player he isn't taking."
+    },
+    "counters": [
+      { "name": "Scrape exchange", "text": "The end crashes on the running back and a linebacker loops around behind him to take the quarterback. The read says keep, but someone is waiting." },
+      { "name": "Hit the quarterback", "text": "Some defenses tell the end to take the quarterback every time to make keeping the ball painful." },
+      { "name": "Slow-play", "text": "The end shuffles in place without committing, buying time for help to arrive." }
+    ],
+    "tv": [
+      "A quarterback in the shotgun holding the ball in the running back's belly while looking somewhere else.",
+      "A defensive end that no lineman touches.",
+      "Ends crashing down on the running back while the quarterback pulls the ball.",
+      "Linebackers swapping jobs with the end. That's the scrape exchange."
+    ],
+    "related": [
+      { "id": "qb_scramble_rate", "why": "Which quarterbacks run the most." },
+      { "id": "ryoe", "why": "Which backs gain the most beyond what the blocking gives them." },
+      { "id": "rush_success", "why": "How often runs keep the offense on schedule." },
+      { "id": "off_shotgun_rate", "why": "Which offenses line up in the shotgun most." }
+    ]
+  }
+}

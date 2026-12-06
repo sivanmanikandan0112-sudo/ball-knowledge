@@ -1,0 +1,79 @@
+{
+  "_doc": "Starting spots in yards: x from the left sideline (0-53.33), y from the line of scrimmage (offense below 0). 'group' picks a default movement (see plays.py default_track). Lessons override any player.",
+  "offense": {
+    "line": [
+      { "id": "LT", "label": "T", "role": "Left tackle", "group": "ol", "at": [22.5, -0.8] },
+      { "id": "LG", "label": "G", "role": "Left guard", "group": "ol", "at": [24.6, -0.8] },
+      { "id": "C", "label": "C", "role": "Center", "group": "ol", "at": [26.67, -0.8] },
+      { "id": "RG", "label": "G", "role": "Right guard", "group": "ol", "at": [28.73, -0.8] },
+      { "id": "RT", "label": "T", "role": "Right tackle", "group": "ol", "at": [30.8, -0.8] }
+    ],
+    "gun_2x2": [
+      { "id": "QB", "label": "QB", "role": "Quarterback", "at": [26.67, -5] },
+      { "id": "RB", "label": "RB", "role": "Running back", "at": [24.4, -5] },
+      { "id": "X", "label": "X", "role": "Left outside receiver", "at": [6, -0.8] },
+      { "id": "H", "label": "H", "role": "Left slot receiver", "at": [13.5, -1.8] },
+      { "id": "Y", "label": "Y", "role": "Tight end, split out right", "at": [38, -0.8] },
+      { "id": "Z", "label": "Z", "role": "Right outside receiver", "at": [47, -1.8] }
+    ],
+    "gun_trips_right": [
+      { "id": "QB", "label": "QB", "role": "Quarterback", "at": [26.67, -5] },
+      { "id": "RB", "label": "RB", "role": "Running back", "at": [24.4, -5] },
+      { "id": "X", "label": "X", "role": "Left outside receiver", "at": [6, -0.8] },
+      { "id": "Y", "label": "Y", "role": "Tight end, next to the right tackle", "at": [32.9, -0.8] },
+      { "id": "H", "label": "H", "role": "Right slot receiver", "at": [39.5, -1.8] },
+      { "id": "Z", "label": "Z", "role": "Right outside receiver", "at": [47, -1.8] }
+    ],
+    "i_form": [
+      { "id": "QB", "label": "QB", "role": "Quarterback, under center", "at": [26.67, -1.5] },
+      { "id": "F", "label": "FB", "role": "Fullback", "at": [26.67, -4.3] },
+      { "id": "RB", "label": "RB", "role": "Running back", "at": [26.67, -7.0] },
+      { "id": "X", "label": "X", "role": "Left outside receiver", "at": [6, -0.8] },
+      { "id": "Y", "label": "Y", "role": "Tight end, next to the right tackle", "at": [32.9, -0.8] },
+      { "id": "Z", "label": "Z", "role": "Right outside receiver", "at": [47, -1.8] }
+    ],
+    "singleback": [
+      { "id": "QB", "label": "QB", "role": "Quarterback, under center", "at": [26.67, -1.5] },
+      { "id": "RB", "label": "RB", "role": "Running back", "at": [26.67, -6.5] },
+      { "id": "X", "label": "X", "role": "Left outside receiver", "at": [6, -0.8] },
+      { "id": "H", "label": "H", "role": "Left slot receiver", "at": [13.5, -1.8] },
+      { "id": "Y", "label": "Y", "role": "Tight end, next to the right tackle", "at": [32.9, -0.8] },
+      { "id": "Z", "label": "Z", "role": "Right outside receiver", "at": [47, -1.8] }
+    ]
+  },
+  "defense": {
+    "front4": [
+      { "id": "LE", "label": "E", "role": "Defensive end", "group": "de", "at": [20.6, 0.9] },
+      { "id": "LDT", "label": "T", "role": "Defensive tackle", "group": "dt", "at": [25.4, 0.9] },
+      { "id": "RDT", "label": "T", "role": "Defensive tackle", "group": "dt", "at": [28.2, 0.9] },
+      { "id": "RE", "label": "E", "role": "Defensive end", "group": "de", "at": [32.6, 0.9] }
+    ],
+    "nickel_2high": [
+      { "id": "W", "label": "W", "role": "Linebacker", "at": [23.2, 5.2] },
+      { "id": "M", "label": "M", "role": "Middle linebacker", "at": [30, 5.2] },
+      { "id": "N", "label": "N", "role": "Nickel cornerback (covers the slot)", "at": [37, 5] },
+      { "id": "CBL", "label": "CB", "role": "Left cornerback", "at": [4.7, 6.5] },
+      { "id": "CBR", "label": "CB", "role": "Right cornerback", "at": [48.6, 6.5] },
+      { "id": "FS", "label": "FS", "role": "Free safety", "at": [21, 13] },
+      { "id": "SS", "label": "SS", "role": "Strong safety", "at": [32.4, 13] }
+    ],
+    "nickel_1high": [
+      { "id": "W", "label": "W", "role": "Linebacker", "at": [23.2, 5.2] },
+      { "id": "M", "label": "M", "role": "Middle linebacker", "at": [30, 5.2] },
+      { "id": "N", "label": "N", "role": "Nickel cornerback (covers the slot)", "at": [14.5, 5] },
+      { "id": "CBL", "label": "CB", "role": "Left cornerback", "at": [5.0, 7] },
+      { "id": "CBR", "label": "CB", "role": "Right cornerback", "at": [48.3, 7] },
+      { "id": "FS", "label": "FS", "role": "Free safety", "at": [26.67, 14] },
+      { "id": "SS", "label": "SS", "role": "Strong safety", "at": [38.5, 7.5] }
+    ],
+    "base_43": [
+      { "id": "W", "label": "W", "role": "Weak-side linebacker", "at": [22.3, 4.8] },
+      { "id": "M", "label": "M", "role": "Middle linebacker", "at": [27.6, 5.0] },
+      { "id": "S", "label": "S", "role": "Strong-side linebacker", "at": [34.8, 4.6] },
+      { "id": "CBL", "label": "CB", "role": "Left cornerback", "at": [5.0, 7] },
+      { "id": "CBR", "label": "CB", "role": "Right cornerback", "at": [48.3, 7] },
+      { "id": "FS", "label": "FS", "role": "Free safety", "at": [26.67, 13] },
+      { "id": "SS", "label": "SS", "role": "Strong safety", "at": [38, 8] }
+    ]
+  }
+}

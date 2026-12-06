@@ -1,0 +1,121 @@
+{
+  "id": "mesh_vs_cover_1",
+  "title": "Mesh vs Cover 1",
+  "offense": "Mesh",
+  "defense": "Cover 1",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["mesh", "cover_1"],
+  "reviewed": false,
+  "terms": ["man_coverage", "cover_1", "crosser", "rub", "single_high", "slot"],
+  "question": "On Mesh, two receivers run across the field and pass within a yard of each other. Why?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Watch the two inside receivers' routes.",
+  "options": [
+    { "id": "traffic", "label": "So the defenders chasing them run into traffic", "why": "Right. In man coverage each defender follows one receiver. When the receivers cross that close, the defenders have to get around each other, and one usually loses a step." },
+    { "id": "block", "label": "So they can block each other's defenders", "why": "That would be offensive pass interference. They run close enough to create traffic, but they're not allowed to block." },
+    { "id": "two", "label": "To give the quarterback two targets in the same spot", "why": "The quarterback throws to the one who comes out of the traffic free, and by then they're heading in opposite directions." },
+    { "id": "safety", "label": "To pull the deep safety down", "why": "The deep safety usually stays deep. Mesh is aimed at the defenders underneath." }
+  ],
+  "answer": "traffic",
+  "view": [-9.5, 24],
+  "splitStep": 2,
+  "focusX": 27,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop", "track": [[0, 26.67, -5], [0.8, 26.67, -7.2], [1.6, 26.67, -6.8]] },
+    "RB": { "role": "Running back: swing route to the left", "route": 2.2, "track": [[0, 24.4, -5], [0.6, 22.0, -4.2], [1.4, 16.5, -1.5], [2.2, 12.0, 1.5]] },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 23.0]] },
+    "H": { "key": true, "role": "Left slot receiver: shallow cross to the right", "route": 3.2,
+      "track": [[0, 13.5, -1.8], [0.5, 15.0, 1.5], [1.3, 20.5, 4.6], [1.9, 25.5, 5.4], [2.5, 31.0, 5.6], [3.2, 37.0, 6.4]],
+      "then": { "nickel": [[3.9, 42.0, 10.5]] } },
+    "Y": { "key": true, "role": "Tight end, split out right: shallow cross to the left", "route": 3.2,
+      "track": [[0, 38, -0.8], [0.5, 37.0, 2.4], [1.3, 32.4, 5.6], [1.9, 27.6, 6.6], [2.5, 22.0, 6.8], [3.2, 16.0, 7.6]],
+      "then": { "safety": [[3.9, 11.0, 11.5]] } },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 46.8, 6.0], [2.0, 46.6, 15.0], [3.0, 46.4, 23.0]] },
+
+    "N": { "key": true, "role": "Nickel: man-to-man on H", "track": [[0, 13.8, 4.5], [0.5, 14.6, 4.0], [1.3, 19.6, 5.6], [1.9, 24.4, 6.4]],
+      "then": { "nickel": [[2.3, 25.4, 6.9], [2.8, 26.5, 6.8], [3.2, 29.5, 6.5], [3.9, 36.0, 8.0]], "safety": [[2.5, 30.0, 6.4], [3.2, 36.0, 7.2]] } },
+    "SS": { "key": true, "role": "Strong safety: man-to-man on Y", "track": [[0, 38.4, 5.0], [0.5, 37.6, 4.8], [1.3, 33.4, 6.6], [1.9, 28.8, 7.4]],
+      "then": { "safety": [[2.3, 27.8, 6.9], [2.8, 26.8, 7.2], [3.2, 24.0, 7.6], [3.9, 19.5, 9.0]], "nickel": [[2.5, 23.0, 7.6], [3.2, 17.0, 8.4]] } },
+    "M": { "role": "Middle linebacker: man-to-man on the running back", "track": [[0, 23.6, 5.2], [0.6, 22.6, 4.4], [1.4, 18.6, 2.6], [2.2, 14.0, 2.4]] },
+    "W": { "role": "Linebacker: rushes", "track": [[0, 25.5, 3.0], [0.5, 25.4, 0.5], [1.2, 25.6, -2.4]], "path": { "until": 1.2, "kind": "rush" } },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 6.3, 1.2], [1.0, 6.6, 6.5], [2.0, 7.0, 15.5], [3.0, 7.3, 22.0]] },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 46.7, 1.2], [1.0, 46.5, 6.5], [2.0, 46.3, 15.5], [3.0, 46.1, 22.0]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.67, 13.5], [2.0, 26.67, 13.0]],
+      "then": { "nickel": [[3.9, 38.5, 11.0]], "safety": [[3.9, 14.5, 12.0]] } }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.0 }, { "def": "CBR", "off": "Z", "to": 2.0 },
+    { "def": "N", "off": "H", "to": 2.75 }, { "def": "SS", "off": "Y", "to": 2.75 },
+    { "def": "M", "off": "RB", "to": 2.2 }
+  ],
+  "areas": [
+    { "x1": 23.5, "y1": 4.0, "x2": 30.0, "y2": 8.4, "label": "Mesh point", "from": 1.5, "to": 2.3 }
+  ],
+  "branchQuestion": "Which defender gets caught in the traffic?",
+  "branchOrder": ["nickel", "safety"],
+  "branches": {
+    "nickel": { "label": "The nickel, chasing H", "throws": [{ "to": "H", "release": 2.2, "arrive": 2.75 }] },
+    "safety": { "label": "The safety, chasing Y", "throws": [{ "to": "Y", "release": 2.2, "arrive": 2.75 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "One deep safety, and a defender lined up across from every receiver: man coverage with one safety deep, called Cover 1. The offense has Mesh called. The two inside receivers will run across the field toward each other, about 5 and 6 yards deep, passing close enough to touch." },
+    { "t": 1.3, "title": "Clearing out",
+      "text": "The outside receivers run deep and take their corners with them. The running back swings out to the left and pulls a linebacker along. The two crossers head across the field with their defenders chasing." },
+    { "t": 1.9, "title": "The mesh",
+      "text": "The crossers pass within a yard of each other in the middle of the field. Each defender is trailing his man, and now he has to get around the other receiver and the other defender." },
+    { "t": 2.2, "title": "Who comes free",
+      "text": {
+        "nickel": "The nickel, chasing H, has to go around Y and loses a step. H comes out of the traffic alone, running right. The quarterback throws.",
+        "safety": "The safety, chasing Y, has to go around H and loses a step. Y comes out of the traffic alone, running left. The quarterback throws."
+      } },
+    { "t": 2.75, "title": "The catch",
+      "text": {
+        "nickel": "H catches it in stride with his defender two steps behind.",
+        "safety": "Y catches it in stride with his defender two steps behind."
+      } },
+    { "t": 3.9, "title": "The result",
+      "text": "A gain of about 11, with the receiver running away from everyone until the deep safety comes down. Crossing routes are hard to follow in man coverage, and the traffic makes it harder." }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: Mesh",
+      "points": [
+        "Two receivers run shallow crossing routes from opposite sides and pass close to each other in the middle.",
+        "Against man coverage, the defenders chasing them have to fight through the traffic.",
+        "Against zone coverage, the crossers sit down in the open spaces between defenders instead.",
+        "Deep routes outside and a running back out of the backfield keep the other defenders busy."
+      ],
+      "risks": "Receivers can't block: running into a defender on purpose is offensive pass interference. A defender parked in the middle of the field can jump the crossers."
+    },
+    "defense": {
+      "name": "The defense: Cover 1",
+      "points": [
+        "Man-to-man coverage on every receiver, with one free safety deep in the middle.",
+        "Defenders try to stay on their receiver's hip wherever he goes.",
+        "It frees up an extra rusher, or a defender to sit in the middle."
+      ],
+      "risks": "Crossing routes and traffic. A defender who loses a step to a crosser rarely gets it back, and the deep safety is too far away to help on short throws."
+    },
+    "counters": [
+      { "name": "Switch", "text": "Defenders swap receivers when the crossers meet instead of chasing through the traffic. It takes practice and talking." },
+      { "name": "Line up deeper and inside", "text": "A defender a little off and inside his receiver has a cleaner path across the field." },
+      { "name": "Add a robber", "text": "A defender sitting in the middle at about 8 to 10 yards waits for crossing routes. See Cover 1 Robber." },
+      { "name": "Jam them", "text": "Hitting receivers at the line slows the routes down and throws off the timing." }
+    ],
+    "tv": [
+      "One safety deep and a defender across from each receiver.",
+      "Two receivers running across the field toward each other at about 5 yards.",
+      "Defenders bumping into each other in the middle of the field.",
+      "A receiver catching it on the run with nobody near him."
+    ],
+    "related": [
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "yac_oe", "why": "Who gains the most after the catch." },
+      { "id": "cpoe", "why": "Which quarterbacks complete more passes than expected." },
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." }
+    ]
+  }
+}

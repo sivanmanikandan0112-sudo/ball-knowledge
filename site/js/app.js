@@ -724,9 +724,10 @@
       </div>
       <div data-reveal></div>
       ${asToday ? `<div class="card cta"><h2 class="section-title">Keep going</h2><p class="muted">${idx.released.length} stats are in the archive so far, across ${Object.keys(CATS).length} categories from quarterbacks to whole-team trends. Every one has a question to guess.</p><p style="margin-top:12px"><a class="btn" href="#/archive">Explore the archive</a></p></div>
-      <div class="card cta"><h2 class="section-title">New: play lessons</h2><p class="muted">Learn how a common NFL play beats a common defense. Guess the quarterback's read, then watch it unfold step by step. First up: Smash vs Cover 2.</p><p style="margin-top:12px"><a class="btn secondary" href="#/plays">Try the play lesson</a></p></div>` : ""}
+      <div data-today-play></div>` : ""}
     </div>`;
 
+    if (asToday) todayPlayCard(main.querySelector("[data-today-play]"));
     const optsEl = main.querySelector("[data-options]");
     const rowById = Object.fromEntries(stat.rows.map((r) => [r.id, r]));
 
@@ -821,6 +822,19 @@
     const saved = store.read().answers[card.id];
     if (saved) reveal(saved, false); else drawOptions(null);
     focusMain();
+  }
+
+  async function todayPlayCard(el) {
+    try {
+      const { plays } = await playsIndex();
+      const p = plays[plays.length - 1];
+      if (!p || !el.isConnected) return;
+      const a = (store.read().plays || {})[p.id];
+      const fresh = p.date === todayET();
+      el.innerHTML = `<div class="card cta"><h2 class="section-title">${fresh ? "Today's play" : "Latest play"}: ${esc(p.title)}</h2>
+        <p class="muted">${esc(SIDE_DAY[p.side])}. Guess the key read, then watch the play unfold step by step.${a ? (a.pick ? (a.correct ? " You got this one." : " You missed this one.") : " You skipped the guess.") : ""}</p>
+        <p style="margin-top:12px"><a class="btn${a ? " secondary" : ""}" href="#/plays">${a ? "See it again" : "Play it"}</a> <a class="btn secondary" href="#/plays/all">All play lessons</a></p></div>`;
+    } catch (e) { /* plays are optional on this page */ }
   }
 
   async function viewStat(id, params, keepFocus) {
@@ -1094,24 +1108,53 @@
   }
 
   // ---------------------------------------------------------------- play lessons
-  async function viewPlay(id) {
-    const { plays } = await getJSON("data/plays/index.json");
-    if (!plays.length) return notFound("No play lessons yet.");
-    const entry = id ? plays.find((p) => p.id === id) : plays[plays.length - 1];
+  const SIDE_DAY = { offense: "Offense day", defense: "Defense day" };
+  const KIND_NAME = { core: "Core matchup", adjust: "The defense adjusts", situation: "Situation", formation: "New formation", quiz: "Film-room quiz" };
+
+  async function playsIndex() {
+    const idx = await getJSON("data/plays/index.json");
+    const plays = idx.plays.slice().sort((a, b) => a.date.localeCompare(b.date));
+    return { idx, plays };
+  }
+  function playStreak(plays, answers) {
+    let n = 0;
+    for (let i = plays.length - 1; i >= 0; i--) {
+      if (answers[plays[i].id] && answers[plays[i].id].pick) n++;
+      else if (i !== plays.length - 1) break;
+    }
+    return n;
+  }
+
+  async function viewPlay(id, preview) {
+    const base = preview ? "data/plays-preview" : "data/plays";
+    let entry, plays = [];
+    if (preview) {
+      const idx = await getJSON(`${base}/index.json`).catch(() => null);
+      if (!idx) return notFound("No preview data. Run python pipeline/plays.py preview first.");
+      entry = idx.plays.find((p) => p.id === id);
+    } else {
+      ({ plays } = await playsIndex());
+      if (!plays.length) return notFound("No play lessons yet.");
+      entry = id ? plays.find((p) => p.id === id) : plays[plays.length - 1];
+    }
     if (!entry) return notFound("That play lesson doesn't exist.");
-    const play = await getJSON(`data/plays/${entry.id}.json`);
+    const play = await getJSON(`${base}/${entry.id}.json`);
     const statIdx = await getJSON("data/stats/index.json").catch(() => null);
+    const glossary = await getJSON("data/glossary.json").catch(() => ({ terms: [] }));
+    const isToday = !preview && entry.date === todayET();
     setTitle(id ? play.title : "Today's play");
     const L = play.lesson;
+    const n = plays.findIndex((p) => p.id === entry.id) + 1;
 
     main.innerHTML = `<div class="stack">
       <div class="card">
-        <p class="eyebrow"><span class="chip">Play lesson</span>${entry.prototype ? `<span class="chip chip-muted">Prototype</span>` : ""}<span>${esc(play.offense)} (offense) vs ${esc(play.defense)} (defense)</span></p>
+        ${preview ? `<p class="badge-wait">Review preview. Nothing here is saved.</p>` : isToday ? `<p class="badge-new">New today</p>` : ""}
+        <p class="eyebrow"><span class="chip">${esc(SIDE_DAY[play.side])}</span>${play.reviewed ? "" : `<span class="chip chip-muted">Not yet reviewed</span>`}<span>${preview ? "" : `Play #${n} · ${esc(prettyDate(entry.date))} · `}${esc(KIND_NAME[play.kind] || "")}</span></p>
         <h1 class="question">${esc(play.question)}</h1>
         <p class="muted" style="margin-bottom:14px" data-setup>${esc(play.setup)}</p>
         <div data-diagram></div>
         <fieldset class="options" data-options style="margin-top:16px">
-          <legend class="visually-hidden">Pick one defender</legend>
+          <legend class="visually-hidden">Pick one answer</legend>
         </fieldset>
         <div data-result aria-live="polite"></div>
         <div class="row-actions" data-skip-wrap style="margin-top:8px"><button type="button" class="linkbtn" data-skip>Skip the guess and show me</button></div>
@@ -1120,7 +1163,12 @@
     </div>`;
 
     const optsEl = main.querySelector("[data-options]");
-    let diagram = BKPlay.mount(main.querySelector("[data-diagram]"), play, { mode: "static" });
+    const byPlayer = Object.fromEntries(play.options.filter((o) => o.player).map((o) => [o.player, o.id]));
+    let diagram = BKPlay.mount(main.querySelector("[data-diagram]"), play, {
+      mode: "static",
+      onPick: (pid) => { if (byPlayer[pid] && !optsEl.querySelector("button[disabled]")) answer(byPlayer[pid]); },
+    });
+    diagram.setPickable(Object.keys(byPlayer));
     cleanup.push(() => diagram && diagram.destroy());
 
     function drawOptions(state) {
@@ -1136,7 +1184,14 @@
           else if (o.id === state.pick) { b.classList.add("is-wrong"); tag = "Your pick"; }
         }
         b.innerHTML = `${tag ? `<span class="tag">${esc(tag)}</span>` : ""}<span class="opt-name">${esc(o.label)}</span>`;
-        if (!state) b.addEventListener("click", () => answer(o.id));
+        if (!state) {
+          b.addEventListener("click", () => answer(o.id));
+          if (o.player) {
+            const on = () => diagram.highlight(o.player), off = () => diagram.highlight(null);
+            b.addEventListener("mouseenter", on); b.addEventListener("focus", on);
+            b.addEventListener("mouseleave", off); b.addEventListener("blur", off);
+          }
+        }
         optsEl.appendChild(b);
       }
     }
@@ -1147,12 +1202,15 @@
       const ans = play.options.find((o) => o.id === play.answer);
       const pick = play.options.find((o) => o.id === state.pick);
       const resEl = main.querySelector("[data-result]");
+      const all = store.read().plays || {};
+      const streak = preview ? 0 : playStreak(plays, all);
+      const tally = preview ? "" : ` Play streak: ${streak}.`;
       if (!state.pick) {
         resEl.innerHTML = `<div class="result neutral" tabindex="-1"><strong>The answer: ${esc(ans.label)}</strong><span>${esc(ans.why)}</span></div>`;
       } else if (state.correct) {
-        resEl.innerHTML = `<div class="result good" tabindex="-1"><strong>Correct. That's ball knowledge.</strong><span>${esc(ans.why)}</span></div>`;
+        resEl.innerHTML = `<div class="result good" tabindex="-1"><strong>Correct. That's ball knowledge.</strong><span>${esc(ans.why)}${esc(tally)}</span></div>`;
       } else {
-        resEl.innerHTML = `<div class="result bad" tabindex="-1"><strong>Not quite. It's the ${esc(ans.label.replace(/ \(.*\)$/, "").toLowerCase())}.</strong><span>${esc(pick.why)}</span></div>`;
+        resEl.innerHTML = `<div class="result bad" tabindex="-1"><strong>Not quite. The answer: ${esc(ans.label)}.</strong><span>${esc(pick.why)} ${esc(ans.why)}${esc(tally)}</span></div>`;
       }
       if (announce) resEl.firstElementChild.focus();
 
@@ -1162,56 +1220,111 @@
       main.querySelector("[data-setup]").hidden = true;
       main.querySelector("[data-options]").style.marginTop = "0";
 
-      const released = new Set(statIdx ? (statIdx.stats || statIdx).map((s) => s.id) : []);
-      const related = L.related.filter((r) => !statIdx || released.has(r.id));
-      const statName = (sid) => {
-        const s = statIdx && (statIdx.stats || statIdx).find((x) => x.id === sid);
-        return s ? s.name : sid.replace(/_/g, " ");
-      };
-      const listSection = (sec) => `<section><h3>${esc(sec.name)}</h3><ul class="pf-list">${sec.points.map((p) => `<li>${esc(p)}</li>`).join("")}</ul><p class="pf-risk"><strong>Where it struggles:</strong> ${esc(sec.risks)}</p></section>`;
+      const stats = statIdx ? statIdx.stats : [];
+      const released = new Set(stats.map((x) => x.id));
+      const related = (L.related || []).filter((r) => released.has(r.id));
+      const statName = (sid) => (stats.find((x) => x.id === sid) || {}).name || sid;
+      const termName = Object.fromEntries(glossary.terms.map((t) => [t.id, t.term]));
+      const terms = (play.terms || []).filter((t) => termName[t]);
+      const listSection = (sec) => `<section><h3>${esc(sec.name)}</h3><ul class="pf-list">${sec.points.map((x) => `<li>${esc(x)}</li>`).join("")}</ul><p class="pf-risk"><strong>Where it struggles:</strong> ${esc(sec.risks)}</p></section>`;
+      const order = play.side === "defense" ? [L.defense, L.offense] : [L.offense, L.defense];
 
       const rev = main.querySelector("[data-reveal]");
       rev.className = "stack reveal-in";
       rev.innerHTML = `
         <div class="card">
           <h2 class="section-title">Watch it develop</h2>
-          <p class="muted" style="margin-bottom:14px">Step through the play, or press Play to watch it at about a third of real speed. Then switch what the corner does and see how the throw changes.</p>
+          <p class="muted" style="margin-bottom:14px">Step through the play, or press Play to watch it at about a third of real speed.${play.branchOrder.length > 1 ? " Then switch the choice below and see how the play changes." : ""}</p>
           <div data-player></div>
         </div>
-        <div class="card"><h2 class="section-title">Both sides of the ball</h2><div class="explain">${listSection(L.offense)}${listSection(L.defense)}</div></div>
-        <div class="card"><h2 class="section-title">How defenses fight back</h2>
+        <div class="card"><h2 class="section-title">Both sides of the ball</h2><div class="explain">${order.map(listSection).join("")}</div></div>
+        ${(L.counters || []).length ? `<div class="card"><h2 class="section-title">${esc(L.countersTitle || "How defenses fight back")}</h2>
           <div class="explain">${L.counters.map((c) => `<section><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></section>`).join("")}</div>
-        </div>
+        </div>` : ""}
         <div class="card"><h2 class="section-title">Spot it on TV</h2><ul class="pf-list">${L.tv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
+        ${terms.length ? `<div class="card"><h2 class="section-title">Words in this lesson</h2><p class="term-chips">${terms.map((t) => `<a class="chip" href="#/glossary?t=${esc(t)}">${esc(termName[t])}</a>`).join("")}</p></div>` : ""}
         ${related.length ? `<div class="card"><h2 class="section-title">Related stats</h2><ul class="list">${related.map((r) => `<li><a href="#/stat/${esc(r.id)}"><span class="t">${esc(statName(r.id))}</span><span class="d">${esc(r.why)}</span></a></li>`).join("")}</ul></div>` : ""}
         <div class="row-actions">
-          <button type="button" class="btn secondary" data-share>Copy my result</button>
-          <a class="btn secondary" href="#/">Today's stat</a>
+          ${preview ? `<a class="btn secondary" href="#/review">Back to the review list</a>` : `<button type="button" class="btn secondary" data-share>Copy my result</button>
+          <a class="btn secondary" href="#/plays/all">All play lessons</a>
+          <a class="btn secondary" href="#/">Today's stat</a>`}
         </div>
         <p class="muted small">${esc(L.note)}</p>`;
       diagram = BKPlay.mount(rev.querySelector("[data-player]"), play, { mode: "player" });
 
-      rev.querySelector("[data-share]").addEventListener("click", async (e) => {
+      const share = rev.querySelector("[data-share]");
+      if (share) share.addEventListener("click", async (e) => {
         const mark = state.pick ? (state.correct ? "✅" : "❌") : "(skipped)";
-        const text = `Ball Knowledge · Play: ${play.title} ${mark} · ${location.href.split("#")[0]}#/play/${play.id}`;
+        const text = `Ball Knowledge · Play #${n}: ${play.title} ${mark}${streak > 1 ? ` · ${streak} in a row` : ""} · ${location.href.split("#")[0]}#/play/${play.id}`;
         try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
         catch (err) { e.target.textContent = "Couldn't copy"; }
       });
     }
 
-    function save(pick) {
-      const st = store.read();
-      st.plays = st.plays || {};
-      st.plays[play.id] = { pick, correct: pick === play.answer };
-      store.write(st);
-      reveal(st.plays[play.id], true);
+    function answer(pick) {
+      const res = { pick, correct: pick === play.answer };
+      if (!preview) {
+        const st = store.read();
+        st.plays = st.plays || {};
+        st.plays[play.id] = res;
+        store.write(st);
+      }
+      reveal(res, true);
     }
-    const answer = (pick) => save(pick);
-    main.querySelector("[data-skip]").addEventListener("click", () => save(null));
+    main.querySelector("[data-skip]").addEventListener("click", () => answer(null));
 
-    const saved = (store.read().plays || {})[play.id];
+    const saved = !preview && (store.read().plays || {})[play.id];
     if (saved) reveal(saved, false); else drawOptions(null);
     focusMain();
+  }
+
+  async function viewPlaysList() {
+    const { idx, plays } = await playsIndex();
+    setTitle("All play lessons");
+    const answers = store.read().plays || {};
+    const streak = playStreak(plays, answers);
+    const row = (p) => {
+      const a = answers[p.id];
+      const res = a ? (a.pick ? (a.correct ? `<span class="res good">Correct</span>` : `<span class="res bad">Missed</span>`) : `<span class="res">Skipped</span>`) : "";
+      return `<li><a href="#/play/${esc(p.id)}">${res}<span class="t">${esc(p.title)}</span><span class="d">${esc(SIDE_DAY[p.side])} · ${esc(prettyDate(p.date))}${p.reviewed ? "" : " · not yet reviewed"}</span></a></li>`;
+    };
+    main.innerHTML = `<div class="card">
+      <h1 class="stat-name">All play lessons</h1>
+      <p class="lede">One play a day, on the same schedule as the stats. Each one pairs an offensive play with a defense and teaches both sides.</p>
+      <p class="muted" style="margin-top:8px">${plays.length} so far · your play streak: ${streak}${idx.next_release ? ` · next one ${esc(prettyDate(idx.next_release, true))}` : ""}</p>
+      <ul class="list" style="margin-top:12px">${plays.slice().reverse().map(row).join("")}</ul>
+      <p style="margin-top:12px"><a href="#/glossary">Football words, explained</a></p>
+    </div>`;
+    focusMain();
+  }
+
+  async function viewReview() {
+    const idx = await getJSON("data/plays-preview/index.json").catch(() => null);
+    setTitle("Review play lessons");
+    if (!idx) {
+      main.innerHTML = `<div class="card prose"><h1 class="stat-name">Review play lessons</h1><p class="lede">This page works on a local copy of the site. Run <code>python pipeline/plays.py preview</code>, then open this page on the local server.</p></div>`;
+      return focusMain();
+    }
+    main.innerHTML = `<div class="card prose">
+      <h1 class="stat-name">Review play lessons</h1>
+      <p class="lede">Every lesson in the queue, in release order. Check the football: alignments, depths, routes, who covers what, and the wording. When one is right, set <code>"reviewed": true</code> in its file in <code>pipeline/plays/lessons/</code>.</p>
+      ${idx.problems && idx.problems.length ? `<p class="error" role="alert">The checker found problems:</p><ul>${idx.problems.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
+      <ol class="list">${idx.plays.map((p) => `<li><a href="#/review/${esc(p.id)}"><span class="res">${p.reviewed ? "Reviewed" : "To review"}</span><span class="t">${esc(p.title)}</span><span class="d">${esc(SIDE_DAY[p.side])} · ${esc(KIND_NAME[p.kind] || p.kind)}</span></a></li>`).join("")}</ol>
+    </div>`;
+    focusMain();
+  }
+
+  async function viewGlossary(term) {
+    const { terms } = await getJSON("data/glossary.json");
+    setTitle("Football words");
+    main.innerHTML = `<div class="card prose">
+      <h1 class="stat-name">Football words, explained</h1>
+      <p class="lede">The terms the play lessons use, in plain language.</p>
+      <dl class="glossary">${terms.slice().sort((a, b) => a.term.localeCompare(b.term)).map((t) => `<div id="term-${esc(t.id)}"${t.id === term ? ` class="hl" tabindex="-1"` : ""}><dt>${esc(t.term)}</dt><dd>${esc(t.def)}</dd></div>`).join("")}</dl>
+    </div>`;
+    focusMain();
+    const el = term && document.getElementById(`term-${term}`);
+    if (el) { el.scrollIntoView({ block: "center" }); el.focus({ preventScroll: true }); }
   }
 
   function notFound(msg) {
@@ -1230,7 +1343,7 @@
     const params = new URLSearchParams(qs || "");
     let section = parts[0] || "today";
     if (section === "stats") section = "archive";
-    const navKey = { card: "archive", stat: "archive", play: "plays" }[section] || section;
+    const navKey = { card: "archive", stat: "archive", play: "plays", review: "plays", glossary: "plays" }[section] || section;
     document.querySelectorAll("[data-nav]").forEach((a) => {
       if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
@@ -1242,8 +1355,12 @@
       else if (section === "stat" && id) await viewStat(id, params);
       else if (section === "archive") await viewArchive(params);
       else if (section === "compare") await viewCompare(params);
+      else if (section === "plays" && parts[1] === "all") await viewPlaysList();
       else if (section === "plays") await viewPlay(null);
       else if (section === "play" && id) await viewPlay(id);
+      else if (section === "review" && id) await viewPlay(id, true);
+      else if (section === "review") await viewReview();
+      else if (section === "glossary") await viewGlossary(params.get("t"));
       else if (section === "about") await viewAbout();
       else notFound("That page doesn't exist.");
     } catch (e) {

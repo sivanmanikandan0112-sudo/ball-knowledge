@@ -50,16 +50,56 @@ nflverse GitHub releases ──► pipeline/build.py ──► site/data/*.json 
 - **`.github/workflows/daily.yml`**: runs every day at 14:00 UTC. It builds the data, commits it (so the archive persists) and deploys to GitHub Pages.
   - Not active until the repo is pushed to GitHub and Pages is set to "GitHub Actions".
 
-## Play lessons (prototype)
+## Play lessons
 
-`#/plays` teaches one offensive play against the defense it's built to beat: guess the
-quarterback's read, then step through an animated diagram with a choice of what the key
-defender does. Each lesson is hand-written JSON in `site/data/plays/` (listed in
-`site/data/plays/index.json`) and drawn by `site/js/plays.js`. Coordinates are yards from
-the left sideline (x, 0 to 53.33) and downfield from the line of scrimmage (y); each player
-has a track of `[seconds, x, y]` keyframes plus optional per-branch continuations.
-Diagrams are drawn, never game film. Have someone who knows the game review a lesson
-before it goes out.
+`#/plays` releases one play lesson a day, on the same schedule as the stats (daily during
+the season, Monday/Wednesday/Friday in the offseason). Each lesson pairs an offensive play
+with a defense and teaches both sides. Days alternate between an offense day and a defense
+day. The visitor answers a question about the key read, then steps through an animated
+diagram and switches between versions of the play.
+
+**Where things live**
+
+| Path | What it is |
+|---|---|
+| `pipeline/plays/lessons/<id>.json` | One lesson: question, options, players and their tracks, steps, write-up. Hand-written. |
+| `pipeline/plays/formations.json` | Shared starting spots (offense: `gun_2x2`, `gun_trips_right`, `i_form`, `singleback`; defense: `front4` plus `nickel_2high`, `nickel_1high`, `base_43`). A lesson names a formation and overrides only the players it needs. Linemen get default blocks or pass sets from `protection`. |
+| `pipeline/plays/order.json` | The queue, in release order. |
+| `pipeline/plays/config.json` | `start`: the first release date for the queue. |
+| `pipeline/plays.py` | Compiler, checker, releaser and preview. |
+| `site/data/plays/` | Released lessons only (written by the pipeline). Unreleased lessons are never published. |
+| `site/data/glossary.json` | Plain-language definitions used by lessons (`terms`) and the `#/glossary` page. |
+| `site/js/plays.js` | Draws and animates the diagram. |
+
+Coordinates are yards from the left sideline (x, 0 to 53.33) and from the line of scrimmage
+(y, offense below 0). Each player has a track of `[seconds, x, y]` keyframes plus optional
+per-version continuations in `then`.
+
+**Commands**
+
+```bash
+python3 pipeline/plays.py check     # every lesson; exits 2 on any problem
+python3 pipeline/plays.py preview   # writes site/data/plays-preview/ (gitignored) for #/review
+python3 pipeline/plays.py release   # publishes today's lesson if today is a release day
+```
+
+`check` covers: 11 players a side, 7 offensive players on the line, nobody past the line
+before the snap, realistic speeds, ball speeds and handoff distances, steps and text for
+every version, 2 to 4 answer options with an explanation for each, glossary terms and
+related stats that exist, and no two lessons in a row on the same concept.
+
+**Adding a lesson**: write the JSON, add its id to `order.json`, run `check`, then run
+`preview` and open `#/review/<id>` on the local server. Lessons that have
+`"reviewed": true` release before unreviewed ones; an unreviewed lesson that ships shows a
+"Not yet reviewed" label. Have someone who knows the game check the football before
+setting `reviewed`.
+
+**In the daily workflow**: `release` runs after the stat build. It never blocks the stat.
+A separate job runs `check` and goes red on any problem. `release` warns when fewer than
+14 lessons are left in the queue, and errors when the queue is empty (no new lesson that
+day).
+
+Diagrams are drawn from scratch. No game film or broadcast footage is used.
 
 ## Data and licences
 

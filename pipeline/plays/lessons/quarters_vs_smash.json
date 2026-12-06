@@ -1,0 +1,125 @@
+{
+  "id": "quarters_vs_smash",
+  "title": "Quarters vs Smash",
+  "offense": "Smash",
+  "defense": "Quarters (Cover 4)",
+  "side": "defense",
+  "kind": "adjust",
+  "concepts": ["cover_4", "smash"],
+  "reviewed": false,
+  "terms": ["cover_4", "cover_2", "read", "man_coverage", "two_high", "hitch", "corner_route"],
+  "question": "Smash beats Cover 2. Against Quarters, which defender takes away its corner route?",
+  "setup": "Blue circles are the offense, orange squares are the defense. It's the same Smash play as before, against a different coverage. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Right safety (SS)", "why": "Right. In Quarters each safety watches the inside receiver on his side. When Y goes deep, the safety goes with him, so the corner route has a defender on it from the start." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "The corner watches the outside receiver, Z. When Z stops for the hitch, the corner comes down on him." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "The nickel covers the short area outside. He can't run with a corner route." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He covers the middle, far from the corner route." }
+  ],
+  "answer": "SS",
+  "view": [-9.5, 24],
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop from the shotgun", "track": [[0, 26.67, -5], [0.8, 26.67, -7.6], [1.4, 26.67, -7.2]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver: hitch", "route": 1.6, "track": [[0, 6, -0.8], [1.3, 6, 5.6], [1.6, 6.5, 5.0]] },
+    "H": { "role": "Left slot receiver: corner route", "route": 2.9, "track": [[0, 13.5, -1.8], [1.5, 13.2, 9.8], [2.9, 7.2, 16.8], [3.6, 5.4, 18.6]] },
+    "Y": { "key": true, "role": "Tight end, split out right: corner route", "route": 3.0, "track": [[0, 38, -0.8], [1.5, 38.4, 10.2], [3.0, 45.6, 17.4], [3.6, 48.0, 20.2]] },
+    "Z": { "key": true, "role": "Right outside receiver: hitch", "route": 1.6, "track": [[0, 47, -1.8], [1.3, 47, 5.6], [1.6, 46.5, 5.0]],
+      "then": { "hitch": [[2.35, 46.5, 5.0], [2.8, 46.6, 5.9]] } },
+
+    "SS": { "key": true, "role": "Right safety: watches Y, and covers him if he goes deep", "track": [[0, 33.0, 10.5], [0.6, 33.4, 10.8], [1.5, 36.0, 12.4], [2.4, 41.0, 15.4], [3.0, 45.0, 17.8]],
+      "then": { "corner": [[3.6, 46.8, 19.6]] } },
+    "FS": { "role": "Left safety: watches H, and covers him if he goes deep", "track": [[0, 20.5, 10.5], [0.6, 20.1, 10.8], [1.5, 17.6, 12.4], [2.4, 12.6, 15.4], [3.0, 8.6, 17.6]] },
+    "CBR": { "key": true, "role": "Right cornerback: watches Z", "track": [[0, 48.0, 7.5], [0.8, 48.0, 8.0], [1.4, 47.8, 7.8], [1.9, 47.2, 6.4], [2.3, 46.9, 5.8]],
+      "then": { "hitch": [[2.8, 46.9, 6.4]] } },
+    "CBL": { "role": "Left cornerback: watches X", "track": [[0, 5.2, 7.5], [0.8, 5.3, 8.0], [1.4, 5.6, 7.8], [1.9, 6.1, 6.4]] },
+    "N": { "key": true, "role": "Nickel: short zone outside on the right", "track": [[0, 37, 5], [0.9, 38.2, 7.6], [1.6, 40.0, 8.4]],
+      "then": { "hitch": [[2.35, 43.8, 6.6], [2.8, 45.6, 6.4]] } },
+    "M": { "key": true, "role": "Linebacker: middle hook zone", "track": [[0, 30, 5.2], [0.9, 30.6, 8.2], [1.6, 31.0, 9.8]] },
+    "W": { "role": "Linebacker: short zone on the left", "track": [[0, 23.2, 5.2], [0.9, 21.6, 8.0], [1.6, 19.8, 9.6]] }
+  },
+  "zones": [
+    { "owner": "CBL", "label": "Deep quarter", "cx": 6.7, "cy": 19, "rx": 6.6, "ry": 4 },
+    { "owner": "FS", "label": "Deep quarter", "cx": 20, "cy": 19, "rx": 6.6, "ry": 4 },
+    { "owner": "SS", "label": "Deep quarter", "cx": 33.3, "cy": 19, "rx": 6.6, "ry": 4 },
+    { "owner": "CBR", "label": "Deep quarter", "cx": 46.6, "cy": 19, "rx": 6.6, "ry": 4 },
+    { "owner": "W", "label": "Curl-flat", "cx": 14, "cy": 8.5, "rx": 6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 26.67, "cy": 9.5, "rx": 4.8, "ry": 3.2 },
+    { "owner": "N", "label": "Curl-flat", "cx": 40.5, "cy": 8.5, "rx": 6, "ry": 3.2 }
+  ],
+  "man": [
+    { "def": "SS", "off": "Y", "from": 1.3, "to": 3.0 },
+    { "def": "FS", "off": "H", "from": 1.3, "to": 3.0 }
+  ],
+  "branchQuestion": "Which throw does the quarterback make?",
+  "branchOrder": ["corner", "hitch"],
+  "branches": {
+    "corner": { "label": "The corner route", "throws": [{ "to": "Y", "release": 1.95, "arrive": 3.0, "incomplete": true }] },
+    "hitch": { "label": "The hitch", "throws": [{ "to": "Z", "release": 1.55, "arrive": 2.35 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has Smash called again, but the defense shows a different look. The safeties are closer to the line, about 10 yards deep and just inside the receivers, and the corners are a little deeper. This is Quarters, also called Cover 4." },
+    { "t": 0.9, "title": "Four deep, three short",
+      "text": "Four defenders each start with a deep quarter of the field. The big difference from Cover 2 is the safeties: each one is watching the inside receiver on his side." },
+    { "t": 1.5, "title": "The safety's read",
+      "text": "Y pushes up the field. To the safety, an inside receiver going deep means one thing: he's mine. He turns and runs with Y, man-to-man." },
+    { "t": { "corner": 1.95, "hitch": 1.55 }, "title": "The throw",
+      "text": {
+        "corner": "The quarterback sees the corner sitting low and throws the corner route, the throw that beat Cover 2.",
+        "hitch": "The quarterback sees the safety on Y and takes the hitch instead. The corner has been watching Z the whole time and is already coming forward."
+      } },
+    { "t": { "corner": 3.0, "hitch": 2.35 }, "title": "At the catch point",
+      "text": {
+        "corner": "The safety has been with Y since the route started, and he arrives with the ball. He knocks it away.",
+        "hitch": "Z catches it at 5 yards with the corner right on him."
+      } },
+    { "t": { "corner": 3.6, "hitch": 2.8 }, "title": "The result",
+      "text": {
+        "corner": "Incomplete. Quarters takes away Smash's big play because the safety, not the corner, is responsible for the corner route. Switch to the hitch above to see what's left.",
+        "hitch": "A gain of about 6. That's what Quarters is willing to give up: a short completion instead of a 20-yard one."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: Quarters (Cover 4)",
+      "points": [
+        "Four defenders each start with a deep quarter of the field: both corners and both safeties.",
+        "The safeties sit closer to the line than in Cover 2 and watch the inside receivers. If one goes deep, the safety covers him man-to-man. If he stays short, the safety can help against the run or jump a route.",
+        "The corners watch the outside receivers the same way.",
+        "It's one of the most-used coverages in the NFL because it defends the run and the deep ball at the same time."
+      ],
+      "risks": "Quick throws to the outside, like hitches and outs, are open because the corners play off. Safeties who read receivers can be fooled by play action or double moves."
+    },
+    "offense": {
+      "name": "The offense: Smash",
+      "points": [
+        "A hitch outside and a corner route inside: a high-low on the cornerback.",
+        "It's built for defenses where the corner has to cover both routes, like Cover 2.",
+        "Against Quarters the safety takes the corner route, so the high-low disappears."
+      ],
+      "risks": "Calling it into Quarters: the big throw is covered and only the short hitch is left."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Take the hitch", "text": "Against Quarters, short throws to the outside are there almost every time. Taking them keeps the offense moving." },
+      { "name": "Play action", "text": "Safeties who read the inside receivers also react to fake runs. A good fake pulls them forward and opens space behind them." },
+      { "name": "Fool the safety's read", "text": "An inside receiver who starts deep and then breaks across the middle can leave the safety chasing the wrong way." }
+    ],
+    "tv": [
+      "Two safeties about 10 yards deep, closer to the line than in Cover 2.",
+      "Corners 7 to 8 yards off the receivers.",
+      "A safety turning and running with an inside receiver who goes deep.",
+      "Lots of short completions to the outside. Quarters gives those up on purpose."
+    ],
+    "related": [
+      { "id": "cushion", "why": "How far off defenders line up. Quarters corners play off." },
+      { "id": "db_ball_production", "why": "Which defensive backs get their hands on the ball." },
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "cpoe", "why": "Which quarterbacks complete more passes than expected." }
+    ]
+  }
+}

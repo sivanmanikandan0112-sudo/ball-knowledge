@@ -1,0 +1,138 @@
+{
+  "id": "power_vs_4_3",
+  "title": "Power vs a 4-3 front",
+  "offense": "Power",
+  "defense": "4-3: kick-out or spill",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["power", "spill"],
+  "reviewed": false,
+  "terms": ["gap_blocking", "pull", "kick_out", "double_team", "gap", "box"],
+  "question": "On Power, one blocker runs across the formation and leads the running back through the hole. Who is it?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The offense is running to the right, toward the tight end. Click a player, or pick from the list.",
+  "options": [
+    { "id": "LG", "player": "LG", "label": "Left guard (G)", "why": "Right. At the snap he pulls: steps back, runs behind the line to the right side, and turns up through the hole to block the first linebacker he sees. The center blocks back to cover the spot he left." },
+    { "id": "F", "player": "F", "label": "Fullback (FB)", "why": "The fullback has a different job: he blocks the defensive end outside the tight end and pushes him out. That block makes the hole the guard runs through." },
+    { "id": "Y", "player": "Y", "label": "Tight end (Y)", "why": "The tight end blocks down, toward the middle, on the nearest linebacker. He seals the inside edge of the hole." },
+    { "id": "RT", "player": "RT", "label": "Right tackle (T)", "why": "The right tackle teams up with the guard on the defensive tackle. He stays at the line." }
+  ],
+  "answer": "LG",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 30,
+  "splitStep": 3,
+  "formation": { "offense": "i_form", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off, then fakes a bootleg", "track": [[0, 26.67, -1.5], [0.5, 27.0, -3.2], [0.8, 27.6, -3.8], [1.6, 25.0, -5.6]] },
+    "RB": { "key": true, "role": "Running back: follows the pulling guard", "path": { "until": 3.1, "kind": "carry" },
+      "track": [[0, 26.67, -7.0], [0.5, 27.6, -5.6], [0.8, 28.6, -4.0], [1.1, 30.4, -2.8]],
+      "then": {
+        "kickout": [[1.5, 32.4, -1.0], [1.9, 33.8, 1.4], [2.5, 34.8, 6.0], [3.1, 34.2, 10.0]],
+        "spill": [[1.5, 31.8, -2.4], [1.9, 34.6, -2.4], [2.4, 37.6, -1.0], [2.9, 39.4, 1.2]] } },
+    "F": { "key": true, "role": "Fullback: kicks out the defensive end", "path": { "until": 1.8, "kind": "block" },
+      "track": [[0, 26.67, -4.3], [0.4, 28.8, -3.6], [0.9, 32.8, -1.6]],
+      "then": {
+        "kickout": [[1.3, 33.4, -0.9], [1.8, 35.0, -0.8], [2.4, 35.6, -0.6]],
+        "spill": [[1.3, 34.2, -1.4], [1.8, 34.8, -1.0]] } },
+    "LT": { "role": "Left tackle: walls off the backside end", "track": [[0, 22.5, -0.8], [0.5, 22.9, -0.6], [1.2, 23.4, -0.6]], "path": { "until": 0.5, "kind": "block" } },
+    "LG": { "key": true, "role": "Left guard: pulls and leads through the hole", "path": { "until": 2.0, "kind": "block" },
+      "track": [[0, 24.6, -0.8], [0.3, 25.2, -1.8], [0.8, 28.6, -2.0], [1.15, 31.0, -1.2]],
+      "then": {
+        "kickout": [[1.6, 33.0, 1.6], [2.0, 32.8, 4.0]],
+        "spill": [[1.6, 31.6, -1.4]] } },
+    "C": { "role": "Center: blocks back on the nose tackle, covering for the guard", "track": [[0, 26.67, -0.8], [0.4, 26.0, -0.3], [1.2, 25.6, -0.2]], "path": { "until": 0.4, "kind": "block" } },
+    "RG": { "role": "Right guard: double-team, then up to the backside linebacker", "track": [[0, 28.73, -0.8], [0.4, 29.0, 0.0], [1.0, 28.6, 1.0], [1.6, 27.4, 2.6]], "path": { "until": 1.6, "kind": "block" } },
+    "RT": { "key": true, "role": "Right tackle: double-team on the defensive tackle", "track": [[0, 30.8, -0.8], [0.4, 30.2, 0.0], [1.2, 29.8, 0.8]], "path": { "until": 0.4, "kind": "block" } },
+    "Y": { "key": true, "role": "Tight end: blocks down on the linebacker", "track": [[0, 32.9, -0.8], [0.4, 32.8, 0.4], [1.0, 32.0, 1.6], [1.6, 31.2, 2.2]], "path": { "until": 1.0, "kind": "block" } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 3.5]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.0, 3.0], [2.0, 46.4, 5.0]] },
+
+    "LE": { "label": "E", "role": "Left defensive end", "track": [[0, 21.8, 0.9], [0.6, 22.6, 0.2], [1.5, 23.4, -0.2]] },
+    "LDT": { "role": "Nose tackle, shaded on the center", "track": [[0, 25.9, 0.9], [0.5, 25.6, 0.2], [1.2, 25.2, 0.4]] },
+    "RDT": { "role": "Defensive tackle outside the right guard (3-technique)", "track": [[0, 29.4, 0.9], [0.5, 29.6, 0.6], [1.2, 29.6, 1.4]] },
+    "RE": { "key": true, "role": "Right defensive end, outside the tight end", "track": [[0, 34.0, 0.9], [0.5, 33.9, 0.3], [0.9, 34.0, -0.2]],
+      "then": {
+        "kickout": [[1.3, 34.4, -0.2], [1.8, 35.9, 0.0], [2.4, 36.4, 0.2]],
+        "spill": [[1.3, 33.0, -1.0], [1.7, 32.2, -1.6]] } },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.8, 4.8], [0.5, 23.6, 4.4], [1.2, 25.6, 3.6], [1.6, 27.0, 3.2]] },
+    "M": { "key": true, "role": "Middle linebacker: fills toward the ball", "track": [[0, 27.4, 5.0], [0.6, 28.4, 4.2]],
+      "then": {
+        "kickout": [[1.2, 30.4, 4.2], [1.9, 32.6, 4.8]],
+        "spill": [[1.2, 31.4, 2.6], [1.9, 34.6, 1.4], [2.4, 37.0, 1.2], [2.9, 38.8, 1.8]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 33.8, 4.6], [0.5, 33.4, 3.6], [1.0, 32.0, 2.6], [1.6, 31.0, 3.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.6, 5.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.8, 5.0], [2.0, 47.2, 5.8]] },
+    "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 37.4, 6.0]],
+      "then": { "kickout": [[2.2, 36.0, 7.2], [3.1, 34.4, 9.6]], "spill": [[1.9, 38.4, 3.4], [2.9, 40.0, 2.0]] } },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 27.4, 12.0]],
+      "then": { "kickout": [[2.2, 30.4, 11.0], [3.1, 32.6, 10.6]], "spill": [[2.9, 33.0, 8.0]] } }
+  },
+  "branchQuestion": "What does the defensive end do when the fullback comes at him?",
+  "branchOrder": ["kickout", "spill"],
+  "branches": {
+    "kickout": { "label": "Takes the block head-on", "holders": [[0.8, "RB"]] },
+    "spill": { "label": "Ducks inside the block", "holders": [[0.8, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The quarterback is under center with a fullback and running back lined up behind him: the I formation. The offense has called Power to the right. Unlike inside zone, the hole is set before the snap: just outside the tight end." },
+    { "t": 0.8, "title": "Everyone blocks down",
+      "text": "On the right side, the linemen block toward the middle. The tight end seals a linebacker inside, and the guard and tackle double-team the defensive tackle. The center blocks back to the left. The quarterback hands off." },
+    { "t": 1.15, "title": "The pull",
+      "text": "The left guard pulls: he steps back and runs behind the line toward the hole. The fullback heads for the defensive end. The running back follows the guard." },
+    { "t": 1.5, "title": "The end's choice",
+      "text": {
+        "kickout": "The defensive end takes the fullback on with his shoulders square. The fullback pushes him outside, and the hole opens just inside them.",
+        "spill": "The defensive end ducks under the fullback's block and dives inside, right into the pulling guard's path. This is called spilling the play."
+      } },
+    { "t": { "kickout": 1.9, "spill": 1.9 }, "title": "The hole",
+      "text": {
+        "kickout": "The guard turns up through the hole and meets the middle linebacker. The running back is right behind him and gets through clean.",
+        "spill": "The hole is clogged. The guard is tangled up with the end, so the running back has to bounce outside, where nobody is blocking."
+      } },
+    { "t": { "kickout": 3.1, "spill": 2.9 }, "title": "The result",
+      "text": {
+        "kickout": "A gain of about 10 before the safeties bring him down. Every defender near the hole had a blocker.",
+        "spill": "A gain of about a yard. The linebacker and safety were free to chase him to the sideline. Spilling doesn't make the tackle itself; it sends the runner to the defenders who are waiting."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: Power",
+      "points": [
+        "It's a gap run: the hole is set in the huddle, and each blocker has a specific defender, not an area.",
+        "Linemen on the play side block toward the middle (down blocks), creating angles.",
+        "A fullback (or a tight end) kicks out the defensive end, and the backside guard pulls through the hole for the linebacker.",
+        "It's built to win with numbers: an extra blocker arrives at the point of attack."
+      ],
+      "risks": "Pulling takes time and leaves a gap behind. A defender who gets through quickly on the backside, or an end who spills the kick-out, can wreck it."
+    },
+    "defense": {
+      "name": "The defense: kick-out or spill",
+      "points": [
+        "Each defender in the box is responsible for a gap. Power tries to block every one of them at the point of attack.",
+        "The defensive end decides how to meet the kick-out block. Taking it on keeps the play inside, toward the linebackers.",
+        "Spilling (ducking under the block) clogs the hole and pushes the runner outside, toward pursuing linebackers and safeties."
+      ],
+      "risks": "A spill only works if someone fast is waiting outside. If the linebacker or safety is late, the runner has the whole edge."
+    },
+    "counters": [
+      { "name": "Counter", "text": "Fake one way, then pull two blockers back the other way. It punishes linebackers who chase the first step." },
+      { "name": "Pin and pull", "text": "Change who blocks the end. If ends keep spilling, a puller can log him inside instead." },
+      { "name": "Play action off Power", "text": "Linebackers who fill hard against Power leave space behind them for a quick throw." }
+    ],
+    "tv": [
+      "An offensive guard running sideways behind the line right after the snap.",
+      "A fullback or tight end crashing into the defensive end.",
+      "The running back pressing close behind the pulling guard.",
+      "Defensive ends diving inside the block. That's the spill."
+    ],
+    "related": [
+      { "id": "ryoe", "why": "Which backs gain the most beyond what the blocking gives them." },
+      { "id": "rush_success", "why": "How often runs keep the offense on schedule." },
+      { "id": "ol_run_block", "why": "Which lines give their backs the most room." },
+      { "id": "ol_power_success", "why": "Which lines convert short-yardage runs like Power." }
+    ]
+  }
+}

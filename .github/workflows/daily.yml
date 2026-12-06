@@ -40,6 +40,13 @@ jobs:
       - name: Build data and today's card
         run: python pipeline/build.py --refresh
 
+      # Publishes today's play lesson if today is a release day, and recompiles the
+      # released ones so fixes reach them. It never stops the stat from shipping:
+      # content problems print as errors here and turn the "Check play lessons"
+      # job red, and a short queue prints a warning two weeks before it runs dry.
+      - name: Release today's play lesson
+        run: python pipeline/plays.py release
+
       - name: Commit data
         run: |
           git config user.name "ball-knowledge-bot"
@@ -52,6 +59,23 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+
+  # Separate from the build so a broken lesson goes red (and GitHub emails the
+  # owner) without holding back the day's stat.
+  plays:
+    name: Check play lessons
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+      - name: Install
+        run: pip install -r pipeline/requirements.txt
+      - name: Check every lesson in the queue
+        run: python pipeline/plays.py check
 
   deploy:
     needs: build

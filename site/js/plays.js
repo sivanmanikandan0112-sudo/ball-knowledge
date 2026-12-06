@@ -1,6 +1,7 @@
-/* Ball Knowledge - play diagrams. Draws a play from JSON and steps through it.
+/* Ball Knowledge - play diagrams. Draws a compiled play lesson and steps through it.
    Coordinates are in yards: x from the left sideline (0 to 53.33), y downfield
-   from the line of scrimmage (offense below 0, defense above). No dependencies. */
+   from the line of scrimmage (offense below 0, defense above). Time is in seconds
+   from the snap (pre-snap motion uses negative times). No dependencies. */
 (function () {
   "use strict";
 
@@ -38,41 +39,75 @@
   }
   const stepTime = (s, b) => (typeof s.t === "number" ? s.t : s.t[b]);
   const stepText = (s, b) => (typeof s.text === "string" ? s.text : s.text[b]);
+  const inWindow = (o, t) => t >= (o.from == null ? -99 : o.from) && t <= (o.to == null ? 99 : o.to);
 
-  // Small inline icons for the key, so the legend matches the marks exactly.
-  const KEY = `<span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle class="pm-shape off" cx="9" cy="9" r="7"/></svg>Offense</span>
-    <span><svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><rect class="pm-shape def" x="2" y="2" width="14" height="14" rx="3"/></svg>Defense</span>
-    <span><svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-route" d="M2 9H24"/></svg>Route</span>`;
-  const KEY_PLAYER = `<span><svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><ellipse class="pf-zone" cx="13" cy="9" rx="11" ry="6"/></svg>Zone</span>
-    <span><svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-throw" d="M2 9H24"/></svg>Pass</span>`;
+  const icon = {
+    off: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><circle class="pm-shape off" cx="9" cy="9" r="7"/></svg>`,
+    def: `<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><rect class="pm-shape def" x="2" y="2" width="14" height="14" rx="3"/></svg>`,
+    route: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path route" d="M2 9H24"/></svg>`,
+    carry: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path carry" d="M2 9H24"/></svg>`,
+    block: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path block" d="M2 9H22M22 4V14"/></svg>`,
+    drop: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path drop" d="M2 9H24"/></svg>`,
+    rush: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path rush" d="M2 9H24"/></svg>`,
+    fake: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-path fake" d="M2 9H24"/></svg>`,
+    zone: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><ellipse class="pf-zone" cx="13" cy="9" rx="11" ry="6"/></svg>`,
+    man: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-man" d="M2 9H24"/></svg>`,
+    pass: `<svg aria-hidden="true" width="26" height="18" viewBox="0 0 26 18"><path class="pf-throw" d="M2 9H24"/></svg>`,
+  };
+  const KIND_NAME = { route: "Route", carry: "Ball carrier", block: "Block", rush: "Pass rush or blitz", drop: "Drop into coverage", motion: "Motion", fake: "Fake (no ball)" };
 
   /**
-   * mount(root, play, { mode: "static" | "player" })
-   * static: the pre-snap picture with routes, no controls (for the guess).
-   * player: the full step-through with controls, zones and captions.
+   * mount(root, play, { mode: "static" | "player", onPick(playerId) })
+   * static: the pre-snap picture for the guess (paths limited to play.staticPaths).
+   * player: the full step-through with controls, coverage and captions.
    */
   function mount(root, play, opts) {
     const id = `pf${++uid}`;
     const player = opts.mode === "player";
     const byId = Object.fromEntries(play.players.map((p) => [p.id, p]));
-    const state = { t: 0, step: 0, branch: play.branchOrder[0], zones: true, raf: 0, timer: 0, playing: false };
+    const order = play.branchOrder;
+    const state = { t: stepTime(play.steps[0], order[0]), step: 0, branch: order[0], cover: true, raf: 0, timer: 0, playing: false, hl: null };
     const last = play.steps.length - 1;
+    const showKinds = player ? null : new Set(play.staticPaths || ["route", "motion"]);
+    const hasCover = (play.zones || []).length || (play.man || []).length || (play.areas || []).length;
+    const anyThrow = Object.values(play.branches).some((b) => b.throws.length);
+
+    // A "carry" path belongs to whoever ends it holding the ball. Anyone else on a carry path is faking.
+    function pathKind(p, b) {
+      if (p.path.kind !== "carry") return p.path.kind;
+      const tr = trackOf(p, b);
+      const end = Math.min(p.path.until, tr[tr.length - 1][0]);
+      const h = play.branches[b].holders.filter((q) => q[0] <= end).sort((a, c) => a[0] - c[0]).pop();
+      return h && h[1] === p.id ? "carry" : "fake";
+    }
+
+    // Key: only what this lesson draws.
+    const kinds = new Set();
+    for (const p of play.players) {
+      if (!p.path || (showKinds && !showKinds.has(p.path.kind))) continue;
+      for (const b of player ? order : [order[0]]) kinds.add(pathKind(p, b));
+    }
+    let key = `<span>${icon.off}Offense</span><span>${icon.def}Defense</span>`;
+    for (const k of ["route", "carry", "fake", "block", "rush", "drop"]) if (kinds.has(k)) key += `<span>${icon[k]}${KIND_NAME[k]}</span>`;
+    if (player && (play.zones || []).length) key += `<span>${icon.zone}Zone</span>`;
+    if (player && (play.man || []).length) key += `<span>${icon.man}Man coverage</span>`;
+    if (player && anyThrow) key += `<span>${icon.pass}Pass</span>`;
 
     root.innerHTML = `
       <div class="pf-wrap"><svg class="pf" role="img" aria-labelledby="${id}-t"></svg></div>
-      <p class="pf-hint muted small" hidden>The play is on the right side. Scroll the field sideways to see the rest.</p>
-      <p class="pf-key legend" aria-hidden="true">${KEY}${player ? KEY_PLAYER : ""}</p>
+      <p class="pf-hint muted small" hidden></p>
+      <p class="pf-key legend" aria-hidden="true">${key}</p>
       ${player ? `
-      <fieldset class="seg pf-branch">
+      ${order.length > 1 ? `<fieldset class="seg pf-branch">
         <legend>${esc(play.branchQuestion)}</legend>
-        ${play.branchOrder.map((b, i) => `<label><input type="radio" name="${id}-b" value="${esc(b)}"${i === 0 ? " checked" : ""}><span>${esc(play.branches[b].label)}</span></label>`).join("")}
-      </fieldset>
+        ${order.map((b, i) => `<label><input type="radio" name="${id}-b" value="${esc(b)}"${i === 0 ? " checked" : ""}><span>${esc(play.branches[b].label)}</span></label>`).join("")}
+      </fieldset>` : ""}
       <div class="pf-cap" aria-live="polite" aria-atomic="true"></div>
       <div class="pf-controls row-actions">
         <button type="button" class="btn secondary" data-prev>Back</button>
         <button type="button" class="btn" data-play>Play</button>
         <button type="button" class="btn secondary" data-next>Next step</button>
-        <label class="pf-check"><input type="checkbox" data-zones checked> Show zones</label>
+        ${hasCover ? `<label class="pf-check"><input type="checkbox" data-cover checked> Show coverage</label>` : ""}
       </div>
       <details class="tbl pf-all"><summary>Read every step</summary><ol class="pf-steps"></ol></details>
       <details class="tbl"><summary>Who's who</summary>
@@ -84,8 +119,18 @@
 
     const wrap = root.querySelector(".pf-wrap");
     const svg = root.querySelector("svg.pf");
-    let g = {};   // live element handles for the current drawing
-    let X, Y, scale;
+    const hint = root.querySelector(".pf-hint");
+    let g = {};
+    let X, Y, scale, R;
+
+    // Where the narrow-screen view starts: the spot the ball ends up, unless the lesson says otherwise.
+    function focusX() {
+      if (play.focusX != null) return play.focusX;
+      const b = play.branches[order[0]];
+      const end = b.holders[b.holders.length - 1];
+      const tr = trackOf(byId[end[1]], order[0]);
+      return tr[tr.length - 1][1];
+    }
 
     // ------------------------------------------------------------ drawing
     function build() {
@@ -96,8 +141,8 @@
       const H = Math.round((y1 - y0) * scale);
       X = (x) => x * scale;
       Y = (y) => (y1 - y) * scale;
-      const r = Math.max(10, Math.min(14, scale * 0.8));
-      const rs = r * 0.85;
+      R = Math.max(10, Math.min(14, scale * 0.8));
+      const rs = R * 0.85;
 
       svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
       svg.setAttribute("width", W);
@@ -108,8 +153,12 @@
       const defs = node("defs", {}, svg);
       const pat = node("pattern", { id: `${id}-hatch`, width: 8, height: 8, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
       node("line", { x1: 0, y1: 0, x2: 0, y2: 8, class: "pf-hatch" }, pat);
-      const mk = node("marker", { id: `${id}-arrow`, viewBox: "0 0 10 10", refX: 7, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
-      node("path", { d: "M0 0L10 5L0 10z", class: "pf-arrow" }, mk);
+      for (const [name, cls] of [["arrow", "pf-arrow"], ["arrowd", "pf-arrow def"]]) {
+        const mk = node("marker", { id: `${id}-${name}`, viewBox: "0 0 10 10", refX: 7, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, defs);
+        node("path", { d: "M0 0L10 5L0 10z", class: cls }, mk);
+      }
+      const tb = node("marker", { id: `${id}-tbar`, viewBox: "0 0 10 10", refX: 5, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto" }, defs);
+      node("path", { d: "M5 0V10", class: "pf-tbar" }, tb);
 
       // Field: 5-yard lines, hash marks every yard, line of scrimmage.
       node("rect", { x: 0, y: 0, width: W, height: H, class: "pf-field" }, svg);
@@ -123,113 +172,178 @@
       }
       node("text", { x: 4, y: Y(0) - 4, class: "pf-depth" }, svg).textContent = "Line of scrimmage";
 
-      // Zones and the hole (player mode only, shown once the defense drops).
-      g.zones = node("g", { class: "pf-zones" }, svg);
+      // Coverage layer (player mode): zones, man pairings, highlighted areas.
+      g.cover = node("g", {}, svg);
+      g.zones = node("g", {}, g.cover);
+      g.areas = [];
+      g.man = [];
       if (player) {
-        for (const z of play.zones) {
+        for (const z of play.zones || []) {
           node("ellipse", { cx: X(z.cx), cy: Y(z.cy), rx: z.rx * scale, ry: z.ry * scale, class: "pf-zone" }, g.zones);
-          const tx = node("text", { x: X(z.cx), y: Y(z.cy + z.ry) + 13, class: "pf-zone-lbl" }, g.zones);
-          tx.textContent = z.label;
+          node("text", { x: X(z.cx), y: Y(z.cy + z.ry) + 13, class: "pf-zone-lbl" }, g.zones).textContent = z.label;
         }
-        const h = play.hole;
-        g.hole = node("g", { class: "pf-hole-g" }, svg);
-        node("rect", { x: X(h.x1), y: Y(h.y2), width: (h.x2 - h.x1) * scale, height: (h.y2 - h.y1) * scale, fill: `url(#${id}-hatch)`, class: "pf-hole" }, g.hole);
-        const hl = node("text", { x: X((h.x1 + h.x2) / 2), y: Y((h.y1 + h.y2) / 2), class: "pf-hole-lbl" }, g.hole);
-        hl.textContent = h.label;
+        for (const a of play.areas || []) {
+          const ag = node("g", {}, g.cover);
+          node("rect", { x: X(a.x1), y: Y(a.y2), width: (a.x2 - a.x1) * scale, height: (a.y2 - a.y1) * scale, fill: `url(#${id}-hatch)`, class: "pf-hole" }, ag);
+          node("text", { x: X((a.x1 + a.x2) / 2), y: Y((a.y1 + a.y2) / 2), class: "pf-hole-lbl" }, ag).textContent = a.label;
+          g.areas.push([a, ag]);
+        }
+        for (const m of play.man || []) g.man.push([m, node("line", { class: "pf-man" }, g.cover)]);
       }
 
-      // Routes: each receiver's path up to the catch point.
-      const routes = node("g", {}, svg);
+      // Paths: routes, carries, blocks, rushes, up to their 'until' time.
+      const paths = node("g", {}, svg);
       for (const p of play.players) {
-        if (!p.route) continue;
+        if (!p.path || (showKinds && !showKinds.has(p.path.kind))) continue;
         const tr = trackOf(p, state.branch);
-        const pts = tr.filter((k) => k[0] < p.route).map((k) => [k[1], k[2]]);
-        pts.push(posAt(tr, p.route));
+        const from = p.path.from == null ? -99 : p.path.from;
+        const pts = [posAt(tr, from)].concat(tr.filter((k) => k[0] > from && k[0] < p.path.until).map((k) => [k[1], k[2]]));
+        pts.push(posAt(tr, p.path.until));
+        const kind = pathKind(p, state.branch);
+        const marker = kind === "block" ? "tbar" : kind === "rush" || kind === "drop" ? "arrowd" : "arrow";
         node("path", {
           d: pts.map((q, i) => `${i ? "L" : "M"}${X(q[0]).toFixed(1)} ${Y(q[1]).toFixed(1)}`).join(""),
-          class: `pf-route${p.key ? "" : " dim"}`, "marker-end": `url(#${id}-arrow)`,
-        }, routes);
+          class: `pf-path ${kind}${p.key ? "" : " dim"}`, "marker-end": `url(#${id}-${marker})`,
+        }, paths);
       }
 
-      // Overlays drawn under the players: the quarterback's eyes and the pass.
+      // Annotations (gap letters and the like).
+      g.labels = (play.labels || []).map((l) => {
+        const t = node("text", { x: X(l.x), y: Y(l.y), class: "pf-note" }, svg);
+        t.textContent = l.text;
+        return [l, t];
+      });
+
       g.eyes = node("line", { class: "pf-eyes" }, svg);
       g.eyesLbl = node("text", { class: "pf-eyes-lbl" }, svg);
-      g.eyesLbl.textContent = play.eyes.label;
+      if (play.eyes) g.eyesLbl.textContent = play.eyes.label;
       g.throw = node("line", { class: "pf-throw" }, svg);
 
-      // Players.
+      // Players: defense first, so the ball carrier stays visible when he is tackled.
       g.players = {};
       const layer = node("g", {}, svg);
-      // Defense first, so the ball carrier stays visible when he is tackled.
-      const order = play.players.filter((p) => p.side === "def").concat(play.players.filter((p) => p.side !== "def"));
-      for (const p of order) {
-        const pg = node("g", { class: `pm ${p.side}${p.key ? " key" : ""}` }, layer);
-        const rr = p.small ? rs : r;
+      const ordered = play.players.filter((p) => p.side === "def").concat(play.players.filter((p) => p.side !== "def"));
+      for (const p of ordered) {
+        const pg = node("g", { class: `pm ${p.side}${p.key ? " key" : ""}`, "data-id": p.id }, layer);
+        const rr = p.small ? rs : R;
+        node("circle", { r: rr + 5, class: "pm-ring" }, pg);
         if (p.side === "off") node("circle", { r: rr, class: "pm-shape off" }, pg);
         else node("rect", { x: -rr, y: -rr, width: rr * 2, height: rr * 2, rx: 3, class: "pm-shape def" }, pg);
-        const t = node("text", { class: "pm-lbl", "font-size": (p.label.length > 1 ? 0.82 : 1.0) * rr }, pg);
-        t.textContent = p.label;
+        node("text", { class: "pm-lbl", "font-size": (p.label.length > 1 ? 0.82 : 1.0) * rr }, pg).textContent = p.label;
         g.players[p.id] = pg;
       }
+      if (g.pickable) svg.querySelectorAll(".pm").forEach((pg) => pg.classList.toggle("pickable", g.pickable.includes(pg.dataset.id)));
       g.ball = node("ellipse", { class: "pf-ball", rx: 5, ry: 3.4 }, svg);
 
-      // Scrolling field: start at the right side, where the play happens.
+      // Scrolling field: start where the play happens.
       const scrolls = W > avail;
-      root.querySelector(".pf-hint").hidden = !scrolls;
+      hint.hidden = !scrolls;
       if (scrolls) {
         wrap.setAttribute("tabindex", "0");
         wrap.setAttribute("role", "region");
         wrap.setAttribute("aria-label", "Play diagram, scrolls sideways");
-        wrap.scrollLeft = W - avail;
+        const fx = X(focusX());
+        wrap.scrollLeft = Math.max(0, Math.min(W - avail, fx - avail / 2));
+        const side = fx < W * 0.4 ? "on the left" : fx > W * 0.6 ? "on the right" : "in the middle";
+        hint.textContent = `The key part of the play is ${side}. Scroll the field sideways to see the rest.`;
       } else {
         ["tabindex", "role", "aria-label"].forEach((a) => wrap.removeAttribute(a));
       }
       draw();
     }
 
+    function ballAt(t, b) {
+      const br = play.branches[b];
+      for (const th of br.throws) {
+        if (t > th.release && t < th.arrive) {
+          const from = br.holders.filter((h) => h[0] <= th.release).pop()[1];
+          const [sx, sy] = posAt(trackOf(byId[from], b), th.release);
+          const [ex, ey] = posAt(trackOf(byId[th.to], b), th.arrive);
+          const k = (t - th.release) / (th.arrive - th.release);
+          return { x: sx + (ex - sx) * k, y: sy + (ey - sy) * k, k, sx, sy, ex, ey, flying: true };
+        }
+      }
+      if (br.snap && t > 0 && t < br.snap) {
+        const [sx, sy] = posAt(trackOf(byId.C, b), 0);
+        const [ex, ey] = posAt(trackOf(byId.QB, b), br.snap);
+        const k = t / br.snap;
+        return { x: sx + (ex - sx) * k, y: sy + (ey - sy) * k, holder: "C", flying: false, snapping: true };
+      }
+      const lastThrow = br.throws.filter((q) => q.release <= t).pop();
+      if (lastThrow && lastThrow.incomplete && t >= lastThrow.arrive) return { dead: true };
+      const h = br.holders.filter((q) => q[0] <= t).pop() || br.holders[0];
+      const [x, y] = posAt(trackOf(byId[h[1]], b), t);
+      return { x, y, holder: h[1], flying: false };
+    }
+
     function draw() {
       const t = state.t, b = state.branch;
       for (const p of play.players) {
         const [x, y] = posAt(trackOf(p, b), t);
-        g.players[p.id].setAttribute("transform", `translate(${X(x).toFixed(1)} ${Y(y).toFixed(1)})`);
+        const pg = g.players[p.id];
+        pg.setAttribute("transform", `translate(${X(x).toFixed(1)} ${Y(y).toFixed(1)})`);
+        pg.classList.toggle("hl", state.hl === p.id);
       }
+      for (const [l, el] of g.labels) el.setAttribute("visibility", inWindow(l, t) ? "visible" : "hidden");
+
+      // Ball: carried (drawn beside the holder) or in the air.
+      const ball = ballAt(t, b);
+      g.ball.setAttribute("visibility", ball.dead ? "hidden" : "visible");
+      if (ball.dead) {
+        // Incomplete: the ball is out of play.
+      } else if (ball.flying) {
+        const lift = 1 + 0.6 * Math.sin(Math.PI * ball.k);
+        const ang = Math.atan2(-(ball.ey - ball.sy), ball.ex - ball.sx) * 180 / Math.PI;
+        g.ball.setAttribute("transform", `translate(${X(ball.x).toFixed(1)} ${Y(ball.y).toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${lift.toFixed(2)})`);
+      } else if (ball.snapping) {
+        g.ball.setAttribute("transform", `translate(${X(ball.x).toFixed(1)} ${Y(ball.y).toFixed(1)}) rotate(90) scale(0.8)`);
+      } else {
+        const off = (byId[ball.holder].small ? R * 0.85 : R) * 0.9;
+        g.ball.setAttribute("transform", `translate(${(X(ball.x) + off).toFixed(1)} ${(Y(ball.y) - off).toFixed(1)}) scale(0.8)`);
+      }
+
       if (!player) {
-        [g.eyes, g.eyesLbl, g.throw, g.ball].forEach((n) => n.setAttribute("visibility", "hidden"));
+        [g.eyes, g.eyesLbl, g.throw].forEach((n) => n.setAttribute("visibility", "hidden"));
         return;
       }
-      const showZones = state.zones && t >= play.zonesFrom;
-      g.zones.setAttribute("visibility", showZones ? "visible" : "hidden");
-      g.hole.setAttribute("visibility", state.zones && t >= play.hole.from ? "visible" : "hidden");
+      const cover = state.cover;
+      g.zones.setAttribute("visibility", cover && t >= play.zonesFrom ? "visible" : "hidden");
+      for (const [a, el] of g.areas) el.setAttribute("visibility", cover && inWindow(a, t) ? "visible" : "hidden");
+      for (const [m, el] of g.man) {
+        const on = cover && inWindow(m, t);
+        el.setAttribute("visibility", on ? "visible" : "hidden");
+        if (on) {
+          const [dx, dy] = posAt(trackOf(byId[m.def], b), t);
+          const [ox, oy] = posAt(trackOf(byId[m.off], b), t);
+          el.setAttribute("x1", X(dx)); el.setAttribute("y1", Y(dy));
+          el.setAttribute("x2", X(ox)); el.setAttribute("y2", Y(oy));
+        }
+      }
 
-      const th = play.branches[b].throw;
-      const qbTrack = trackOf(byId.QB, b);
-      const eyesOn = t >= play.eyes.from && t <= th.release;
+      const br = play.branches[b];
+      const firstRelease = br.throws.length ? br.throws[0].release : 99;
+      const eyes = play.eyes;
+      const eyesOn = !!eyes && t >= eyes.from && t <= (eyes.to != null ? eyes.to : firstRelease);
       g.eyes.setAttribute("visibility", eyesOn ? "visible" : "hidden");
       g.eyesLbl.setAttribute("visibility", eyesOn ? "visible" : "hidden");
       if (eyesOn) {
-        const [qx, qy] = posAt(qbTrack, t);
-        const [dx, dy] = posAt(trackOf(byId[play.eyes.target], b), t);
+        const [qx, qy] = posAt(trackOf(byId[eyes.player || "QB"], b), t);
+        const [dx, dy] = posAt(trackOf(byId[eyes.target], b), t);
         g.eyes.setAttribute("x1", X(qx)); g.eyes.setAttribute("y1", Y(qy));
         g.eyes.setAttribute("x2", X(dx)); g.eyes.setAttribute("y2", Y(dy));
         g.eyesLbl.setAttribute("x", X(qx + (dx - qx) * 0.42));
         g.eyesLbl.setAttribute("y", Y(qy + (dy - qy) * 0.42) - 8);
       }
 
-      const thrown = t >= th.release;
-      g.throw.setAttribute("visibility", thrown ? "visible" : "hidden");
-      if (!thrown) g.ball.setAttribute("visibility", "hidden");
-      if (thrown) {
-        const [sx, sy] = posAt(qbTrack, th.release);
-        const [ex, ey] = posAt(trackOf(byId[th.to], b), th.arrive);
-        const k = Math.min(1, (t - th.release) / (th.arrive - th.release));
-        const bx = sx + (ex - sx) * k, by = sy + (ey - sy) * k;
-        g.ball.setAttribute("visibility", k > 0.04 && k < 1 ? "visible" : "hidden");
+      // The most recent pass leaves a dashed trail.
+      const th = br.throws.filter((q) => t >= q.release).pop();
+      g.throw.setAttribute("visibility", th ? "visible" : "hidden");
+      if (th) {
+        const from = br.holders.filter((h) => h[0] <= th.release).pop()[1];
+        const [sx, sy] = posAt(trackOf(byId[from], b), th.release);
+        const end = ball.flying ? [ball.x, ball.y] : posAt(trackOf(byId[th.to], b), th.arrive);
         g.throw.setAttribute("x1", X(sx)); g.throw.setAttribute("y1", Y(sy));
-        g.throw.setAttribute("x2", X(bx)); g.throw.setAttribute("y2", Y(by));
-        // Seen from above, a pass looks bigger at the top of its arc.
-        const lift = 1 + 0.6 * Math.sin(Math.PI * k);
-        const ang = Math.atan2(-(ey - sy), ex - sx) * 180 / Math.PI;
-        g.ball.setAttribute("transform", `translate(${X(bx).toFixed(1)} ${Y(by).toFixed(1)}) rotate(${ang.toFixed(0)}) scale(${lift.toFixed(2)})`);
+        g.throw.setAttribute("x2", X(end[0])); g.throw.setAttribute("y2", Y(end[1]));
       }
     }
 
@@ -269,7 +383,6 @@
     function renderStepList() {
       stepsEl.innerHTML = play.steps.map((s, i) => `<li><button type="button" class="linkbtn" data-step="${i}">${esc(s.title)}</button><p>${esc(stepText(s, state.branch))}</p></li>`).join("");
     }
-
     function goStep(i, animate, done) {
       state.step = Math.max(0, Math.min(last, i));
       renderCaption();
@@ -308,12 +421,13 @@
       });
       nextBtn.addEventListener("click", () => { setPlaying(false); goStep(state.step + 1, true, () => setPlaying(false)); });
       prevBtn.addEventListener("click", () => { setPlaying(false); goStep(state.step - 1, false); setPlaying(false); });
-      root.querySelector("[data-zones]").addEventListener("change", (e) => { state.zones = e.target.checked; draw(); });
+      const cov = root.querySelector("[data-cover]");
+      if (cov) cov.addEventListener("change", (e) => { state.cover = e.target.checked; draw(); });
       stepsEl.addEventListener("click", (e) => {
-        const b = e.target.closest("[data-step]");
-        if (!b) return;
+        const btn = e.target.closest("[data-step]");
+        if (!btn) return;
         setPlaying(false);
-        goStep(+b.dataset.step, false);
+        goStep(+btn.dataset.step, false);
         setPlaying(false);
       });
       root.querySelectorAll(`input[name="${id}-b"]`).forEach((inp) => inp.addEventListener("change", () => {
@@ -321,12 +435,21 @@
         setPlaying(false);
         renderStepList();
         build();
-        // Replay from where the two versions split.
-        goStep(2, false);
-        if (reduced()) goStep(3, false);
+        // Replay from the step where the versions split.
+        const split = play.splitStep != null ? play.splitStep : 2;
+        goStep(split, false);
+        if (reduced()) goStep(split + 1, false);
         else { setPlaying(true); playOn(); }
       }));
       renderStepList();
+    }
+
+    // Pointer shortcut for the guess: clicking a marker picks that player.
+    if (opts.onPick) {
+      svg.addEventListener("click", (e) => {
+        const pg = e.target.closest(".pm.pickable");
+        if (pg) opts.onPick(pg.dataset.id);
+      });
     }
 
     build();
@@ -340,6 +463,11 @@
     ro.observe(wrap);
 
     return {
+      highlight(pid) { state.hl = pid; draw(); },
+      setPickable(ids) {
+        g.pickable = ids;
+        svg.querySelectorAll(".pm").forEach((pg) => pg.classList.toggle("pickable", !!ids && ids.includes(pg.dataset.id)));
+      },
       destroy() { stopAnim(); ro.disconnect(); cancelAnimationFrame(rz); },
     };
   }

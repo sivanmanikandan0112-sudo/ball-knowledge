@@ -1,0 +1,128 @@
+{
+  "id": "tampa_2_vs_four_verts",
+  "title": "Tampa 2 vs Four Verticals",
+  "offense": "Four Verticals",
+  "defense": "Tampa 2",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["tampa_2", "four_verts"],
+  "reviewed": false,
+  "terms": ["tampa_2", "cover_2", "deep_half", "seam", "two_high", "go_route"],
+  "question": "Against Four Verticals, Cover 2 has a hole between its two safeties. In Tampa 2, who covers it?",
+  "setup": "Blue circles are the offense, orange squares are the defense. All four receivers will run deep. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "Right. In Tampa 2 the middle linebacker sprints down the middle at the snap and covers the gap between the safeties. It takes a linebacker with real speed, which is why Tampa 2 teams prize fast ones." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "The safeties each have a deep half. If one slid to the middle, the deep sideline on his side would be open." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "The nickel covers the curl zone on his side. He's too far outside to get to the middle." },
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "He takes a short zone. Only one linebacker runs deep, and it's the middle one." }
+  ],
+  "answer": "M",
+  "view": [-9.5, 28],
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop from the shotgun", "track": [[0, 26.67, -5], [0.9, 26.67, -8.0], [1.6, 26.67, -7.6]] },
+    "RB": { "key": true, "role": "Running back: blocks, then slips out as a check-down", "route": 2.4, "track": [[0, 24.4, -5], [0.6, 24.6, -3.6], [1.4, 24.2, -1.6], [1.9, 24.0, 1.0], [2.4, 24.2, 4.0]],
+      "then": { "tampa": [[2.75, 24.2, 4.0], [3.3, 24.6, 7.4]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 24.5]] },
+    "H": { "key": true, "role": "Left slot receiver: seam, bending toward the middle", "route": 3.0, "track": [[0, 13.5, -1.8], [1.0, 15.0, 5.5], [2.0, 18.0, 14.0], [2.6, 21.0, 18.5], [3.0, 22.4, 21.5]] },
+    "Y": { "key": true, "role": "Tight end, split out right: seam, bending toward the middle", "route": 3.0, "track": [[0, 38, -0.8], [1.0, 37.0, 5.5], [2.0, 35.0, 14.0], [2.6, 32.4, 18.5], [3.0, 31.2, 21.5]],
+      "then": { "cover2": [[3.6, 30.8, 25.0]] } },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 46.6, 6.0], [2.0, 46.4, 15.0], [3.0, 46.2, 24.5]] },
+
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 30, 5.2], [0.5, 29.4, 6.4]],
+      "then": {
+        "tampa": [[1.2, 28.6, 10.5], [2.0, 28.2, 15.0], [2.6, 29.0, 18.0], [3.0, 30.0, 20.0]],
+        "cover2": [[1.2, 29.8, 8.6], [2.0, 30.2, 10.0], [2.75, 29.4, 9.0]] } },
+    "FS": { "key": true, "role": "Free safety: deep left half", "track": [[0, 21, 13], [0.9, 19.6, 15.0], [1.8, 17.0, 17.5]],
+      "then": { "tampa": [[2.6, 14.0, 19.5], [3.2, 12.0, 21.0]], "cover2": [[2.6, 15.4, 19.6], [3.2, 17.0, 21.0]] } },
+    "SS": { "key": true, "role": "Strong safety: deep right half", "track": [[0, 32.4, 13], [0.9, 33.8, 15.0], [1.8, 36.4, 17.5]],
+      "then": { "tampa": [[2.6, 39.0, 19.4], [3.2, 41.0, 21.0]], "cover2": [[2.6, 39.0, 19.4], [3.0, 37.0, 21.0], [3.6, 33.0, 24.0]] } },
+    "W": { "role": "Linebacker: left hook zone", "track": [[0, 23.2, 5.2], [0.9, 20.8, 8.2], [1.6, 19.4, 10.0]],
+      "then": { "tampa": [[2.75, 22.6, 6.0], [3.3, 23.6, 7.0]], "cover2": [[2.4, 20.0, 11.0]] } },
+    "N": { "role": "Nickel: right curl zone", "track": [[0, 37, 5], [0.9, 37.6, 7.8], [1.6, 38.6, 9.8]] },
+    "CBL": { "role": "Left cornerback: flat, sinks with the go route", "track": [[0, 4.7, 6.5], [0.9, 5.0, 7.5], [1.8, 5.6, 11.0], [2.6, 5.8, 13.0]] },
+    "CBR": { "role": "Right cornerback: flat, sinks with the go route", "track": [[0, 48.6, 6.5], [0.9, 48.3, 7.5], [1.8, 47.6, 11.0], [2.6, 47.4, 13.0]] }
+  },
+  "zones": [
+    { "owner": "FS", "label": "Deep half", "cx": 13.3, "cy": 22, "rx": 12.5, "ry": 4.2 },
+    { "owner": "SS", "label": "Deep half", "cx": 40, "cy": 22, "rx": 12.5, "ry": 4.2 },
+    { "owner": "CBL", "label": "Flat", "cx": 6.5, "cy": 7, "rx": 6, "ry": 3.2 },
+    { "owner": "W", "label": "Hook", "cx": 19, "cy": 9.5, "rx": 5, "ry": 3.2 },
+    { "owner": "N", "label": "Curl", "cx": 38.5, "cy": 9.5, "rx": 5, "ry": 3.2 },
+    { "owner": "CBR", "label": "Flat", "cx": 46.8, "cy": 7, "rx": 6, "ry": 3.2 }
+  ],
+  "areas": [
+    { "x1": 22.2, "y1": 14, "x2": 31.1, "y2": 24, "label": "Between the safeties", "from": 1.2 }
+  ],
+  "branchQuestion": "Which version of Cover 2 is it?",
+  "branchOrder": ["tampa", "cover2"],
+  "branches": {
+    "tampa": { "label": "Tampa 2: linebacker runs deep", "throws": [{ "to": "RB", "release": 2.3, "arrive": 2.75 }] },
+    "cover2": { "label": "Regular Cover 2", "throws": [{ "to": "Y", "release": 1.9, "arrive": 3.0 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two safeties deep and corners near the line: it looks like Cover 2. The offense has Four Verticals called. Against two safeties the inside receivers will bend toward the middle, aiming for the gap between the safeties. That gap is Cover 2's biggest weakness." },
+    { "t": 0.9, "title": "The drop",
+      "text": {
+        "tampa": "The middle linebacker doesn't stop at 10 yards like a normal Cover 2 linebacker. He turns and sprints straight down the middle.",
+        "cover2": "The middle linebacker drops to his short zone, about 10 yards deep, like a normal Cover 2 linebacker."
+      } },
+    { "t": 1.9, "title": "The seams",
+      "text": {
+        "tampa": "The inside receivers bend toward the middle, but the linebacker is running right there with them. Both safeties can widen to help on the outside receivers, so there's no hole between them.",
+        "cover2": "The inside receivers bend toward the middle. Each safety is stuck between an outside receiver and an inside one, and nobody is in the middle. The quarterback lets it go to Y."
+      } },
+    { "t": { "tampa": 2.75, "cover2": 3.0 }, "title": "The throw",
+      "text": {
+        "tampa": "With nothing open deep, the quarterback checks the ball down to the running back underneath.",
+        "cover2": "Y catches it between the safeties, about 22 yards downfield."
+      } },
+    { "t": { "tampa": 3.3, "cover2": 3.6 }, "title": "The result",
+      "text": {
+        "tampa": "A gain of about 7. Tampa 2 gave up the short throw to take away the big one. That's exactly the trade it's built to make.",
+        "cover2": "A gain of about 25. Without a defender running down the middle, two safeties can't cover four deep routes."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: Tampa 2",
+      "points": [
+        "It starts as Cover 2: two safeties each guard a deep half, and the corners take the flats.",
+        "The difference is the middle linebacker. Instead of a short zone, he runs straight down the middle, 15 to 20 yards deep.",
+        "That puts a third defender deep in the middle without pulling a safety out of his half.",
+        "It's named after the Tampa Bay Buccaneers defenses of the late 1990s and 2000s."
+      ],
+      "risks": "It needs a middle linebacker fast enough to run with receivers. Short throws underneath are open, because one fewer defender is covering them. And a run play can catch the middle linebacker running backwards."
+    },
+    "offense": {
+      "name": "The offense: Four Verticals against two safeties",
+      "points": [
+        "Against two deep safeties, the inside receivers bend their routes toward the middle, between the safeties.",
+        "The quarterback looks there first.",
+        "If the middle is taken away, he checks the ball down to the running back."
+      ],
+      "risks": "Forcing the seam into the linebacker's hands is an interception. Checking down too early wastes a deep shot that might have been there."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Take the short stuff", "text": "With the middle linebacker deep, there's one fewer defender underneath. Check-downs and short crossing routes are there." },
+      { "name": "Run the ball", "text": "A linebacker who turns and runs at the snap can't fill his run gap." },
+      { "name": "Attack the deep sideline", "text": "Tampa 2 corners still sit shallow, so throws between the corner and the safety still work. See Smash vs Cover 2." }
+    ],
+    "tv": [
+      "Two safeties deep before the snap.",
+      "At the snap, the middle linebacker turning and sprinting straight back.",
+      "Inside receivers heading toward the middle of the field with a linebacker running beside them.",
+      "Lots of short catches by running backs and tight ends. That's the trade Tampa 2 makes."
+    ],
+    "related": [
+      { "id": "lb_pass_breakups", "why": "Which linebackers get their hands on passes." },
+      { "id": "lb_coverage_tackles", "why": "Which linebackers make the most tackles after catches." },
+      { "id": "qb_deep_accuracy", "why": "Who completes the most deep balls." },
+      { "id": "rb_target_share", "why": "Which running backs get the most check-downs." }
+    ]
+  }
+}

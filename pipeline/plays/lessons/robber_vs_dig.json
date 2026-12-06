@@ -1,0 +1,122 @@
+{
+  "id": "robber_vs_dig",
+  "title": "Cover 1 Robber vs the dig",
+  "offense": "Dig with a clear-out",
+  "defense": "Cover 1 Robber",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["cover_1_robber", "dig"],
+  "reviewed": false,
+  "terms": ["robber", "cover_1", "dig", "man_coverage", "single_high", "two_high", "read"],
+  "question": "The defense shows two deep safeties, then plays Cover 1 Robber. Which defender is waiting for the dig route across the middle?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Z, on the far right, will run a dig: 12 yards up the field, then straight across. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "Right. He starts deep, then drops down to about 10 yards in the middle at the snap. He has no receiver to cover. His job is to watch the quarterback's eyes and jump any throw into the middle." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's the one deep safety. He stays back in the middle of the field and can't come down for a throw at 12 yards." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "He's covering Z man-to-man, but a dig breaks away from him. He'll be trailing a step behind, which is why the defense wants help in the middle." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He has the tight end man-to-man, and the tight end runs toward the sideline, away from the dig." }
+  ],
+  "answer": "SS",
+  "view": [-9.5, 29],
+  "splitStep": 3,
+  "focusX": 33,
+  "formation": { "offense": "gun_trips_right", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop and a hitch", "track": [[0, 26.67, -5], [0.8, 26.67, -7.4], [1.5, 26.67, -7.0]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 23.0]] },
+    "Y": { "role": "Tight end: flat route", "route": 2.6, "track": [[0, 32.9, -0.8], [0.6, 34.4, 0.8], [1.4, 38.6, 2.4], [2.0, 41.4, 2.8], [2.6, 43.0, 3.0]] },
+    "H": { "key": true, "role": "Right slot receiver: go route up the seam", "route": 2.8, "track": [[0, 39.5, -1.8], [1.0, 39.8, 6.0], [2.0, 40.2, 15.0], [2.8, 40.4, 22.0]],
+      "then": { "dig": [[3.3, 40.2, 26.0]], "seam": [[3.5, 39.6, 28.0]] } },
+    "Z": { "key": true, "role": "Right outside receiver: dig", "route": 2.6, "track": [[0, 47, -1.8], [1.5, 46.6, 11.0], [1.8, 45.0, 12.2], [2.2, 41.0, 12.6], [2.6, 37.0, 12.8]],
+      "then": { "dig": [[3.0, 35.0, 13.0]], "seam": [[3.0, 33.6, 13.0]] } },
+
+    "SS": { "key": true, "role": "Strong safety: the robber, drops into the middle and reads the quarterback", "track": [[0, 34.0, 13.0], [0.7, 31.0, 11.0], [1.4, 29.6, 10.2], [1.85, 30.4, 10.6]],
+      "then": { "dig": [[2.2, 33.4, 11.6], [2.6, 36.6, 11.6], [3.0, 36.2, 12.4]], "seam": [[2.2, 32.6, 11.4], [2.8, 34.0, 12.0]] } },
+    "FS": { "key": true, "role": "Free safety: rotates to the deep middle", "track": [[0, 22.5, 13.5], [0.7, 25.0, 14.6], [1.4, 27.6, 15.4]],
+      "then": { "dig": [[2.2, 28.6, 15.0], [2.8, 31.0, 14.4]], "seam": [[2.0, 31.8, 17.4], [2.9, 37.0, 21.6], [3.5, 38.8, 26.6]] } },
+    "CBR": { "key": true, "role": "Right cornerback: man-to-man on Z", "track": [[0, 47.3, 6.5], [1.5, 47.0, 11.6], [1.9, 45.2, 12.9], [2.3, 41.8, 13.4], [2.7, 38.4, 13.6]],
+      "then": { "dig": [[3.0, 36.4, 13.8]], "seam": [[3.0, 35.8, 13.8]] } },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 39.0, 5.0], [0.5, 39.2, 5.4], [1.0, 39.6, 7.0], [2.0, 40.6, 14.4], [2.8, 41.0, 20.6]],
+      "then": { "seam": [[3.5, 40.8, 26.6]] } },
+    "M": { "key": true, "role": "Linebacker: man-to-man on the tight end", "track": [[0, 30, 5.2], [0.6, 31.6, 4.4], [1.4, 36.6, 4.2], [2.0, 40.0, 4.0], [2.6, 41.8, 4.0]] },
+    "W": { "role": "Linebacker: watches the running back", "track": [[0, 23.2, 5.2], [0.8, 23.4, 4.2], [1.6, 24.2, 3.8]] },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 6.3, 6.0], [1.0, 6.6, 8.5], [2.0, 7.0, 15.0], [3.0, 7.3, 22.0]] }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.4 }, { "def": "CBR", "off": "Z", "to": 2.6 },
+    { "def": "N", "off": "H", "to": 2.8 }, { "def": "M", "off": "Y", "to": 2.6 }
+  ],
+  "areas": [
+    { "x1": 25.0, "y1": 8.0, "x2": 35.5, "y2": 14.0, "label": "Robber's area", "from": 1.0, "to": 2.6 }
+  ],
+  "branchQuestion": "Where does the quarterback go with the ball?",
+  "branchOrder": ["dig", "seam"],
+  "branches": {
+    "dig": { "label": "Throws the dig", "throws": [{ "to": "Z", "release": 1.85, "arrive": 2.6, "incomplete": true }] },
+    "seam": { "label": "Throws the seam instead", "throws": [{ "to": "H", "release": 1.85, "arrive": 2.9 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two safeties deep: it looks like a two-high coverage. The offense has three receivers on the right and has called a dig for Z, the outside receiver: 12 yards up the field, then straight across the middle." },
+    { "t": 0.7, "title": "The rotation",
+      "text": "At the snap the defense changes its look. The free safety slides to the deep middle, and the strong safety drops down to about 10 yards. Every receiver has a defender on him man-to-man: Cover 1, with one extra player." },
+    { "t": 1.4, "title": "The robber sits",
+      "text": "The strong safety has no receiver to cover. He sits in the middle of the field and watches the quarterback's eyes. Crossing routes like the dig have to come through his area." },
+    { "t": 1.85, "title": "The throw",
+      "text": {
+        "dig": "Z breaks inside with the corner trailing a step. The quarterback has been staring at him the whole time, and the ball comes out.",
+        "seam": "The quarterback sees the robber sitting in the middle and doesn't throw the dig. He goes to H, running straight up the field."
+      } },
+    { "t": { "dig": 2.6, "seam": 2.9 }, "title": "At the catch point",
+      "text": {
+        "dig": "The robber read the throw before it left and drove on it. He gets there with the ball and knocks it away.",
+        "seam": "H is 22 yards downfield. The nickel is a step behind, and the free safety, the only deep defender, has to come all the way over from the middle."
+      } },
+    { "t": { "dig": 3.0, "seam": 3.5 }, "title": "The result",
+      "text": {
+        "dig": "Incomplete, and close to an interception. With a robber, the middle of the field at 10 to 15 yards is crowded even though the coverage is man-to-man.",
+        "seam": "A gain of about 28. The robber took the middle away, but that leaves only one deep safety to cover the whole field behind him."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: Cover 1 Robber",
+      "points": [
+        "Man-to-man on every receiver, with one free safety deep, like regular Cover 1.",
+        "The extra defender, often a safety, sits in the middle at about 10 yards with no one to cover. He's the robber.",
+        "He reads the quarterback's eyes and jumps crossing routes and digs, the throws man coverage struggles with most.",
+        "Defenses often start in a two-high look and rotate at the snap, so the quarterback doesn't know where the robber will be."
+      ],
+      "risks": "Only one safety is deep, so deep routes outside are one-on-one. A quarterback who looks the robber off can throw behind him."
+    },
+    "offense": {
+      "name": "The offense: the dig with a clear-out",
+      "points": [
+        "One receiver runs about 12 yards up the field and breaks straight across the middle.",
+        "The routes outside and up the seam pull defenders deep and away.",
+        "Against man coverage the dig breaks away from the defender, who has to trail."
+      ],
+      "risks": "Throwing it into a robber. Crossing routes run straight through the area he's sitting in."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Look him off", "text": "A robber follows the quarterback's eyes. Looking at the dig and throwing elsewhere moves him out of the way." },
+      { "name": "Go deep", "text": "With the robber sitting low and one safety deep, go routes and seams have room behind him." },
+      { "name": "Route him", "text": "Send a receiver right at the robber. He has to decide whether to cover him, and the dig comes in behind." }
+    ],
+    "tv": [
+      "Two safeties deep before the snap, then one of them dropping down at the snap.",
+      "A defender sitting in the middle at about 10 yards, not following anyone.",
+      "Defenders trailing receivers everywhere else: man coverage.",
+      "A safety breaking on a crossing route before the ball is thrown."
+    ],
+    "related": [
+      { "id": "db_ball_production", "why": "Which defensive backs get their hands on the ball." },
+      { "id": "int_worthy_rate", "why": "Which quarterbacks throw passes that should be picked off." },
+      { "id": "wr_middle_share", "why": "Which receivers are targeted most in the middle of the field." },
+      { "id": "separation", "why": "How much space receivers get at the catch." }
+    ]
+  }
+}

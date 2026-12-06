@@ -1,0 +1,125 @@
+{
+  "id": "inside_zone_vs_4_3",
+  "title": "Inside zone vs a 4-3 front",
+  "offense": "Inside zone",
+  "defense": "4-3 run fits",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["inside_zone", "run_fits_43"],
+  "reviewed": false,
+  "terms": ["zone_blocking", "double_team", "cutback", "gap", "box", "technique"],
+  "question": "Inside zone is called. How does the running back know where to run?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The offense is running the ball toward the tight end, on the right.",
+  "options": [
+    { "id": "read", "label": "He reads how the defense moves after the snap", "why": "Right. On inside zone the blockers move together and the running back picks the hole: straight ahead, outside, or a cutback the other way." },
+    { "id": "huddle", "label": "The hole is set in the huddle", "why": "That's how gap plays like Power work. Inside zone leaves the choice to the running back." },
+    { "id": "fullback", "label": "He follows the fullback", "why": "There's no fullback here, and on zone runs the back reads the defense rather than following a lead blocker." },
+    { "id": "te", "label": "He always runs outside the tight end", "why": "That's closer to outside zone. Inside zone aims inside, between the guards, and only bounces outside if the defense gives it." }
+  ],
+  "answer": "read",
+  "view": [-8.5, 16],
+  "staticPaths": [],
+  "focusX": 27,
+  "splitStep": 2,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off, then fakes a bootleg", "track": [[0, 26.67, -1.5], [0.5, 27.6, -3.2], [0.8, 27.8, -4.0], [1.6, 25.0, -6.0]] },
+    "RB": { "key": true, "role": "Running back: reads the defense and picks a hole", "track": [[0, 26.67, -6.5], [0.7, 27.9, -4.4], [1.1, 28.3, -1.6]],
+      "path": { "until": 3.3, "kind": "carry" },
+      "then": {
+        "home": [[1.5, 28.6, 1.0], [2.2, 29.2, 5.6], [3.0, 30.0, 10.5]],
+        "flow": [[1.4, 27.6, -0.8], [1.85, 25.0, 0.8], [2.6, 23.8, 6.8], [3.3, 23.2, 12.5]] } },
+    "LT": { "role": "Left tackle: cuts off the backside end", "track": [[0, 22.5, -0.8], [0.6, 22.6, -0.2], [1.5, 23.0, -0.2]], "path": { "until": 0.6, "kind": "block" } },
+    "LG": { "role": "Left guard: double-team, then up to the middle linebacker", "track": [[0, 24.6, -0.8], [0.4, 25.2, 0.0], [1.0, 26.0, 1.8], [1.5, 27.0, 3.0]], "path": { "until": 1.5, "kind": "block" } },
+    "C": { "role": "Center: double-team on the nose tackle", "track": [[0, 26.67, -0.8], [0.4, 26.4, -0.2], [1.2, 26.9, 0.2]], "path": { "until": 1.2, "kind": "block" } },
+    "RG": { "role": "Right guard: double-team on the 3-technique", "track": [[0, 28.73, -0.8], [0.4, 29.0, 0.0], [1.2, 29.6, 0.8]], "path": { "until": 1.2, "kind": "block" } },
+    "RT": { "role": "Right tackle: double-team, then up to the outside linebacker", "track": [[0, 30.8, -0.8], [0.4, 30.4, 0.0], [0.9, 30.1, 0.6], [1.5, 32.4, 3.2]], "path": { "until": 1.5, "kind": "block" } },
+    "Y": { "role": "Tight end: blocks the right defensive end", "track": [[0, 32.9, -0.8], [0.4, 33.4, 0.2], [1.2, 34.2, 0.6]], "path": { "until": 1.2, "kind": "block" } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 3.5]] },
+    "H": { "role": "Left slot receiver: runs off the field", "track": [[0, 13.5, -1.8], [1.4, 14.5, 6.0]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.2, 3.5]] },
+
+    "LE": { "label": "E", "role": "Left defensive end (5-technique)", "track": [[0, 21.8, 0.9], [0.6, 22.0, 0.6], [1.5, 22.4, 0.6]] },
+    "LDT": { "role": "Nose tackle, shaded on the center (1-technique)", "track": [[0, 25.9, 0.9], [0.5, 26.0, 0.4], [1.2, 27.2, 1.0]] },
+    "RDT": { "role": "Defensive tackle outside the right guard (3-technique)", "track": [[0, 29.4, 0.9], [0.5, 29.6, 1.4], [1.2, 30.0, 1.8]] },
+    "RE": { "role": "Right defensive end, outside the tight end", "track": [[0, 34.0, 0.9], [0.5, 34.4, 1.0], [1.2, 34.9, 1.2]] },
+    "W": { "key": true, "role": "Weak-side linebacker: backside gap", "track": [[0, 22.8, 4.8], [0.5, 23.0, 4.6]],
+      "then": { "home": [[0.8, 23.6, 4.0], [1.6, 25.5, 4.6], [2.4, 27.8, 7.8], [3.0, 29.3, 10.0]], "flow": [[0.8, 25.0, 3.6], [1.6, 28.6, 2.8], [2.4, 27.2, 3.6]] } },
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 27.4, 5.0], [0.6, 27.8, 4.2]],
+      "then": { "home": [[1.5, 28.0, 3.2]], "flow": [[1.2, 30.6, 3.6], [2.0, 32.4, 3.6]] } },
+    "S": { "key": true, "role": "Strong-side linebacker", "track": [[0, 33.8, 4.6], [0.8, 33.4, 3.8], [1.5, 32.8, 3.4]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.6, 5.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.8, 5.0]] },
+    "SS": { "role": "Strong safety, down in the box", "track": [[0, 38, 8], [1.0, 36.0, 6.5], [2.2, 33.0, 7.5]],
+      "then": { "home": [[3.0, 30.8, 10.0]], "flow": [[3.3, 27.5, 10.5]] } },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 26.67, 12.0]],
+      "then": { "home": [[3.0, 29.0, 11.5]], "flow": [[2.6, 24.8, 12.2], [3.3, 23.9, 12.8]] } }
+  },
+  "branchQuestion": "What do the linebackers do?",
+  "branchOrder": ["home", "flow"],
+  "branches": {
+    "home": { "label": "Hold their ground", "holders": [[0.75, "RB"]] },
+    "flow": { "label": "Race to the right", "holders": [[0.75, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The tight end is on the right, and the offense has called inside zone to that side. Unlike plays with a fixed hole, the running back will decide where to run after the snap, based on how the defense moves." },
+    { "t": 0.75, "title": "Everyone steps the same way",
+      "text": "Every lineman takes the same first step to the right and blocks whoever shows up. Two pairs of linemen double-team the defensive tackles, ready for one of each pair to slide off and block a linebacker. The quarterback hands off and fakes a run the other way." },
+    { "t": 1.2, "title": "The read",
+      "text": {
+        "home": "The running back aims just outside the center and watches the linebackers. They hold their ground, so the hole right in front of him is open, and he takes it.",
+        "flow": "The running back aims just outside the center and watches the linebackers. This time they race to the right to beat the blocks, so he plants his foot and cuts back against the flow."
+      } },
+    { "t": { "home": 2.2, "flow": 2.6 }, "title": "Through the line",
+      "text": {
+        "home": "He's through the line untouched, with linemen walling off defenders on both sides.",
+        "flow": "He's through on the left side, right where the linebackers just were. The defense's own speed took them out of the play."
+      } },
+    { "t": { "home": 3.0, "flow": 3.3 }, "title": "The result",
+      "text": {
+        "home": "A gain of about 10 before the linebacker and safety bring him down.",
+        "flow": "A gain of about 12 before the free safety, the last man, makes the tackle. The harder a defense chases inside zone, the bigger the cutback gets."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: inside zone",
+      "points": [
+        "Every lineman steps the same way and blocks the defender in his area, not a set person.",
+        "Double-teams move the defensive tackles back, then one blocker slides up to a linebacker.",
+        "The running back aims inside and picks his hole: straight ahead, bounced outside, or cut back the other way.",
+        "It's one of the most common runs in the NFL because it works against almost any front."
+      ],
+      "risks": "It needs a patient back and linemen who move together. One defender knocking a lineman backwards wrecks the picture, and a backside defender who stays home can catch the cutback."
+    },
+    "defense": {
+      "name": "The defense: 4-3 run fits",
+      "points": [
+        "Each defender in the box is responsible for one gap.",
+        "Linebackers read the linemen's first steps and fill their gap.",
+        "The backside defenders have to stay home in case the back cuts back."
+      ],
+      "risks": "Over-pursuit. If everyone chases the first step, the backside gaps empty out and the cutback goes a long way."
+    },
+    "counters": [
+      { "name": "Stay in your gap", "text": "Linebackers who fill their own gap instead of chasing the ball take away the cutback." },
+      { "name": "Bear front", "text": "Put defenders over the center and both guards, so there are no free double-teams. See that lesson." },
+      { "name": "Slant the line", "text": "Defensive linemen move sideways at the snap, so blockers and defenders meet in the wrong places." },
+      { "name": "Run blitz", "text": "Send a linebacker through a gap before a double-team can slide off to him." }
+    ],
+    "tv": [
+      "Every offensive lineman stepping the same way at the snap.",
+      "The running back taking the handoff and pausing for a beat before choosing a hole.",
+      "Linebackers flowing sideways with the blockers.",
+      "A cutback against the flow. That's inside zone doing its job."
+    ],
+    "related": [
+      { "id": "ryoe", "why": "Which backs gain the most beyond what the blocking gives them." },
+      { "id": "rush_success", "why": "How often runs keep the offense on schedule." },
+      { "id": "ol_run_block", "why": "Which lines give their backs the most room." },
+      { "id": "stacked_box_rate", "why": "Who runs against crowded boxes most." }
+    ]
+  }
+}

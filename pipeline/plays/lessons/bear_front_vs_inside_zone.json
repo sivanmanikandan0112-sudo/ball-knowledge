@@ -1,0 +1,113 @@
+{
+  "id": "bear_front_vs_inside_zone",
+  "title": "Bear front vs inside zone",
+  "offense": "Inside zone",
+  "defense": "Bear front",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["bear_front", "inside_zone"],
+  "reviewed": false,
+  "terms": ["technique", "box", "double_team", "zone_blocking", "gap", "single_high"],
+  "question": "The offense runs inside zone into this front. Why is it so hard to run here?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Look at where the middle three defensive linemen are standing.",
+  "options": [
+    { "id": "covered", "label": "Defenders are lined up over the center and both guards, so no blocker is free to double-team", "why": "Right. Inside zone depends on double-teams that slide off to the linebackers. With all three interior linemen covered, every block is one-on-one and the linebackers go unblocked." },
+    { "id": "deep", "label": "Both safeties are deep, giving the defense extra help", "why": "Only one safety is deep. The other came down near the line. That's part of the Bear's design, but it isn't what stops the double-teams." },
+    { "id": "blitz", "label": "The linebackers blitz at the snap", "why": "They don't need to. The front does the work, and the linebackers simply read and fill." },
+    { "id": "noread", "label": "The running back isn't allowed to choose a hole", "why": "He still reads the defense. The trouble is that every hole is full." }
+  ],
+  "answer": "covered",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 27,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off, then fakes a bootleg", "track": [[0, 26.67, -1.5], [0.5, 27.6, -3.2], [0.8, 27.8, -4.0], [1.6, 25.0, -6.0]] },
+    "RB": { "key": true, "role": "Running back: reads the defense and picks a hole", "path": { "until": 2.3, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.7, 27.9, -4.4], [1.1, 28.3, -1.6], [1.5, 27.8, -0.6], [1.9, 26.8, 0.2], [2.3, 26.4, 1.2]] },
+    "LT": { "role": "Left tackle: blocks the end", "track": [[0, 22.5, -0.8], [0.5, 22.4, -0.2], [1.5, 22.6, 0.0]], "path": { "until": 0.5, "kind": "block" } },
+    "LG": { "key": true, "role": "Left guard: one-on-one with the 3-technique", "track": [[0, 24.6, -0.8], [0.4, 24.6, -0.2], [1.5, 25.0, -0.4]], "path": { "until": 0.4, "kind": "block" } },
+    "C": { "key": true, "role": "Center: one-on-one with the nose tackle", "track": [[0, 26.67, -0.8], [0.4, 26.8, -0.3], [1.5, 27.0, -0.6]], "path": { "until": 0.4, "kind": "block" } },
+    "RG": { "key": true, "role": "Right guard: one-on-one with the 3-technique", "track": [[0, 28.73, -0.8], [0.4, 29.0, -0.5], [1.5, 29.0, -1.2]], "path": { "until": 0.4, "kind": "block" } },
+    "RT": { "role": "Right tackle: up to the linebacker", "track": [[0, 30.8, -0.8], [0.5, 31.0, 0.4], [1.3, 31.4, 2.8]], "path": { "until": 1.3, "kind": "block" } },
+    "Y": { "role": "Tight end: blocks the right end", "track": [[0, 32.9, -0.8], [0.4, 33.4, 0.2], [1.2, 33.8, 0.4]], "path": { "until": 0.4, "kind": "block" } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 3.5]] },
+    "H": { "role": "Left slot receiver: runs off the field", "track": [[0, 13.5, -1.8], [1.4, 14.5, 6.0]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.2, 3.5]] },
+
+    "LE": { "role": "Left defensive end", "track": [[0, 21.8, 0.9], [0.5, 21.9, 0.5], [1.5, 22.3, 0.8]] },
+    "LDT": { "key": true, "label": "T", "role": "Defensive tackle outside the left guard (3-technique)", "track": [[0, 24.0, 0.9], [0.5, 24.2, 0.2], [1.5, 25.2, 0.4], [2.0, 25.6, 0.9]] },
+    "M": { "key": true, "label": "NT", "small": true, "role": "Nose tackle, head-up on the center (0-technique)", "track": [[0, 26.67, 0.9], [0.5, 26.8, 0.3], [1.5, 27.2, 0.2]] },
+    "RDT": { "key": true, "role": "Defensive tackle outside the right guard (3-technique)", "track": [[0, 29.4, 0.9], [0.5, 29.5, 0.0], [1.5, 29.2, -0.4]] },
+    "RE": { "role": "Right defensive end, outside the tight end", "track": [[0, 34.0, 0.9], [0.5, 34.0, 0.8], [1.5, 33.4, 0.6]] },
+    "W": { "key": true, "role": "Weak-side linebacker: never blocked", "track": [[0, 23.0, 4.8], [0.8, 24.2, 3.6], [1.6, 25.6, 2.2], [2.3, 26.2, 1.8]] },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 31.5, 4.8], [0.8, 31.2, 3.6], [1.3, 31.3, 3.4]] },
+    "SS": { "key": true, "role": "Strong safety, down in the box: never blocked", "track": [[0, 36.5, 6.0], [0.8, 34.0, 4.6], [1.6, 30.4, 3.0], [2.3, 27.6, 1.8]] },
+    "FS": { "role": "Free safety: the only deep defender", "track": [[0, 26.67, 13], [1.0, 26.67, 11.0], [2.3, 26.67, 8.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.6, 5.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.8, 5.0]] }
+  },
+  "labels": [
+    { "x": 24.0, "y": 2.5, "text": "3", "to": 0.3 },
+    { "x": 26.67, "y": 2.5, "text": "0", "to": 0.3 },
+    { "x": 29.4, "y": 2.5, "text": "3", "to": 0.3 }
+  ],
+  "branchQuestion": "",
+  "branchOrder": ["bear"],
+  "branches": {
+    "bear": { "label": "Bear front", "holders": [[0.75, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Five defenders on the line, and the middle three are right over the center and both guards: a nose tackle head-up on the center (a 0-technique) and a tackle outside each guard (3-techniques). That's a Bear front. A safety has also come down, so there are eight defenders near the line against six blockers." },
+    { "t": 0.75, "title": "No one to double",
+      "text": "Inside zone wants two linemen to double-team a defensive tackle, then send one up to a linebacker. But the center and both guards each have a defender right in front of them. Nobody is free to help, so every block is one-on-one." },
+    { "t": 1.5, "title": "The middle is clogged",
+      "text": "The nose tackle holds the center in place and the tackle on the right pushes into the backfield. The running back's first holes are full." },
+    { "t": 2.0, "title": "Nowhere to go",
+      "text": "He tries to cut back, but the backside linebacker was never blocked and the safety is coming in from the outside." },
+    { "t": 2.3, "title": "The result",
+      "text": "A gain of about a yard. The Bear doesn't need to guess or blitz: lining up over the center and guards takes away what inside zone needs." }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: Bear front",
+      "points": [
+        "Defenders line up head-up on the center and outside both guards (a 0-technique and two 3-techniques).",
+        "With all three interior linemen covered, the offense can't create the double-teams that most runs depend on.",
+        "A safety comes down, so there are eight defenders near the line.",
+        "The name comes from the 1985 Chicago Bears, whose 46 defense made this front famous."
+      ],
+      "risks": "With so many defenders near the line, there's less help in coverage, often just one deep safety. Quick passes, play action and runs to the outside can beat it."
+    },
+    "offense": {
+      "name": "The offense: inside zone",
+      "points": [
+        "Zone runs rely on double-teams at the line, with one blocker sliding off to a linebacker.",
+        "Against a Bear front, every interior lineman is covered, so there's no free blocker.",
+        "Unblocked defenders meet the running back at the line."
+      ],
+      "risks": "Running inside into an eight-man box built to stop exactly that."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Run outside", "text": "With defenders packed inside, outside zone and toss plays can get to the edge." },
+      { "name": "Throw it", "text": "Eight defenders near the line means one safety deep and one-on-one coverage outside." },
+      { "name": "Pull linemen", "text": "Gap runs like Power and Counter use pulling linemen to create angles that zone blocking can't." },
+      { "name": "Spread them out", "text": "More receivers on the field force the defense to take players out of the box." }
+    ],
+    "tv": [
+      "Three defensive linemen right over the center and both guards.",
+      "A safety walking down near the line before the snap.",
+      "Running backs getting hit at the line on inside runs.",
+      "Offenses answering with quick passes or runs to the outside."
+    ],
+    "related": [
+      { "id": "stacked_box_rate", "why": "Which backs face crowded boxes most." },
+      { "id": "def_light_box", "why": "Which defenses play with fewer defenders near the line." },
+      { "id": "dl_run_stuffs", "why": "Which defensive linemen stop runs at or behind the line." },
+      { "id": "rush_success", "why": "How often runs keep the offense on schedule." }
+    ]
+  }
+}
