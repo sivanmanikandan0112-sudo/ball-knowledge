@@ -1,0 +1,121 @@
+{
+  "id": "alley_fill_vs_outside_zone",
+  "title": "Filling the alley vs outside zone",
+  "offense": "Outside zone",
+  "defense": "Cover 4, safety in the alley",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["alley", "outside_zone"],
+  "reviewed": false,
+  "terms": ["alley", "outside_zone", "cover_4", "two_high", "edge"],
+  "question": "The running back bounces outside, into the space between the last two blockers. Which defender has to fill that alley?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The offense will run outside zone to the right. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Right safety (SS)", "why": "Right. In Cover 4 the safeties read the tight end or slot. When he blocks, it's a run, and the safety comes down into the alley: between the receiver's block on the corner and the slot's block on the nickel." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "Z is blocking him. Corners can force the play, but here he's tied up outside." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "Y is blocking him. He's inside the alley, not in it." },
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "He chases from inside out. He'll help, but he's behind the play once it bounces." }
+  ],
+  "answer": "SS",
+  "view": [-8.5, 18],
+  "staticPaths": [],
+  "focusX": 36,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off, fakes a bootleg away", "track": [[0, 26.67, -5], [0.7, 27.2, -5.0], [1.3, 25.6, -5.8]] },
+    "RB": { "key": true, "role": "Running back: outside zone, then bounces", "path": { "until": 3.7, "kind": "carry" },
+      "track": [[0, 24.4, -5], [0.4, 25.6, -4.8], [0.7, 27.6, -4.6], [1.3, 33.0, -2.6], [1.7, 36.6, -0.6], [2.1, 40.0, 1.2]],
+      "then": { "fill": [[2.5, 41.2, 3.2], [2.8, 41.4, 4.0]], "late": [[2.6, 42.4, 5.6], [3.2, 43.4, 11.0], [3.7, 43.6, 16.0]] } },
+    "LT": { "role": "Left tackle: zone step right", "track": [[0, 22.5, -0.8], [0.6, 23.8, 0.0], [1.4, 25.0, 0.6]] },
+    "LG": { "role": "Left guard: zone step right", "track": [[0, 24.6, -0.8], [0.6, 26.0, 0.2], [1.4, 27.4, 0.8]] },
+    "C": { "role": "Center: zone step right", "track": [[0, 26.67, -0.8], [0.6, 28.0, 0.2], [1.4, 29.6, 1.0]] },
+    "RG": { "role": "Right guard: zone step right", "track": [[0, 28.73, -0.8], [0.6, 30.2, 0.0], [1.4, 32.0, 0.8]] },
+    "RT": { "role": "Right tackle: reaches the end", "track": [[0, 30.8, -0.8], [0.6, 32.4, -0.2], [1.4, 34.6, 0.4]], "path": { "until": 0.6, "kind": "block" } },
+    "Y": { "key": true, "role": "Right slot receiver: blocks the nickel", "track": [[0, 38, -0.8], [0.6, 38.6, 1.6], [1.4, 38.8, 3.2]], "path": { "until": 0.6, "kind": "block" } },
+    "Z": { "key": true, "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [0.8, 46.6, 3.0], [1.8, 45.4, 5.4]], "path": { "until": 0.8, "kind": "block" } },
+    "X": { "role": "Left outside receiver: runs off", "track": [[0, 6, -0.8], [1.0, 6.4, 4.0]] },
+    "H": { "role": "Left slot receiver: runs off", "track": [[0, 13.5, -1.8], [1.0, 14.0, 3.4]] },
+
+    "LE": { "label": "E", "role": "Left defensive end", "track": [[0, 20.6, 0.9], [0.6, 21.6, 1.0], [1.4, 23.2, 1.6]] },
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.6, 26.6, 0.9], [1.4, 27.8, 1.4]] },
+    "RDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 28.2, 0.9], [0.6, 29.4, 0.9], [1.4, 30.8, 1.6]] },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.6, 34.0, 0.6], [1.4, 35.4, 0.8]] },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [0.6, 37.8, 3.4], [1.4, 38.2, 3.6]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [0.8, 47.6, 6.0], [1.8, 46.0, 6.2]] },
+    "SS": { "key": true, "role": "Right safety", "track": [[0, 32.4, 13]],
+      "then": {
+        "fill": [[0.4, 32.8, 12.0], [1.0, 35.6, 9.0], [1.6, 38.8, 6.0], [2.1, 40.8, 4.4], [2.5, 41.4, 3.8]],
+        "late": [[0.4, 32.6, 13.6], [1.0, 33.0, 14.6], [1.6, 34.6, 13.6], [2.2, 37.6, 12.0], [2.8, 40.6, 11.0], [3.4, 42.6, 13.6], [3.7, 43.2, 15.2]] } },
+    "M": { "role": "Middle linebacker: flows to the ball", "track": [[0, 30, 5.2], [0.6, 31.6, 4.4], [1.4, 34.0, 3.4], [2.1, 36.4, 3.0]],
+      "then": { "fill": [[2.8, 39.6, 3.6]], "late": [[2.8, 39.0, 4.6], [3.7, 41.0, 10.4]] } },
+    "W": { "role": "Linebacker: chases from the back side", "track": [[0, 23.2, 5.2], [1.0, 25.6, 4.6], [2.0, 29.6, 4.0], [2.8, 33.0, 4.4]] },
+    "FS": { "role": "Left safety", "track": [[0, 21, 13], [1.0, 22.6, 12.0], [2.0, 26.0, 10.6], [3.0, 30.6, 10.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.0, 5.4, 7.6]] }
+  },
+  "branchQuestion": "What does the right safety do?",
+  "branchOrder": ["fill", "late"],
+  "branches": {
+    "fill": { "label": "Reads run and comes down", "holders": [[0.7, "RB"]] },
+    "late": { "label": "Waits to be sure it isn't a pass", "holders": [[0.7, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two safeties deep, about 13 yards off: a Cover 4 shell. Each safety watches the slot receiver on his side. If the slot blocks, it's a run." },
+    { "t": 1.0, "title": "The read",
+      "text": {
+        "fill": "The whole line steps right and Y blocks the nickel. That's run. The right safety drives downhill right away.",
+        "late": "The whole line steps right and Y blocks the nickel, but the quarterback fakes a bootleg. The right safety backs up to make sure it isn't play action."
+      } },
+    { "t": 2.1, "title": "The bounce",
+      "text": {
+        "fill": "The end and the nickel are blocked, so the running back bounces outside, into the alley between Y's block and Z's block. The safety is already there.",
+        "late": "The running back bounces outside, into the alley between Y's block and Z's block. Nobody is in it. The safety is still 11 yards deep."
+      } },
+    { "t": { "fill": 2.8, "late": 3.7 }, "title": "The result",
+      "text": {
+        "fill": "A gain of about 4. The alley closed before the running back reached it.",
+        "late": "A gain of about 16. In a two-high defense, a safety who is late to the alley turns a 4-yard run into a big play."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: filling the alley",
+      "points": [
+        "The alley is the gap between the last blocker on the edge and the next defender outside.",
+        "In Cover 4, the safety reads the slot or tight end. When he blocks, the safety fills.",
+        "Fast safeties let a two-high defense play the run with only six or seven in the box.",
+        "The safety attacks under control: he has to make the tackle, not just arrive."
+      ],
+      "risks": "Play action. A safety who fills hard on every run look is easy to fool with a fake and a receiver behind him."
+    },
+    "offense": {
+      "name": "The offense: outside zone",
+      "points": [
+        "The whole line steps the same way and the running back aims wide.",
+        "He reads the blocks: cut back, go straight up, or bounce outside.",
+        "Against two-high defenses, a bounce often has only a safety to beat."
+      ],
+      "risks": "A safety who fills fast takes away the bounce, and the back has to cut back into traffic."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Play action", "text": "The same blocking look, then a throw behind the safety who came down. See Play action deep cross." },
+      { "name": "Crack block", "text": "A receiver blocks the safety from the side instead of the corner." },
+      { "name": "Cut back", "text": "When the edge is closed, the running back cuts back to the other side." }
+    ],
+    "tv": [
+      "Two deep safeties creeping forward as soon as the slot receiver blocks.",
+      "Runs bouncing outside and a safety meeting the back near the sideline.",
+      "Long runs where a safety backpedaled before he came down.",
+      "Safeties with lots of tackles in run defense."
+    ],
+    "related": [
+      { "id": "db_stops", "why": "Which defensive backs stop plays short of success." },
+      { "id": "db_tackle_share", "why": "Which defensive backs make the most of their team's tackles." },
+      { "id": "def_light_box", "why": "Which defenses play the run with fewer in the box." },
+      { "id": "def_explosive_allowed", "why": "Which defenses give up the fewest big plays." }
+    ]
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "id": "hitch_timing_vs_off_coverage",
+  "title": "Timing the hitch",
+  "offense": "Hitch",
+  "defense": "Off coverage, Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["hitch", "cushion"],
+  "reviewed": false,
+  "terms": ["hitch", "cushion", "cover_3", "deep_third"],
+  "question": "The corner is 7 yards off X. On a hitch, the quarterback throws before X has turned around. Why so early?",
+  "setup": "Blue circles are the offense, orange squares are the defense. X, on the far left, will run 6 yards and turn back for the ball.",
+  "options": [
+    { "id": "beat", "label": "So the ball gets there before the corner can close the cushion", "why": "Right. The corner is backing up, then has to stop and drive forward. A ball thrown on time arrives as X turns, before the corner can close that gap. A ball thrown late gives him the time he needs." },
+    { "id": "hide", "label": "To hide the throw from the pass rush", "why": "Quick throws do beat the rush, but the main reason is the corner's cushion." },
+    { "id": "yac", "label": "So X can catch it running", "why": "On a hitch X is stopped and facing the quarterback. Catching on the run is for crossing routes." },
+    { "id": "rule", "label": "The rules require it", "why": "There's no rule about when the quarterback throws." }
+  ],
+  "answer": "beat",
+  "view": [-8.5, 16],
+  "staticPaths": [],
+  "focusX": 12,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop", "track": [[0, 26.67, -5], [0.5, 26.67, -6.4]],
+      "then": { "on_time": [[0.9, 26.67, -6.4]], "late": [[1.3, 26.67, -6.6]] } },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "key": true, "role": "Left outside receiver: hitch at 6", "route": 1.1, "track": [[0, 6, -0.8], [0.9, 6.4, 5.8], [1.1, 6.2, 5.0]],
+      "then": { "on_time": [[1.4, 6.2, 5.0], [1.9, 7.4, 8.0]], "late": [[2.0, 6.2, 5.0]] } },
+    "H": { "role": "Left slot receiver: seam", "route": 1.6, "track": [[0, 13.5, -1.8], [1.0, 14.0, 7.0], [1.6, 14.4, 12.0]] },
+    "Y": { "role": "Right slot receiver: hitch", "route": 1.1, "track": [[0, 38, -0.8], [0.9, 38.4, 5.8], [1.1, 38.2, 5.0]] },
+    "Z": { "role": "Right outside receiver: hitch", "route": 1.1, "track": [[0, 47, -1.8], [0.9, 46.8, 5.8], [1.1, 46.6, 5.0]] },
+
+    "CBL": { "key": true, "role": "Left cornerback: deep third, 7 yards off", "track": [[0, 5.0, 7], [0.6, 5.2, 8.6]],
+      "then": { "on_time": [[1.1, 5.4, 8.0], [1.4, 5.8, 7.4], [1.9, 7.0, 8.6]], "late": [[1.1, 5.6, 7.6], [1.6, 6.0, 6.0], [2.0, 6.2, 5.6]] } },
+    "N": { "role": "Nickel: short zone on the left", "track": [[0, 14.5, 5], [0.8, 13.6, 7.0], [1.6, 13.0, 8.6]] },
+    "W": { "role": "Linebacker: hook zone", "track": [[0, 23.2, 5.2], [1.0, 21.6, 7.6]] },
+    "M": { "role": "Linebacker: hook zone", "track": [[0, 30, 5.2], [1.0, 32.0, 7.4]] },
+    "SS": { "role": "Strong safety: short zone on the right", "track": [[0, 38.5, 7.5], [1.0, 39.4, 7.0]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.0, 48.0, 8.8]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 25.0, 14.6]] }
+  },
+  "branchQuestion": "When does the quarterback throw?",
+  "branchOrder": ["on_time", "late"],
+  "branches": {
+    "on_time": { "label": "On his last step, before X turns", "throws": [{ "to": "X", "release": 0.6, "arrive": 1.35 }] },
+    "late": { "label": "After X has turned around", "throws": [{ "to": "X", "release": 1.3, "arrive": 2.0, "incomplete": true }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "One safety deep: Cover 3. The left corner is 7 yards off X, giving him a big cushion. His job is the deep third, so he'll back up at the snap." },
+    { "t": 0.6, "title": "The third step",
+      "text": {
+        "on_time": "X pushes upfield and the corner backs up. On his third step, the quarterback lets it go, aimed at the spot where X will turn.",
+        "late": "X pushes upfield and the corner backs up. The quarterback hits his third step but holds the ball, waiting to see X turn."
+      } },
+    { "t": { "on_time": 1.35, "late": 1.6 }, "title": "The turn",
+      "text": {
+        "on_time": "X stops and turns, and the ball is right there. The corner has only just stopped backing up.",
+        "late": "X turns and the corner, seeing the quarterback hold the ball, has already stopped and is driving forward. The ball is only now on its way."
+      } },
+    { "t": { "on_time": 1.9, "late": 2.0 }, "title": "The result",
+      "text": {
+        "on_time": "A gain of about 8. A throw on time beat the cushion easily.",
+        "late": "Broken up. Waiting half a second turned an easy completion into a play on the ball for the corner."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the hitch",
+      "points": [
+        "The receiver runs 5 or 6 yards, stops, and turns back to the quarterback.",
+        "The quarterback throws on his last step, before the receiver turns: the ball and the turn arrive together.",
+        "It punishes corners who give a big cushion.",
+        "It's a staple of the quick game, along with slants and outs."
+      ],
+      "risks": "Timing. A late throw gives the corner time to close. Against press coverage, the receiver can't get to his spot cleanly."
+    },
+    "defense": {
+      "name": "The defense: off coverage",
+      "points": [
+        "Corners give a cushion to avoid getting beaten deep.",
+        "That gives up short throws, which Cover 3 accepts.",
+        "Good corners read the quarterback's drop: on a three-step drop, they stop and drive."
+      ],
+      "risks": "The quick game. A team that throws hitches on time can move the ball 6 yards at a time."
+    },
+    "counters": [
+      { "name": "Press", "text": "Lining up on the receiver takes the cushion away. See Press vs the fade." },
+      { "name": "Read the drop", "text": "On a three-step drop, the corner stops backing up and drives on the short route." },
+      { "name": "Squat", "text": "A corner who plays the hitch and trusts the safety for deep help." }
+    ],
+    "tv": [
+      "A corner 7 or more yards off the receiver before the snap.",
+      "Quick throws to a receiver who has just turned around.",
+      "Corners stepping forward as soon as the quarterback finishes his drop.",
+      "Short completions on 1st down from teams that play a quick game."
+    ],
+    "related": [
+      { "id": "cushion", "why": "How far off defenders play receivers at the snap." },
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." },
+      { "id": "wr_catchable_rate", "why": "Which receivers see the most catchable targets." },
+      { "id": "db_ball_production", "why": "Which defensive backs get their hands on the most passes." }
+    ]
+  }
+}

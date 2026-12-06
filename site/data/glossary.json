@@ -71,6 +71,13 @@
     { "id": "switch", "term": "Switch", "def": "Two man-coverage defenders trading receivers when the receivers cross, instead of chasing through the traffic." },
     { "id": "bunch", "term": "Bunch", "def": "Three receivers lined up close together, a yard or two apart. It makes man coverage hard because defenders get in each other's way." },
     { "id": "two_minute", "term": "Two-minute drill", "def": "The end of a half, when the offense is short on time and tries to stop the clock by getting out of bounds." },
-    { "id": "red_zone", "term": "Red zone", "def": "The area inside the defense's 20-yard line. The field is shorter, so there's less room to throw deep." }
+    { "id": "red_zone", "term": "Red zone", "def": "The area inside the defense's 20-yard line. The field is shorter, so there's less room to throw deep." },
+    { "id": "iso", "term": "Iso", "def": "Short for isolation: a run where a lead blocker goes through the hole to block a linebacker, and the running back follows him." },
+    { "id": "goal_line", "term": "Goal line", "def": "The front edge of the end zone. Near it the field is so short that defenses pack the box and the offense needs every yard." },
+    { "id": "double_move", "term": "Double move", "def": "A route that fakes one break, then breaks the other way, like a slant that turns up the field. It beats defenders who jump the first move." },
+    { "id": "slide", "term": "Slide protection", "def": "A pass protection where the offensive line all step the same way and block zones, not men. The running back takes the first rusher on the other side." },
+    { "id": "overload", "term": "Overload", "def": "A blitz that sends more rushers to one side than the offense has blockers there." },
+    { "id": "contain", "term": "Contain", "def": "Keeping the quarterback or ball carrier inside, so he can't get outside the defense. Usually the defensive end's job on the back side." },
+    { "id": "cushion", "term": "Cushion", "def": "The distance between a defensive back and the receiver he's covering at the snap." }
   ]
 }

@@ -1,0 +1,120 @@
+{
+  "id": "cover_2_vs_curl_flat",
+  "title": "Cover 2 vs curl-flat",
+  "offense": "Curl-flat",
+  "defense": "Cover 2",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["curl", "cover_2"],
+  "reviewed": false,
+  "terms": ["curl", "flat", "cover_2", "deep_half", "high_low", "zone_coverage"],
+  "question": "In Cover 2 the corner takes the flat. Who has to get under the curl, between the corner and the deep safety?",
+  "setup": "Blue circles are the offense, orange squares are the defense. On the left, X runs a curl at 12 yards and H runs to the flat. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "W", "player": "W", "label": "Outside linebacker (W)", "why": "Right. He drops to the curl zone. In Cover 2, he has to widen and get under the curl. If he drops straight back instead, the curl is open between him and the corner." },
+    { "id": "CBL", "player": "CBL", "label": "Left cornerback (CB)", "why": "In Cover 2 he plays the flat. He can't cover the curl too." },
+    { "id": "FS", "player": "FS", "label": "Left safety (FS)", "why": "He has the deep half. He can drive on a curl late, but he's 15 yards deep." },
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "He takes the middle hook zone." }
+  ],
+  "answer": "W",
+  "view": [-9.5, 19],
+  "staticPaths": [],
+  "focusX": 14,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "zones": [
+    { "owner": "CBL", "label": "Flat", "cx": 6, "cy": 5, "rx": 5.5, "ry": 3 },
+    { "owner": "W", "label": "Curl", "cx": 14, "cy": 10, "rx": 5.5, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 26.67, "cy": 10, "rx": 5, "ry": 3.2 },
+    { "owner": "FS", "label": "Deep half", "cx": 13.3, "cy": 17, "rx": 12.5, "ry": 2.5 },
+    { "owner": "SS", "label": "Deep half", "cx": 40, "cy": 17, "rx": 12.5, "ry": 2.5 }
+  ],
+  "zonesFrom": 0.5,
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.4, 26.67, -7.2]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "key": true, "role": "Left outside receiver: curl at 12", "route": 1.8, "track": [[0, 6, -0.8], [1.4, 6.4, 11.6], [1.8, 7.6, 10.6]],
+      "then": { "wall": [[2.3, 7.8, 10.6]], "late": [[2.3, 7.8, 10.6], [2.8, 9.4, 13.0]] } },
+    "H": { "key": true, "role": "Left slot receiver: flat route", "route": 2.0, "track": [[0, 13.5, -1.8], [0.5, 12.4, 1.0], [1.0, 9.6, 3.0], [1.5, 6.4, 4.0], [2.0, 4.0, 4.4]],
+      "then": { "wall": [[2.4, 3.2, 5.4]] } },
+    "Y": { "role": "Right slot receiver: hitch", "route": 1.0, "track": [[0, 38, -0.8], [0.8, 38.4, 5.0], [1.0, 38.2, 4.4]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 2.2, "track": [[0, 47, -1.8], [1.2, 46.8, 9.0], [2.2, 46.4, 17.0]] },
+
+    "CBL": { "key": true, "role": "Left cornerback: the flat", "track": [[0, 6.3, 5.0], [0.6, 6.0, 5.4], [1.2, 5.6, 5.0], [1.6, 5.4, 4.8]],
+      "then": { "wall": [[2.0, 4.6, 5.0], [2.4, 3.8, 5.6]], "late": [[2.0, 5.2, 6.0], [2.8, 8.0, 10.4]] } },
+    "W": { "key": true, "role": "Outside linebacker: the curl", "track": [[0, 16.0, 5.0]],
+      "then": {
+        "wall": [[0.6, 14.2, 7.6], [1.2, 11.6, 9.6], [1.8, 9.2, 10.2], [2.3, 8.8, 10.0]],
+        "late": [[0.6, 17.0, 7.0], [1.2, 17.6, 9.0], [1.8, 16.2, 10.2], [2.4, 12.0, 10.6], [2.8, 10.4, 12.0]] } },
+    "FS": { "role": "Left safety: deep half", "track": [[0, 17, 13], [1.0, 14.0, 15.0], [2.0, 11.6, 16.0]],
+      "then": { "wall": [[2.6, 10.4, 15.6]], "late": [[2.8, 10.0, 14.2]] } },
+    "M": { "role": "Middle linebacker: hook zone", "track": [[0, 28.0, 5.2], [1.0, 26.67, 9.0], [2.0, 24.0, 10.0]] },
+    "N": { "role": "Nickel: curl zone on the right", "track": [[0, 37, 5], [1.0, 38.6, 8.0], [1.6, 38.6, 6.6]] },
+    "CBR": { "role": "Right cornerback: the flat", "track": [[0, 47.0, 5.0], [1.0, 46.4, 6.4], [2.0, 46.0, 7.0]] },
+    "SS": { "role": "Right safety: deep half", "track": [[0, 36.4, 13], [1.0, 40.0, 15.0], [2.2, 44.6, 17.4]] }
+  },
+  "branchQuestion": "Where does the outside linebacker go?",
+  "branchOrder": ["wall", "late"],
+  "branches": {
+    "wall": { "label": "Widens under the curl", "throws": [{ "to": "H", "release": 1.6, "arrive": 2.4 }] },
+    "late": { "label": "Drops straight back", "throws": [{ "to": "X", "release": 1.5, "arrive": 2.3 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two safeties deep and the corners pressed close: Cover 2. Each safety has half the deep field. The corners take the flats and three defenders cover the middle." },
+    { "t": 1.2, "title": "The drop",
+      "text": {
+        "wall": "The corner sits in the flat and H runs right at him. The outside linebacker sees X pushing up the field and widens toward him.",
+        "late": "The corner sits in the flat and H runs right at him. The outside linebacker drops straight back, staying inside, nowhere near X."
+      } },
+    { "t": { "wall": 1.8, "late": 1.8 }, "title": "The curl",
+      "text": {
+        "wall": "X turns back for the ball and the linebacker is right in front of him. The quarterback goes to H in the flat instead.",
+        "late": "X turns back for the ball with nobody near him. The corner is low, the safety is high, and the linebacker is 8 yards inside."
+      } },
+    { "t": { "wall": 2.4, "late": 2.8 }, "title": "The result",
+      "text": {
+        "wall": "A gain of about 4. The corner is right there to make the tackle. Cover 2 is built to give up only that.",
+        "late": "A gain of about 13. The curl landed in the hole between the corner and the safety, the classic Cover 2 weak spot."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: Cover 2",
+      "points": [
+        "Two deep safeties split the field in half.",
+        "Corners play short, jamming receivers and taking the flats.",
+        "Linebackers cover the curl and hook zones in the middle.",
+        "The curl zone, between the corner and the safety, is the danger spot. The outside linebacker has to widen to it."
+      ],
+      "risks": "The hole along the sideline between the corner and the safety, and the deep middle between the safeties."
+    },
+    "offense": {
+      "name": "The offense: curl-flat",
+      "points": [
+        "Two routes on one side: a curl at about 12 yards and a flat route underneath.",
+        "It's a high-low on the curl defender: he can't take both.",
+        "Against Cover 2, the curl sits right in the hole behind the corner."
+      ],
+      "risks": "A linebacker who gets under the curl forces a short throw to the flat, into the corner."
+    },
+    "counters": [
+      { "name": "Wall the curl", "text": "The linebacker widens and gets under the curl, as in the first version." },
+      { "name": "Re-route", "text": "The corner jams the outside receiver at the line to throw off the timing." },
+      { "name": "Change the coverage", "text": "Cover 3 or Cover 4 put more defenders deep on the sideline. See Quarters vs smash." }
+    ],
+    "tv": [
+      "Corners lined up close and staying low after the snap.",
+      "A linebacker running toward the sideline, not straight back.",
+      "Receivers sitting down between the corner and the safety.",
+      "Short completions to the flat when the curl is covered."
+    ],
+    "related": [
+      { "id": "lb_pass_breakups", "why": "Which linebackers break up the most passes." },
+      { "id": "lb_coverage_tackles", "why": "Which linebackers make the most tackles after catches." },
+      { "id": "def_yac_allowed", "why": "Which defenses allow the least after the catch." },
+      { "id": "epa_dropback", "why": "Which quarterbacks add the most per dropback." }
+    ]
+  }
+}

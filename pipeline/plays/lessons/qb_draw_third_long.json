@@ -1,0 +1,119 @@
+{
+  "id": "qb_draw_third_long",
+  "title": "The quarterback draw on 3rd and long",
+  "offense": "Quarterback draw",
+  "defense": "Two-high, linebackers dropping",
+  "side": "offense",
+  "kind": "situation",
+  "concepts": ["draw", "sticks"],
+  "reviewed": false,
+  "terms": ["draw", "sticks", "pocket", "two_high", "zone_coverage"],
+  "question": "3rd and 12. The defense expects a pass and drops its linebackers deep, to the first-down line. Why does a quarterback draw work here?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The line at 12 yards is the first-down line. Everything starts like a pass.",
+  "options": [
+    { "id": "empty", "label": "The linebackers leave the middle empty when they drop", "why": "Right. On 3rd and long, linebackers drop deep to defend the first-down line. The quarterback waits until they've turned and run, then takes off into the space they left." },
+    { "id": "surprise", "label": "Defenses don't know quarterbacks can run", "why": "They know. The draw works because of where the defenders are, not because it's a surprise." },
+    { "id": "block", "label": "The receivers block the linebackers", "why": "The receivers are running deep routes to pull the coverage away." },
+    { "id": "rush", "label": "The pass rush is too slow", "why": "The pass rushers are encouraged to rush upfield. That's part of the trick: they run past the quarterback." }
+  ],
+  "answer": "empty",
+  "view": [-9.5, 19],
+  "staticPaths": [],
+  "focusX": 26,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "labels": [{ "x": 45.5, "y": 12.6, "text": "1st-down line" }, { "x": 44, "y": -7, "text": "3rd and 12", "to": 1.0 }],
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: sets like a pass, then runs", "path": { "until": 3.5, "kind": "carry" },
+      "track": [[0, 26.67, -5], [0.6, 26.67, -6.6], [1.0, 26.67, -6.8], [1.4, 26.8, -5.0], [1.8, 27.0, -2.0], [2.2, 27.2, 1.6]],
+      "then": { "drop": [[2.6, 27.4, 5.4], [3.1, 27.6, 10.0], [3.5, 27.8, 13.4]], "sit": [[2.5, 27.4, 3.4], [2.7, 27.4, 3.8]] } },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "LT": { "role": "Left tackle: lets the end rush past", "track": [[0, 22.5, -0.8], [0.7, 21.2, -2.4], [1.6, 20.6, -3.6]] },
+    "LG": { "role": "Left guard", "track": [[0, 24.6, -0.8], [0.6, 24.6, -1.6], [1.4, 24.0, -1.8]] },
+    "C": { "role": "Center: sets, then climbs to a linebacker", "track": [[0, 26.67, -0.8], [0.6, 26.67, -1.6], [1.4, 26.8, 0.6], [2.0, 27.4, 3.2]] },
+    "RG": { "role": "Right guard", "track": [[0, 28.73, -0.8], [0.6, 28.8, -1.6], [1.4, 29.6, -1.8]] },
+    "RT": { "role": "Right tackle: lets the end rush past", "track": [[0, 30.8, -0.8], [0.7, 32.2, -2.4], [1.6, 32.8, -3.6]] },
+    "X": { "role": "Left outside receiver: deep route", "route": 2.2, "track": [[0, 6, -0.8], [1.4, 6.4, 13.0], [2.2, 6.8, 18.0]] },
+    "H": { "role": "Left slot receiver: deep route", "route": 2.2, "track": [[0, 13.5, -1.8], [1.4, 14.0, 13.0], [2.2, 15.0, 17.0]] },
+    "Y": { "role": "Right slot receiver: deep route", "route": 2.2, "track": [[0, 38, -0.8], [1.4, 38.4, 13.0], [2.2, 38.0, 17.0]] },
+    "Z": { "role": "Right outside receiver: deep route", "route": 2.2, "track": [[0, 47, -1.8], [1.4, 46.8, 13.0], [2.2, 46.6, 18.0]] },
+
+    "LE": { "label": "E", "role": "Defensive end: rushes wide", "track": [[0, 20.6, 0.9], [0.9, 19.6, -2.4], [1.8, 19.8, -5.0]], "path": { "until": 1.8, "kind": "rush" } },
+    "RE": { "label": "E", "role": "Defensive end: rushes wide", "track": [[0, 32.6, 0.9], [0.9, 33.8, -2.4], [1.8, 33.6, -5.0]], "path": { "until": 1.8, "kind": "rush" } },
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.6, 25.0, -0.6], [1.4, 24.4, -1.2]] },
+    "RDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 28.2, 0.9], [0.6, 28.6, -0.6], [1.4, 29.2, -1.2]] },
+    "W": { "key": true, "role": "Linebacker", "track": [[0, 23.2, 5.2]],
+      "then": { "drop": [[0.6, 22.4, 8.0], [1.4, 20.4, 11.6], [2.2, 22.0, 12.4], [3.0, 25.0, 12.6]], "sit": [[0.6, 23.0, 6.0], [1.4, 24.0, 6.0], [2.2, 25.6, 4.6], [2.7, 26.8, 4.2]] } },
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 30, 5.2]],
+      "then": { "drop": [[0.6, 30.6, 8.0], [1.4, 31.4, 11.6], [2.2, 30.0, 12.4], [3.0, 28.6, 12.6]], "sit": [[0.6, 29.6, 5.6], [1.4, 28.4, 5.0], [2.0, 27.6, 3.6]] } },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [1.4, 37.4, 12.0], [2.2, 37.0, 15.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.4, 5.4, 13.6], [2.2, 5.8, 18.4]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [1.4, 47.8, 13.6], [2.2, 47.4, 18.4]] },
+    "FS": { "role": "Left safety", "track": [[0, 21, 13], [1.4, 20.0, 16.0], [2.6, 22.6, 15.4], [3.5, 26.8, 14.0]] },
+    "SS": { "role": "Right safety", "track": [[0, 32.4, 13], [1.4, 33.4, 16.0], [2.6, 30.6, 15.4], [3.5, 28.8, 14.2]] }
+  },
+  "branchQuestion": "What do the linebackers do?",
+  "branchOrder": ["drop", "sit"],
+  "branches": {
+    "drop": { "label": "Drop to the first-down line", "throws": [] },
+    "sit": { "label": "Read the linemen and stay home", "throws": [] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "3rd and 12. The defense has two safeties deep and expects a pass. Everything the offense does at first looks like one." },
+    { "t": 1.0, "title": "Looks like a pass",
+      "text": {
+        "drop": "The quarterback drops back, the line pass-blocks, and the receivers run deep. The linebackers turn and run to the first-down line.",
+        "sit": "The quarterback drops back, the line pass-blocks, and the receivers run deep. But the linebackers watch the guards: they aren't setting quite like a pass. They stay put."
+      } },
+    { "t": 1.8, "title": "He takes off",
+      "text": {
+        "drop": "The ends have rushed wide, past the quarterback. He steps up and runs straight up the middle, where the linebackers used to be.",
+        "sit": "The quarterback steps up and runs, but the linebackers are still at 5 yards. The center climbs to one of them, and the other is free."
+      } },
+    { "t": { "drop": 3.5, "sit": 2.7 }, "title": "The result",
+      "text": {
+        "drop": "First down, a gain of about 13. The defense dropped to the first-down line, so the quarterback ran to it.",
+        "sit": "A gain of about 4, well short. The offense will punt."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the draw",
+      "points": [
+        "Everything starts like a pass: the drop, the blocking, the routes.",
+        "The line lets the pass rushers run upfield, past the quarterback.",
+        "Then the quarterback or running back runs into the space left by linebackers dropping into coverage.",
+        "On 3rd and long, defenses drop deep, so the middle is often empty."
+      ],
+      "risks": "If the linebackers don't drop, the run goes nowhere. And it's rarely a big gain: it needs the defense to guess wrong."
+    },
+    "defense": {
+      "name": "The defense: 3rd and long",
+      "points": [
+        "Defenses drop linebackers to the first-down line to take away the throws that would convert.",
+        "That leaves the short middle open, which is fine for most short throws, but not for a run.",
+        "Linebackers who read the guards can spot a draw: linemen don't step back as far as on a real pass."
+      ],
+      "risks": "Linebackers who stay home to stop the draw leave the first-down line open."
+    },
+    "counters": [
+      { "name": "Read the guards", "text": "A linebacker who sees the guards set high, not back, knows it's a draw." },
+      { "name": "Rush lanes", "text": "Pass rushers who stay in their lanes, not too wide, close the middle." },
+      { "name": "A spy", "text": "One defender watches the quarterback. See Spying a scrambling quarterback." }
+    ],
+    "tv": [
+      "A quarterback who drops back, waits, then runs straight up the middle.",
+      "Linebackers running away from the line of scrimmage at the snap.",
+      "Pass rushers running past the quarterback.",
+      "A run on 3rd and long that gets most, or all, of the yards."
+    ],
+    "related": [
+      { "id": "qb_third_long_epa", "why": "Which quarterbacks do best on 3rd and long." },
+      { "id": "def_third_down", "why": "Which defenses get off the field on 3rd down." },
+      { "id": "air_yards_to_sticks", "why": "How far quarterbacks throw relative to the first-down line." },
+      { "id": "qb_scramble_rate", "why": "Which quarterbacks run the most." }
+    ]
+  }
+}

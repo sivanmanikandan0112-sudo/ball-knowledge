@@ -1,0 +1,122 @@
+{
+  "id": "goal_line_vs_iso",
+  "title": "Goal-line defense vs the iso",
+  "offense": "Iso from the I-formation",
+  "defense": "Goal-line 4-3",
+  "side": "defense",
+  "kind": "situation",
+  "concepts": ["iso", "goal_line"],
+  "reviewed": false,
+  "terms": ["iso", "goal_line", "box", "gap"],
+  "question": "Ball on the 2-yard line. The fullback leads through the hole to block the middle linebacker. How should the linebacker take him on?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The shaded area is the end zone. The fullback will lead the running back through the gap just right of center.",
+  "options": [
+    { "id": "attack", "label": "Attack him at the line, low, and shrink the hole", "why": "Right. If the linebacker meets the fullback at the line of scrimmage, the hole fills up with bodies and the runner has nowhere to go. Waiting lets the fullback drive him back into the end zone." },
+    { "id": "around", "label": "Run around him to get to the running back", "why": "Going around the block opens the hole he was supposed to fill." },
+    { "id": "wait", "label": "Wait in the end zone and tackle whoever comes through", "why": "Then the fullback gets a running start and pushes him backward. At the goal line, the defense can't give up even a yard." },
+    { "id": "rush", "label": "Rush the quarterback", "why": "It's a run straight at him. The quarterback has already handed off." }
+  ],
+  "answer": "attack",
+  "view": [-8.5, 12],
+  "staticPaths": [],
+  "focusX": 28,
+  "splitStep": 1,
+  "formation": { "offense": "i_form", "defense": "base_43" },
+  "protection": "run",
+  "areas": [
+    { "x1": 0.5, "y1": 2, "x2": 52.8, "y2": 12, "label": "End zone" }
+  ],
+  "players": {
+    "QB": { "role": "Quarterback: hands off", "track": [[0, 26.67, -1.5], [0.3, 26.67, -2.6], [0.5, 27.0, -3.6], [1.0, 26.0, -4.4]] },
+    "F": { "key": true, "role": "Fullback: leads through the hole at the linebacker", "track": [[0, 26.67, -4.3], [0.4, 28.0, -2.4], [0.8, 29.4, -0.2]], "path": { "until": 1.0, "kind": "block" },
+      "then": { "attack": [[1.0, 29.6, 0.6], [1.6, 29.6, 0.8]], "wait": [[1.1, 29.8, 1.8], [1.5, 30.0, 3.2]] } },
+    "RB": { "key": true, "role": "Running back: follows the fullback", "path": { "until": 2.2, "kind": "carry" },
+      "track": [[0, 26.67, -7.0], [0.5, 27.2, -4.6], [0.9, 28.6, -2.2], [1.2, 29.4, -0.6]],
+      "then": { "attack": [[1.6, 29.6, 0.4], [2.0, 29.4, 0.9]], "wait": [[1.6, 29.8, 1.4], [1.9, 30.0, 3.0], [2.2, 30.2, 4.4]] } },
+    "LG": { "role": "Left guard", "track": [[0, 24.6, -0.8], [0.5, 24.8, 0.4]] },
+    "C": { "role": "Center: blocks the left tackle", "track": [[0, 26.67, -0.8], [0.5, 26.2, 0.2]] },
+    "RG": { "role": "Right guard: blocks the tackle in front of him", "track": [[0, 28.73, -0.8], [0.5, 28.6, 0.4]] },
+    "RT": { "role": "Right tackle: blocks the end out", "track": [[0, 30.8, -0.8], [0.5, 31.6, 0.4]] },
+    "Y": { "role": "Tight end: blocks the outside linebacker", "track": [[0, 32.9, -0.8], [0.6, 33.4, 1.4]] },
+    "X": { "role": "Left receiver", "track": [[0, 6, -0.8], [1.0, 6.6, 3.6]] },
+    "Z": { "role": "Right receiver", "track": [[0, 47, -1.8], [1.0, 46.6, 2.6]] },
+
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 28.0, 3.4], [0.4, 28.6, 3.2]],
+      "then": { "attack": [[0.8, 29.4, 1.6], [1.0, 29.6, 1.2], [1.6, 29.4, 1.0]], "wait": [[0.8, 29.4, 3.4], [1.1, 29.8, 2.6], [1.5, 30.0, 4.0]] } },
+    "W": { "role": "Weak-side linebacker: fills from the back side", "track": [[0, 23.6, 3.2], [0.6, 25.8, 2.6], [1.2, 27.6, 1.8]],
+      "then": { "attack": [[1.8, 28.6, 1.2]], "wait": [[1.8, 28.6, 2.6], [2.2, 29.2, 3.6]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 33.6, 3.0], [0.6, 33.4, 1.8]] },
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.5, 25.8, 0.6]] },
+    "RDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 28.2, 0.9], [0.5, 28.0, 0.8]] },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.5, 32.2, 0.8]] },
+    "SS": { "role": "Strong safety: down in the box", "track": [[0, 37.0, 3.6], [0.6, 35.8, 2.8], [1.4, 33.6, 2.0]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 6.5], [1.0, 28.4, 4.6], [2.0, 29.6, 3.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 6.3, 1.2], [1.0, 6.8, 3.4]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 46.7, 1.2], [1.0, 46.4, 2.8]] }
+  },
+  "labels": [{ "x": 44, "y": -6.5, "text": "Ball on the 2", "to": 1.0 }],
+  "branchQuestion": "What does the middle linebacker do?",
+  "branchOrder": ["attack", "wait"],
+  "branches": {
+    "attack": { "label": "Attacks the fullback at the line", "holders": [[0.5, "RB"]] },
+    "wait": { "label": "Waits for him in the end zone", "holders": [[0.5, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Ball on the 2-yard line. The offense has a fullback and a running back stacked behind the quarterback. The defense has walked everyone close: linebackers at 3 yards, the strong safety in the box." },
+    { "t": 0.8, "title": "The lead block",
+      "text": {
+        "attack": "The fullback heads for the gap right of center. The middle linebacker doesn't wait: he steps up and meets him at the line of scrimmage.",
+        "wait": "The fullback heads for the gap right of center. The middle linebacker sits in the end zone, waiting to see where the running back goes."
+      } },
+    { "t": 1.2, "title": "The collision",
+      "text": {
+        "attack": "The linebacker hits the fullback low, right at the line. The hole is full of bodies, and the running back has to stop.",
+        "wait": "The fullback arrives with a running start and drives the linebacker backward. The running back follows right behind him."
+      } },
+    { "t": { "attack": 2.0, "wait": 2.2 }, "title": "The result",
+      "text": {
+        "attack": "A gain of about 1, short of the goal line. The weak-side linebacker comes from behind to finish the tackle.",
+        "wait": "Touchdown. On the goal line, the defender who stays still gets moved."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: the goal line",
+      "points": [
+        "The defense brings extra players into the box and plays everyone tight to the line.",
+        "Every defender has one gap. Nobody can afford to be pushed out of it.",
+        "Linebackers attack lead blockers at the line, low, to make a pile in the hole.",
+        "The defense wins if the runner is stopped short. One yard decides it."
+      ],
+      "risks": "Play action. With everyone close to the line, a fake handoff and a pass to the tight end or fullback can be wide open."
+    },
+    "offense": {
+      "name": "The offense: the iso",
+      "points": [
+        "A lead blocker, usually a fullback, goes through the hole to block a linebacker.",
+        "The running back follows close behind and reads the block.",
+        "The other linemen block the defenders in front of them."
+      ],
+      "risks": "A linebacker who meets the fullback at the line fills the hole, and the runner has nowhere to go."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Play action", "text": "Fake the iso, and throw to the tight end or fullback leaking out behind the linebackers." },
+      { "name": "Quarterback sneak", "text": "The quarterback pushes forward behind the center before the linebackers can fill." },
+      { "name": "Go outside", "text": "A toss or bootleg to the edge, where there are fewer defenders." }
+    ],
+    "tv": [
+      "Both teams with big personnel: extra linemen and tight ends.",
+      "Linebackers creeping up to the line before the snap.",
+      "A fullback colliding with a linebacker right in the hole.",
+      "Piles of players at the goal line and officials signalling where the ball is."
+    ],
+    "related": [
+      { "id": "def_rz_td_allowed", "why": "Which defenses give up touchdowns least often in the red zone." },
+      { "id": "rb_goal_line_share", "why": "Which running backs get the goal-line carries." },
+      { "id": "rb_short_yardage", "why": "Which runners convert short-yardage runs." },
+      { "id": "def_stuff_rate", "why": "Which defenses stop runs at or behind the line most." }
+    ]
+  }
+}

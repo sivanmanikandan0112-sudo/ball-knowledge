@@ -1,0 +1,115 @@
+{
+  "id": "pressure_vs_slide",
+  "title": "Blitzing away from the slide",
+  "offense": "Slide protection",
+  "defense": "Overload blitz",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["overload", "slide"],
+  "reviewed": false,
+  "terms": ["overload", "slide", "blitz", "protection", "cover_0", "out_route"],
+  "question": "The offensive line slides to the left. Where should the defense send its blitzers?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Two defenders are crowding the line on the right. Watch the offensive line at the snap.",
+  "options": [
+    { "id": "away", "label": "To the right, away from the slide", "why": "Right. When the line slides left, only the right tackle and the running back are left to block the right side. Send three rushers there and one comes free." },
+    { "id": "into", "label": "To the left, into the slide", "why": "That's where the extra blockers are going. Rushers sent there just get picked up." },
+    { "id": "middle", "label": "Straight up the middle", "why": "The center and guards handle the middle. The weak spot is wherever the line isn't." },
+    { "id": "none", "label": "Don't blitz, drop eight into coverage", "why": "That can work, but it doesn't use what the slide gives away." }
+  ],
+  "answer": "away",
+  "view": [-9.5, 17],
+  "staticPaths": [],
+  "focusX": 30,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback", "track": [[0, 26.67, -5], [0.8, 26.67, -7.0]],
+      "then": { "away": [[1.4, 26.67, -7.2], [1.8, 26.67, -7.0]], "into": [[1.4, 26.67, -7.2]] } },
+    "RB": { "key": true, "role": "Running back: blocks the first rusher on the right", "track": [[0, 24.4, -5], [0.5, 27.4, -4.0], [0.9, 29.4, -2.6]],
+      "then": { "away": [[1.6, 29.4, -2.8]], "into": [[1.4, 30.4, -3.4], [2.0, 31.0, -3.0]] } },
+    "LG": { "role": "Left guard: slides left", "track": [[0, 24.6, -0.8], [0.6, 24.0, -1.8], [1.6, 23.6, -2.6]] },
+    "C": { "role": "Center: slides left", "track": [[0, 26.67, -0.8], [0.6, 25.6, -1.8], [1.6, 25.2, -2.6]] },
+    "Z": { "role": "Right outside receiver: out route", "route": 2.2, "track": [[0, 47, -1.8], [1.2, 46.8, 7.6], [1.6, 48.4, 8.0], [2.2, 51.0, 7.6]],
+      "then": { "into": [[2.6, 51.6, 9.0]] } },
+    "X": { "role": "Left outside receiver", "route": 2.0, "track": [[0, 6, -0.8], [1.2, 6.4, 9.0], [2.0, 6.8, 15.0]] },
+    "H": { "role": "Left slot receiver", "route": 2.0, "track": [[0, 13.5, -1.8], [1.2, 14.0, 8.0], [2.0, 17.6, 10.0]] },
+    "Y": { "role": "Right slot receiver", "route": 2.0, "track": [[0, 38, -0.8], [1.2, 38.4, 8.0], [2.0, 36.0, 10.6]] },
+
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.6, 24.8, -0.4], [1.6, 24.2, -1.4]], "path": { "until": 1.6, "kind": "rush" } },
+    "M": { "key": true, "role": "Linebacker, walked up on the right", "track": [[0, 30.4, 3.6]],
+      "then": { "away": [[0.5, 30.2, 1.0], [0.9, 30.0, -1.8], [1.6, 29.8, -2.4]], "into": [[0.6, 30.6, 6.0], [1.4, 30.6, 8.4]] } },
+    "SS": { "key": true, "role": "Strong safety, walked up on the right", "track": [[0, 36.0, 3.6]],
+      "then": { "away": [[0.5, 35.0, 0.6], [1.0, 32.6, -3.2], [1.5, 29.0, -6.0], [1.8, 27.6, -6.8]], "into": [[0.6, 37.4, 5.4], [1.4, 39.6, 7.6]] } },
+    "W": { "key": true, "role": "Linebacker on the left", "track": [[0, 23.2, 5.2]],
+      "then": { "away": [[0.8, 22.0, 6.4], [1.6, 21.2, 7.6]], "into": [[0.4, 24.6, 2.6], [0.8, 25.4, 0.2], [1.4, 25.6, -1.4]] } },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 48.3, 7], [1.2, 47.6, 8.0], [1.6, 48.8, 8.6], [2.2, 49.4, 9.6], [2.6, 50.8, 9.6]] },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 5.0, 7], [1.2, 5.6, 10.0], [2.0, 6.0, 15.6]] },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.5, 5], [1.2, 14.4, 8.6], [2.0, 17.6, 10.8]] },
+    "FS": { "role": "Free safety: man-to-man on Y", "track": [[0, 33.0, 11.0], [1.2, 36.4, 9.6], [2.0, 36.4, 11.0]] }
+  },
+  "branchQuestion": "Where does the defense blitz from?",
+  "branchOrder": ["away", "into"],
+  "branches": {
+    "away": { "label": "The right, away from the slide", "throws": [] },
+    "into": { "label": "The left, into the slide", "throws": [{ "to": "Z", "release": 1.2, "arrive": 2.2 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two defenders are crowding the line on the offense's right: a linebacker and the strong safety. The defense is showing pressure from that side." },
+    { "t": 0.6, "title": "The slide",
+      "text": {
+        "away": "At the snap the center and left guard slide left. On the right, only the right tackle and the running back are left. The linebacker and the safety both come.",
+        "into": "At the snap the center and left guard slide left, and this time the blitz comes from the left: the other linebacker shoots the gap. The center is already sliding there to meet him."
+      } },
+    { "t": 1.2, "title": "The free rusher",
+      "text": {
+        "away": "The running back takes the linebacker, the tackle takes the end. Nobody is left for the safety, and he has a straight line to the quarterback.",
+        "into": "Everyone is blocked. The linebacker and safety on the right dropped back. The quarterback has time and throws the out to Z."
+      } },
+    { "t": { "away": 1.8, "into": 2.6 }, "title": "The result",
+      "text": {
+        "away": "Sack. Three rushers against two blockers on one side, and the slide took the extra blockers the other way.",
+        "into": "A gain of about 8. Blitzing into the slide just ran rushers into the blockers waiting for them."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: overloading one side",
+      "points": [
+        "Defenses study which way the protection slides, often from the formation or the running back's position.",
+        "An overload sends more rushers to one side than there are blockers.",
+        "Sending them away from the slide leaves only the tackle and running back on that side.",
+        "Showing pressure from both sides before the snap hides which side is coming."
+      ],
+      "risks": "Every extra rusher is one fewer defender in coverage. If the quarterback sees it and throws quickly, there's nobody deep."
+    },
+    "offense": {
+      "name": "The offense: slide protection",
+      "points": [
+        "The line all steps one way and blocks gaps, not men.",
+        "The running back is responsible for the first rusher on the other side.",
+        "Slides are set by the center or quarterback before the snap, based on where the threat is."
+      ],
+      "risks": "The side away from the slide is thin. If the defense sends two extra rushers there, someone is unblocked."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Change the slide", "text": "The center or quarterback reads the overload and turns the slide toward it." },
+      { "name": "Hot route", "text": "A receiver on the blitz side runs a quick route into the space the blitzers left. See Fire zone vs the hot throw." },
+      { "name": "Screen", "text": "Let the rushers come, then throw a screen behind them. See The running back screen." }
+    ],
+    "tv": [
+      "Defenders crowding the line on one side before the snap.",
+      "The center pointing and shouting before the snap: that's the protection call.",
+      "An unblocked rusher coming from the side the line didn't slide to.",
+      "Quick throws to the blitz side when the offense sees it coming."
+    ],
+    "related": [
+      { "id": "blitz_rate", "why": "Which defenses blitz most." },
+      { "id": "def_sack_rate", "why": "Which defenses get the most sacks per dropback." },
+      { "id": "qb_blitz_epa", "why": "Which quarterbacks punish blitzes." },
+      { "id": "ol_sack_rate", "why": "Which lines give up the fewest sacks." }
+    ]
+  }
+}

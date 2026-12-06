@@ -1,0 +1,109 @@
+{
+  "id": "slant_flat_vs_cover_3",
+  "title": "Slant-flat vs Cover 3",
+  "offense": "Slant-flat",
+  "defense": "Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["slant", "high_low"],
+  "reviewed": false,
+  "terms": ["slant", "flat", "high_low", "cover_3", "read"],
+  "question": "On slant-flat, the quarterback watches one defender and throws away from him. Which one?",
+  "setup": "Blue circles are the offense, orange squares are the defense. On the left, X runs a slant and H runs to the flat. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "Right. He's the short defender on that side, between the two routes. If he widens to the flat, the slant is open behind him. If he sits on the slant, the flat is open." },
+    { "id": "CBL", "player": "CBL", "label": "Left cornerback (CB)", "why": "In Cover 3 he backs up into his deep third. He's too deep to stop either quick route." },
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "He drops to the middle hook. He can help on the slant late, but he isn't the read." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's deep in the middle. Both routes are short." }
+  ],
+  "answer": "N",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 14,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop, reads the nickel", "track": [[0, 26.67, -5], [0.5, 26.67, -6.4], [0.9, 26.67, -6.4]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "key": true, "role": "Left outside receiver: slant", "route": 1.4, "track": [[0, 6, -0.8], [0.5, 6.4, 2.6], [1.0, 9.4, 5.0], [1.4, 12.6, 6.8], [2.2, 16.0, 11.0]] },
+    "H": { "key": true, "role": "Left slot receiver: flat route", "route": 1.6, "track": [[0, 13.5, -1.8], [0.4, 12.8, 0.4], [0.8, 10.6, 1.8], [1.2, 7.8, 2.4], [1.6, 5.4, 2.8]],
+      "then": { "widen": [[2.2, 4.0, 4.0]], "sit": [[2.2, 3.6, 5.0], [2.6, 3.2, 6.4]] } },
+    "Y": { "role": "Right slot receiver: hitch", "route": 1.0, "track": [[0, 38, -0.8], [0.8, 38.4, 5.0], [1.0, 38.2, 4.4]] },
+    "Z": { "role": "Right outside receiver: hitch", "route": 1.0, "track": [[0, 47, -1.8], [0.8, 46.8, 5.0], [1.0, 46.4, 4.4]] },
+
+    "N": { "key": true, "role": "Nickel: short zone on the left", "track": [[0, 14.5, 5]],
+      "then": {
+        "widen": [[0.4, 13.4, 4.6], [0.8, 11.6, 4.0], [1.2, 9.6, 3.8], [1.6, 8.0, 4.0], [2.2, 11.8, 9.0]],
+        "sit": [[0.4, 14.0, 5.0], [0.8, 12.6, 5.4], [1.2, 11.6, 6.0], [1.6, 10.4, 5.4], [2.2, 6.0, 5.6], [2.6, 4.4, 6.0]] } },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5.0, 7], [0.6, 5.2, 9.0], [1.2, 6.0, 11.6], [2.2, 9.0, 12.0]] },
+    "W": { "role": "Linebacker: hook zone", "track": [[0, 23.2, 5.2], [0.8, 20.6, 6.6], [1.6, 17.6, 7.8], [2.2, 15.6, 9.4]] },
+    "M": { "role": "Linebacker: hook zone", "track": [[0, 30, 5.2], [0.8, 28.4, 7.2]] },
+    "SS": { "role": "Strong safety: short zone on the right", "track": [[0, 38.5, 7.5], [0.8, 39.4, 6.6]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [0.8, 48.0, 9.4]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.0, 15.0], [2.2, 21.0, 13.6]] }
+  },
+  "branchQuestion": "What does the nickel do?",
+  "branchOrder": ["widen", "sit"],
+  "branches": {
+    "widen": { "label": "Widens to the flat", "throws": [{ "to": "X", "release": 0.8, "arrive": 1.4 }] },
+    "sit": { "label": "Sits on the slant", "throws": [{ "to": "H", "release": 0.9, "arrive": 1.6 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "One safety deep: Cover 3. The corners are 7 yards off and will back up. On the left, only the nickel is underneath." },
+    { "t": 0.8, "title": "The read",
+      "text": {
+        "widen": "H heads for the flat and the nickel goes with him. That leaves the space behind him empty, and X is cutting into it.",
+        "sit": "The nickel sits inside, right in the slant's path. H is heading for the flat with nobody near him."
+      } },
+    { "t": { "widen": 1.4, "sit": 1.6 }, "title": "The catch",
+      "text": {
+        "widen": "The ball arrives as X crosses behind the nickel, 7 yards downfield.",
+        "sit": "The ball goes to H in the flat, 3 yards downfield, with the corner still backing up."
+      } },
+    { "t": { "widen": 2.2, "sit": 2.6 }, "title": "The result",
+      "text": {
+        "widen": "A gain of about 11 before the linebacker arrives.",
+        "sit": "A gain of about 7. Either way, one defender can't cover two routes."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: slant-flat",
+      "points": [
+        "Two routes on one side: a slant inside and a flat route underneath it.",
+        "They put one short defender in a bind. He can't take both.",
+        "The quarterback throws on the third step, before the defense can rally.",
+        "Against Cover 3, the corners are deep, so there's room underneath."
+      ],
+      "risks": "A defender who can play both, or a linebacker who drops under the slant, can make the read hard. It's a short gain by design."
+    },
+    "defense": {
+      "name": "The defense: Cover 3",
+      "points": [
+        "Three deep defenders, four short ones.",
+        "Short defenders have to cover a lot of width, which makes them targets for high-low reads.",
+        "The corners keep everything in front of them, so short throws are expected."
+      ],
+      "risks": "Death by short throws: Cover 3 often gives up 5 to 10 yards at a time on quick passes."
+    },
+    "counters": [
+      { "name": "Play the slant", "text": "The short defender takes away the slant and lets the corner come up on the flat." },
+      { "name": "Press the receivers", "text": "Jamming the slant disrupts the timing." },
+      { "name": "Pattern match", "text": "Defenders swap who covers what once the routes declare. See Cover 3 match vs flood." }
+    ],
+    "tv": [
+      "A quick throw on the quarterback's third step.",
+      "A short defender caught between two receivers.",
+      "The corner backing up at the snap, giving a big cushion.",
+      "Short completions in a row, moving the chains."
+    ],
+    "related": [
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." },
+      { "id": "cpoe", "why": "Which quarterbacks complete more passes than expected." },
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "yac_oe", "why": "Who gains the most after the catch." }
+    ]
+  }
+}

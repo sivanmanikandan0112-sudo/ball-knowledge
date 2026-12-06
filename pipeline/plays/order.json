@@ -32,6 +32,16 @@
   "bracket_vs_top_receiver",
   "wheel_vs_cover_1",
   "spy_vs_scrambler",
-  "jet_sweep"
+  "jet_sweep",
+  "alley_fill_vs_outside_zone",
+  "trap_vs_3tech",
+  "goal_line_vs_iso",
+  "sluggo_vs_cover_3",
+  "pressure_vs_slide",
+  "slant_flat_vs_cover_3",
+  "edge_contain_vs_bootleg",
+  "qb_draw_third_long",
+  "cover_2_vs_curl_flat",
+  "hitch_timing_vs_off_coverage"
  ]
 }

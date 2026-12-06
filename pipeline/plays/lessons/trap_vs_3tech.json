@@ -1,0 +1,121 @@
+{
+  "id": "trap_vs_3tech",
+  "title": "The trap",
+  "offense": "Trap",
+  "defense": "4-3 with an aggressive 3-technique",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["trap", "gap_blocking"],
+  "reviewed": false,
+  "terms": ["trap", "pull", "technique", "gap_blocking", "double_team"],
+  "question": "On a trap, the offense leaves the defensive tackle on the right unblocked on purpose. Who blocks him?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The defensive tackle across from the right guard's outside shoulder is a 3-technique. Click a player, or pick from the list.",
+  "options": [
+    { "id": "LG", "player": "LG", "label": "Left guard (G)", "why": "Right. He pulls across behind the center and hits the tackle from the side. The tackle charges upfield because nobody blocked him, and gets kicked out of his own gap." },
+    { "id": "RG", "player": "RG", "label": "Right guard (G)", "why": "He's lined up next to the tackle but goes straight past him to the middle linebacker." },
+    { "id": "C", "player": "C", "label": "Center (C)", "why": "He blocks back on the other defensive tackle, filling the space the pulling guard left." },
+    { "id": "RB", "player": "RB", "label": "Running back (RB)", "why": "He carries the ball through the hole the trap block creates." }
+  ],
+  "answer": "LG",
+  "view": [-8.5, 14],
+  "staticPaths": [],
+  "focusX": 28,
+  "splitStep": 1,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off", "track": [[0, 26.67, -1.5], [0.3, 26.67, -2.6], [0.5, 26.9, -3.4], [1.0, 26.0, -4.4]] },
+    "RB": { "key": true, "role": "Running back: hits the hole quickly", "path": { "until": 2.6, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.5, 26.9, -4.0], [0.9, 27.6, -1.8]],
+      "then": {
+        "trapped": [[1.3, 28.2, 0.4], [1.7, 28.4, 3.4], [2.2, 28.4, 6.8], [2.6, 28.6, 8.4]],
+        "squeeze": [[1.3, 27.4, -0.8], [1.7, 26.8, 0.2], [2.0, 26.6, 0.8]] } },
+    "LG": { "key": true, "role": "Left guard: pulls and traps the tackle", "track": [[0, 24.6, -0.8], [0.3, 25.4, -1.8], [0.7, 27.4, -1.6]], "path": { "until": 1.0, "kind": "block" },
+      "then": { "trapped": [[1.0, 29.0, -0.4], [1.4, 30.4, 0.2]], "squeeze": [[1.0, 28.0, -0.4], [1.4, 28.2, 0.0]] } },
+    "C": { "role": "Center: blocks back on the other tackle", "track": [[0, 26.67, -0.8], [0.5, 26.0, 0.0], [1.2, 25.6, 0.4]] },
+    "RG": { "role": "Right guard: goes past the tackle to the linebacker", "track": [[0, 28.73, -0.8], [0.6, 28.4, 2.0], [1.2, 28.2, 3.8], [1.8, 29.8, 4.6]], "path": { "until": 1.2, "kind": "block" } },
+    "RT": { "role": "Right tackle: climbs to the outside linebacker", "track": [[0, 30.8, -0.8], [0.7, 32.0, 2.0], [1.3, 33.6, 3.8]] },
+    "LT": { "role": "Left tackle: cuts off the back side", "track": [[0, 22.5, -0.8], [0.6, 23.4, 1.4], [1.2, 24.4, 2.8]] },
+    "Y": { "role": "Tight end: blocks the end", "track": [[0, 32.9, -0.8], [0.5, 33.4, 0.2]] },
+    "X": { "role": "Left outside receiver", "track": [[0, 6, -0.8], [1.0, 6.4, 4.0]] },
+    "H": { "role": "Left slot receiver", "track": [[0, 13.5, -1.8], [1.0, 14.0, 3.4]] },
+    "Z": { "role": "Right outside receiver", "track": [[0, 47, -1.8], [1.0, 46.6, 4.0]] },
+
+    "RDT": { "key": true, "label": "T", "role": "Defensive tackle: the 3-technique, left unblocked", "track": [[0, 30.0, 0.9]],
+      "then": { "trapped": [[0.5, 30.0, -0.4], [1.0, 29.8, -0.1], [1.4, 31.0, 0.6]], "squeeze": [[0.5, 29.4, 0.6], [1.0, 28.6, 0.4], [1.4, 28.6, 0.6]] } },
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.5, 25.4, 0.6]] },
+    "LE": { "label": "E", "role": "Left defensive end: chases", "track": [[0, 20.6, 0.9], [0.6, 21.6, 0.2], [1.4, 23.0, -0.6]] },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.5, 33.0, 0.6]] },
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 27.6, 5.0], [0.6, 28.0, 4.2]],
+      "then": { "trapped": [[1.2, 28.6, 4.6], [1.8, 30.6, 5.0]], "squeeze": [[1.2, 27.8, 3.0], [1.7, 27.2, 1.4], [2.0, 26.8, 1.2]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6], [0.7, 33.6, 3.8], [1.3, 33.8, 3.6]] },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.3, 4.8], [0.8, 24.4, 3.6], [1.6, 26.0, 3.2], [2.2, 27.0, 4.4]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 27.0, 11.4], [2.0, 28.0, 9.4], [2.6, 28.6, 9.0]] },
+    "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 36.0, 7.0], [2.0, 32.6, 7.0]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5.0, 7], [1.0, 5.6, 6.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.6, 6.0]] }
+  },
+  "branchQuestion": "What does the unblocked tackle do?",
+  "branchOrder": ["trapped", "squeeze"],
+  "branches": {
+    "trapped": { "label": "Charges upfield", "holders": [[0.5, "RB"]] },
+    "squeeze": { "label": "Feels the guard leave and squeezes inside", "holders": [[0.5, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "A 4-3 front. The defensive tackle on the right lines up on the right guard's outside shoulder. He's a 3-technique, and his job is to get into the backfield." },
+    { "t": 0.5, "title": "Nobody blocks him",
+      "text": {
+        "trapped": "At the snap the right guard steps past him. Nobody touches him, so he does what he's paid to do: he charges upfield.",
+        "squeeze": "At the snap the right guard steps past him and the left guard pulls. This tackle has seen the trap before. He stops, and squeezes inside."
+      } },
+    { "t": 1.0, "title": "The trap",
+      "text": {
+        "trapped": "The left guard comes across behind the center and hits him from the side. The tackle is moving the wrong way to fight it, and he's knocked out of the hole.",
+        "squeeze": "The left guard pulls into the hole and runs straight into the tackle, who's already there. The hole is full."
+      } },
+    { "t": { "trapped": 2.6, "squeeze": 2.0 }, "title": "The result",
+      "text": {
+        "trapped": "A gain of about 8. The defender's own aggression opened the hole.",
+        "squeeze": "A gain of about 1. A tackle who reads the pulling guard turns the trap into a pile-up, and the linebacker finishes it."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the trap",
+      "points": [
+        "One defensive lineman is left unblocked on purpose.",
+        "A guard from the other side pulls and blocks him from the side.",
+        "The other linemen block down or climb to the linebackers.",
+        "It works best against aggressive linemen who charge upfield."
+      ],
+      "risks": "A lineman who reads the pull and squeezes the hole. The play also needs quick timing: the back has to hit the hole right behind the trap block."
+    },
+    "defense": {
+      "name": "The defense: playing the trap",
+      "points": [
+        "A lineman who isn't blocked should be suspicious, not excited.",
+        "Reading the guard: when he leaves, someone is coming from the side.",
+        "Squeezing the hole with the outside shoulder keeps the gap closed."
+      ],
+      "risks": "A tackle who sits and waits gives up his pass rush. Offenses mix in traps exactly to slow aggressive linemen down."
+    },
+    "counters": [
+      { "name": "Squeeze", "text": "The lineman feels the guard leave and closes inside before the trap block arrives." },
+      { "name": "Wrong-arm", "text": "He takes on the pulling guard with his outside arm and spills the play wide, to the linebackers." },
+      { "name": "Linebacker read", "text": "Linebackers follow the pulling guard; he leads them to the hole." }
+    ],
+    "tv": [
+      "A defensive lineman running untouched into the backfield, then getting hit from the side.",
+      "A guard pulling across behind the center.",
+      "A quick handoff straight up the middle.",
+      "A short run when the lineman sits down and the pulling guard has nobody to block."
+    ],
+    "related": [
+      { "id": "dl_run_stuffs", "why": "Which defensive linemen stop runs at or behind the line." },
+      { "id": "ol_run_block", "why": "Which lines block the run best." },
+      { "id": "rush_success", "why": "Which offenses run successfully most often." },
+      { "id": "time_to_los", "why": "How quickly running backs reach the line." }
+    ]
+  }
+}

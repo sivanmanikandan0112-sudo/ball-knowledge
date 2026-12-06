@@ -1,0 +1,112 @@
+{
+  "id": "sluggo_vs_cover_3",
+  "title": "The double move",
+  "offense": "Slant-and-go",
+  "defense": "Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["double_move", "cover_3"],
+  "reviewed": false,
+  "terms": ["double_move", "slant", "go_route", "cover_3", "deep_third", "hitch"],
+  "question": "Z will start a slant, then turn straight up the field. Which defender is the route trying to fool?",
+  "setup": "Blue circles are the offense, orange squares are the defense. One safety deep in the middle: Cover 3. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "Right. In Cover 3 he has the deep third on that side. If he jumps the slant, nobody is behind him." },
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "He covers the short area on that side. He'd take a real slant, but he isn't the one who can be beaten deep." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's in the deep middle, too far away to help on the sideline in time." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He drops to the middle hook. He's not covering Z." }
+  ],
+  "answer": "CBR",
+  "view": [-9.5, 28],
+  "staticPaths": [],
+  "focusX": 36,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: pump fakes the slant", "track": [[0, 26.67, -5], [0.7, 26.67, -7.0], [1.0, 26.67, -7.2], [1.8, 26.67, -7.0]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "Z": { "key": true, "role": "Right outside receiver: slant, then go", "route": 3.0,
+      "track": [[0, 47, -1.8], [0.6, 46.8, 3.0], [0.9, 45.4, 4.2], [1.2, 45.6, 6.0], [1.8, 46.4, 12.4], [2.4, 46.8, 19.0], [3.0, 47.0, 25.0]] },
+    "X": { "role": "Left outside receiver: hitch", "route": 1.2, "track": [[0, 6, -0.8], [1.0, 6.4, 6.4], [1.2, 6.2, 5.6]],
+      "then": { "stays": [[2.2, 6.0, 5.6], [2.8, 7.2, 9.2]] } },
+    "H": { "role": "Left slot receiver: seam", "route": 1.8, "track": [[0, 13.5, -1.8], [1.2, 14.0, 10.0], [1.8, 14.4, 15.0]] },
+    "Y": { "role": "Right slot receiver: seam", "route": 1.8, "track": [[0, 38, -0.8], [1.2, 38.4, 10.0], [1.8, 38.8, 15.0]] },
+
+    "CBR": { "key": true, "role": "Right cornerback: deep third", "track": [[0, 48.3, 7]],
+      "then": {
+        "bite": [[0.6, 48.0, 6.6], [0.9, 47.2, 6.0], [1.2, 45.8, 6.2], [1.6, 45.6, 7.4], [2.2, 46.0, 12.6], [3.0, 46.6, 20.6]],
+        "stays": [[0.6, 48.0, 8.4], [1.2, 47.6, 11.0], [1.8, 47.2, 14.4], [2.4, 47.0, 18.4]] } },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5.0, 7], [1.0, 5.4, 11.0], [1.6, 5.6, 12.0], [2.2, 5.8, 10.4], [2.8, 6.8, 10.0]] },
+    "SS": { "role": "Strong safety: short zone on the right", "track": [[0, 38.5, 7.5], [1.0, 38.8, 9.6], [1.8, 39.6, 12.6]] },
+    "N": { "role": "Nickel: short zone on the left", "track": [[0, 14.5, 5], [1.0, 13.6, 8.0], [1.8, 13.8, 11.0]] },
+    "W": { "role": "Linebacker: hook zone", "track": [[0, 23.2, 5.2], [1.0, 21.6, 7.6]] },
+    "M": { "role": "Linebacker: hook zone", "track": [[0, 30, 5.2], [1.0, 32.4, 7.6]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 27.6, 15.2], [2.0, 30.0, 17.0], [3.0, 34.0, 20.0]] }
+  },
+  "branchQuestion": "What does the right cornerback do on the slant fake?",
+  "branchOrder": ["bite", "stays"],
+  "branches": {
+    "bite": { "label": "Jumps the slant", "throws": [{ "to": "Z", "release": 1.8, "arrive": 3.0 }] },
+    "stays": { "label": "Stays deep in his third", "throws": [{ "to": "X", "release": 1.4, "arrive": 2.2 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "One safety deep in the middle: Cover 3. The right cornerback is 7 yards off Z. His job is the deep third of the field on his side." },
+    { "t": 0.9, "title": "The slant",
+      "text": "Z takes three hard steps and cuts inside, like a slant. The quarterback pumps the ball as if he's throwing it." },
+    { "t": 1.2, "title": "The decision",
+      "text": {
+        "bite": "The corner sees the slant and the pump, and drives on it. Z plants and turns straight up the field.",
+        "stays": "The corner doesn't buy it. He stays deep and keeps Z in front of him. With both corners deep, the hitch on the other side is open."
+      } },
+    { "t": { "bite": 3.0, "stays": 2.2 }, "title": "The catch",
+      "text": {
+        "bite": "Z is 4 yards behind the corner when the ball drops in, 25 yards downfield.",
+        "stays": "The quarterback throws the hitch to X, 6 yards downfield with the corner deep."
+      } },
+    { "t": { "bite": 3.0, "stays": 2.8 }, "title": "The result",
+      "text": {
+        "bite": "A big gain, and a touchdown if Z outruns the safety. One false step from the corner was enough.",
+        "stays": "A gain of about 9. When the double move doesn't work, the short throw is there because the corners are playing so deep."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the double move",
+      "points": [
+        "The receiver sells one route, then breaks into another. Here, a slant that turns into a go route.",
+        "The quarterback pump fakes on the first move to make it look real.",
+        "It targets defenders who jump short routes, especially after they've been beaten by slants earlier in the game.",
+        "It's a long-developing play, so the line has to hold up."
+      ],
+      "risks": "The quarterback holds the ball for a long time, so sacks are more likely. A disciplined corner who stays deep takes it away."
+    },
+    "defense": {
+      "name": "The defense: Cover 3 corners",
+      "points": [
+        "In Cover 3 each corner owns the deep third on his side.",
+        "Short routes are handled by the defenders underneath.",
+        "A corner who jumps a short route leaves his deep third empty."
+      ],
+      "risks": "Corners who sit too deep give up easy completions underneath, so there's always a temptation to jump routes."
+    },
+    "counters": [
+      { "name": "Stay deep", "text": "Corners trust the defenders underneath to handle the slant." },
+      { "name": "Eyes on the receiver", "text": "Watching the receiver's hips, not the quarterback's pump, keeps the corner from biting." },
+      { "name": "Pressure", "text": "A double move takes time. A quick pass rush gets home before it develops." }
+    ],
+    "tv": [
+      "A quarterback pump faking, then throwing deep.",
+      "A corner stepping forward, then turning to chase.",
+      "Long touchdowns down the sideline after a short route earlier in the game.",
+      "Corners playing a step deeper after getting beaten by one."
+    ],
+    "related": [
+      { "id": "wr_deep_target_rate", "why": "Which receivers see the most deep targets." },
+      { "id": "qb_deep_accuracy", "why": "Which quarterbacks are most accurate on deep throws." },
+      { "id": "db_deep_breakups", "why": "Which defensive backs break up the most deep passes." },
+      { "id": "time_to_throw", "why": "How long quarterbacks hold the ball." }
+    ]
+  }
+}
