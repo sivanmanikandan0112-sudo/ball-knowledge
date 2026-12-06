@@ -1,0 +1,115 @@
+{
+  "id": "bracket_vs_top_receiver",
+  "title": "Bracketing the best receiver",
+  "offense": "Dig to the top receiver",
+  "defense": "Cover 1 with a bracket",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["bracket", "man_coverage"],
+  "reviewed": false,
+  "terms": ["bracket", "man_coverage", "dig", "leverage", "cover_1"],
+  "question": "The defense doubles Z, the offense's best receiver, with a bracket: one defender under him and one over the top. Who's over the top?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Z, on the far right, will run a dig about 15 yards deep. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "Right. He starts deep on Z's side and stays above him. The corner plays underneath and inside, so any throw to Z has to fit between them." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "He's the under half of the bracket, trailing Z from underneath and inside." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He stays in the deep middle as the last line for everyone else." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He has the tight end man-to-man." }
+  ],
+  "answer": "SS",
+  "view": [-9.5, 19],
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.5, 26.67, -7.0]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "key": true, "role": "Left outside receiver: comeback at 12, one-on-one", "route": 1.8, "track": [[0, 6, -0.8], [1.4, 6.4, 12.6], [1.8, 4.8, 11.2]],
+      "then": { "elsewhere": [[2.6, 4.8, 11.2], [3.0, 3.4, 12.6]] } },
+    "H": { "role": "Left slot receiver: shallow cross", "route": 1.6, "track": [[0, 13.5, -1.8], [0.8, 15.0, 3.6], [1.6, 21.0, 5.0]] },
+    "Y": { "role": "Right slot receiver: flat route", "route": 1.6, "track": [[0, 38, -0.8], [0.8, 40.4, 1.6], [1.6, 44.0, 2.6]] },
+    "Z": { "key": true, "role": "Right outside receiver: dig at 15", "route": 2.4, "track": [[0, 47, -1.8], [1.5, 46.8, 13.0], [1.9, 44.8, 14.6], [2.4, 40.6, 15.0]],
+      "then": { "force": [[2.8, 38.8, 15.2]] } },
+
+    "CBR": { "key": true, "role": "Right cornerback: under half of the bracket", "track": [[0, 47.8, 3.0], [0.6, 47.6, 4.6], [1.5, 46.4, 11.6], [1.9, 44.6, 13.4], [2.4, 40.8, 14.0]],
+      "then": { "force": [[2.8, 39.2, 14.4]] } },
+    "SS": { "key": true, "role": "Strong safety: over the top of Z", "track": [[0, 39.4, 12.0], [0.8, 42.4, 13.6], [1.6, 45.0, 16.0], [2.0, 43.6, 16.4], [2.5, 40.4, 15.8]],
+      "then": { "force": [[2.8, 39.2, 15.6]] } },
+    "CBL": { "key": true, "role": "Left cornerback: man-to-man on X, no help", "track": [[0, 6.3, 6.0], [1.0, 6.4, 8.4], [1.6, 6.8, 12.6], [2.0, 6.2, 12.6]],
+      "then": { "elsewhere": [[2.6, 5.6, 12.0], [3.0, 4.4, 12.8]] } },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.0, 5.0], [0.8, 15.2, 4.6], [1.6, 20.6, 5.6]] },
+    "M": { "role": "Linebacker: man-to-man on Y", "track": [[0, 36.0, 4.6], [0.8, 38.6, 3.6], [1.6, 42.6, 3.6]] },
+    "W": { "role": "Linebacker: watches the running back", "track": [[0, 24.0, 5.0], [1.0, 24.6, 3.8]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 25.4, 15.0], [2.0, 24.0, 16.4]] }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.0 }, { "def": "N", "off": "H", "to": 1.6 },
+    { "def": "M", "off": "Y", "to": 1.6 }, { "def": "CBR", "off": "Z", "to": 2.4 }, { "def": "SS", "off": "Z", "from": 0.8, "to": 2.4 }
+  ],
+  "branchQuestion": "Where does the quarterback throw?",
+  "branchOrder": ["force", "elsewhere"],
+  "branches": {
+    "force": { "label": "Forces it to Z anyway", "throws": [{ "to": "Z", "release": 2.0, "arrive": 2.8, "incomplete": true }] },
+    "elsewhere": { "label": "Goes to the one-on-one on the left", "throws": [{ "to": "X", "release": 1.7, "arrive": 2.6 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The strong safety is deep on the right, closer to Z than to the middle. The corner across from Z is playing with inside leverage. That's a bracket: two defenders on one receiver, one under and one over." },
+    { "t": 1.5, "title": "Double-teamed",
+      "text": "Z pushes up the field. The corner stays underneath and inside, taking away the easy throw. The safety stays above him, taking away anything deep. Everyone else is in man coverage." },
+    { "t": { "force": 2.0, "elsewhere": 1.7 }, "title": "The decision",
+      "text": {
+        "force": "Z breaks across the field. The quarterback trusts his best receiver and throws it to him anyway.",
+        "elsewhere": "The quarterback sees two defenders on Z and turns to the other side, where X is one-on-one with no safety help."
+      } },
+    { "t": { "force": 2.8, "elsewhere": 2.6 }, "title": "The catch point",
+      "text": {
+        "force": "The ball has to fit between the corner underneath and the safety above. The safety drives down on it.",
+        "elsewhere": "X stops and comes back toward the sideline. The corner has no help and can't recover in time."
+      } },
+    { "t": { "force": 2.9, "elsewhere": 3.0 }, "title": "The result",
+      "text": {
+        "force": "Broken up, and nearly intercepted. A bracket takes away a great receiver, as long as the quarterback keeps throwing to him.",
+        "elsewhere": "A gain of about 13. That's the price of a bracket: two defenders on one receiver means somebody else is alone."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: the bracket",
+      "points": [
+        "Two defenders cover one receiver: one underneath and inside, one over the top.",
+        "It's for the offense's most dangerous receiver, especially on 3rd down or in the red zone.",
+        "Everyone else plays man coverage, usually with one safety deep in the middle.",
+        "The goal is to make the quarterback go somewhere else."
+      ],
+      "risks": "Someone else is in single coverage with no help. If the other receivers can win one-on-one, the bracket just moves the problem."
+    },
+    "offense": {
+      "name": "The offense: beating a bracket",
+      "points": [
+        "Quarterbacks have to recognise the bracket before the snap and throw to the single coverage.",
+        "Moving the top receiver around, into the slot or into motion, makes the bracket harder to set up.",
+        "A great receiver can still win against a bracket, but the window is tiny."
+      ],
+      "risks": "Forcing the ball to the star receiver into double coverage."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Throw to the single coverage", "text": "Find the receiver with nobody helping his defender, as in the second version." },
+      { "name": "Move the star", "text": "Lining him up in different spots, or sending him in motion, makes the defense show where the bracket is." },
+      { "name": "Clear out the over-top defender", "text": "A deep route on the same side pulls the safety away, leaving the star one-on-one underneath." }
+    ],
+    "tv": [
+      "A safety lined up wide and deep, shaded toward one receiver.",
+      "A star receiver with two defenders around him and few targets.",
+      "Other receivers getting single coverage and big games.",
+      "A quarterback forcing it to his best receiver and the safety breaking on it."
+    ],
+    "related": [
+      { "id": "air_yards_share", "why": "Which receivers get the biggest share of their team's air yards." },
+      { "id": "wr_epa_target", "why": "Which receivers add the most per target." },
+      { "id": "int_worthy_rate", "why": "Which quarterbacks throw passes that should be picked off." },
+      { "id": "db_deep_breakups", "why": "Which defensive backs break up the most deep passes." }
+    ]
+  }
+}

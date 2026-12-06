@@ -1,0 +1,122 @@
+{
+  "id": "rpo_slant",
+  "title": "The slant RPO",
+  "offense": "Inside zone with a slant RPO",
+  "defense": "Nickel, one high",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["rpo", "inside_zone"],
+  "reviewed": false,
+  "terms": ["rpo", "read", "slant", "box", "zone_blocking"],
+  "question": "On this RPO, the quarterback decides after the snap whether to hand off or throw the slant. Which defender is he reading?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The line blocks inside zone to the right while H, the left slot, runs a slant. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "Right. He's responsible for a run gap and for the area the slant runs into. He can't do both. If he steps up for the run, the slant is open behind him. If he drops, the run has one fewer defender to beat." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "He's covering H, but he's lined up outside him. The slant breaks inside, away from him." },
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "He's in the middle of the box. The center is coming to block him either way." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's 14 yards deep. By the time he arrives, the decision has already been made." }
+  ],
+  "answer": "W",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 22,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "run",
+  "eyes": { "from": 0.35, "to": 0.9, "target": "W", "label": "QB's eyes" },
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: reads the linebacker during the handoff", "track": [[0, 26.67, -5], [0.5, 26.4, -5.2], [0.8, 26.2, -5.2]],
+      "then": { "give": [[1.4, 25.4, -5.8]], "throw": [[1.2, 26.2, -5.4]] } },
+    "RB": { "key": true, "role": "Running back: inside zone to the right", "path": { "until": 2.8, "kind": "carry" },
+      "track": [[0, 24.4, -5], [0.5, 25.6, -5.0], [0.8, 27.0, -4.6], [1.2, 28.4, -2.4]],
+      "then": { "give": [[1.7, 28.0, 0.8], [2.3, 27.2, 4.2], [2.8, 27.0, 6.0]], "throw": [[1.6, 29.0, -0.6]] } },
+    "C": { "role": "Center: up to the middle linebacker", "track": [[0, 26.67, -0.8], [0.4, 26.4, 0.0], [1.2, 28.8, 2.6]], "path": { "until": 1.2, "kind": "block" } },
+    "H": { "key": true, "role": "Left slot receiver: slant", "route": 1.3, "track": [[0, 13.5, -1.8], [0.5, 14.0, 1.8], [0.9, 16.6, 4.6], [1.3, 19.4, 6.4]],
+      "then": { "throw": [[1.4, 20.0, 6.8], [1.9, 23.0, 8.6], [2.5, 25.4, 10.8]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 2.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 14.0]] },
+    "Y": { "role": "Right slot receiver: blocks", "track": [[0, 38, -0.8], [1.0, 38.2, 3.0]] },
+    "Z": { "role": "Right outside receiver: blocks", "track": [[0, 47, -1.8], [1.0, 47.2, 3.5]] },
+
+    "W": { "key": true, "role": "Linebacker: run gap and the slant window", "track": [[0, 23.2, 5.2]],
+      "then": {
+        "throw": [[0.5, 23.4, 3.6], [0.9, 24.4, 2.4], [1.4, 25.6, 2.0]],
+        "give": [[0.5, 22.4, 6.0], [0.9, 20.8, 6.8], [1.4, 19.8, 7.2], [2.3, 24.4, 6.2], [2.8, 27.2, 6.6]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2], [0.6, 29.8, 4.2], [1.4, 29.4, 3.2]] },
+    "N": { "role": "Nickel: outside the slot receiver", "track": [[0, 14.5, 5], [0.5, 14.0, 5.6], [1.0, 14.4, 6.6], [1.4, 16.4, 7.4]],
+      "then": { "throw": [[2.5, 23.6, 10.0]] } },
+    "SS": { "role": "Strong safety", "track": [[0, 38.5, 7.5], [1.0, 37.0, 6.4]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.4, 9.0], [2.0, 6.2, 14.4]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.8, 5.6]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 14], [1.0, 26.4, 13.0]],
+      "then": { "throw": [[2.0, 25.6, 11.8], [2.5, 25.8, 11.6]], "give": [[2.8, 27.0, 9.4]] } }
+  },
+  "branchQuestion": "What does the linebacker do?",
+  "branchOrder": ["throw", "give"],
+  "branches": {
+    "throw": { "label": "Steps up for the run", "throws": [{ "to": "H", "release": 0.95, "arrive": 1.4 }] },
+    "give": { "label": "Drops into the slant window", "holders": [[0.8, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has an RPO called: a run-pass option. The line will block inside zone. H will run a slant. The quarterback decides after the snap, based on one defender." },
+    { "t": 0.6, "title": "The mesh",
+      "text": {
+        "throw": "The quarterback puts the ball in the running back's belly and watches the linebacker. The linemen run block, so the linebacker sees run and steps up to fill his gap.",
+        "give": "The quarterback puts the ball in the running back's belly and watches the linebacker. This time the linebacker ignores the run and drops back toward the slant."
+      } },
+    { "t": { "throw": 0.95, "give": 0.8 }, "title": "The decision",
+      "text": {
+        "throw": "The linebacker has left the space behind him. The quarterback pulls the ball and throws the slant into it.",
+        "give": "With the linebacker out of the box, the run has one fewer defender to beat. The quarterback hands off."
+      } },
+    { "t": { "throw": 1.4, "give": 2.3 }, "title": "The play",
+      "text": {
+        "throw": "H catches it in stride, right where the linebacker used to be.",
+        "give": "The running back is through the line. The linebacker has to come all the way back to help."
+      } },
+    { "t": { "throw": 2.5, "give": 2.8 }, "title": "The result",
+      "text": {
+        "throw": "A gain of about 11. One defender, two jobs: whichever he picks, the ball goes to the other.",
+        "give": "A gain of about 6. Not a big play, but on schedule, and the linebacker had to play pass and run at the same time."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the RPO",
+      "points": [
+        "A run play and a pass play are called together. The quarterback picks one after the snap.",
+        "He reads one defender who's responsible for both: a run gap and a passing area.",
+        "If that defender plays the run, he throws. If he plays the pass, he hands off.",
+        "The linemen run block either way, so the throw has to be quick and short."
+      ],
+      "risks": "Linemen can't go more than a yard past the line on a pass. A late decision draws a penalty. Defenders who disguise their job can make the read lie."
+    },
+    "defense": {
+      "name": "The defense: the conflict defender",
+      "points": [
+        "Every defender has a run job and a pass job. RPOs target the one whose jobs pull him in different directions.",
+        "Linebackers react to run blocking, and that's exactly what the RPO shows them.",
+        "Defenses answer by moving players after the snap so the read defender isn't the one with the conflict."
+      ],
+      "risks": "Guessing. Whatever the read defender does, the offense has an answer."
+    },
+    "countersTitle": "How defenses fight back",
+    "counters": [
+      { "name": "Swap jobs after the snap", "text": "The read defender plays the run while a safety rotates down into the slant window." },
+      { "name": "Press the receiver", "text": "Jamming the slot slows the slant down, and a late throw isn't allowed." },
+      { "name": "Play the quarterback", "text": "Defenders who hit the quarterback whenever he keeps the ball make every RPO painful." }
+    ],
+    "tv": [
+      "Linemen run blocking while a receiver runs a quick route.",
+      "The quarterback with the ball in the running back's belly, looking at a linebacker.",
+      "A pass thrown right behind a linebacker who stepped up for the run.",
+      "Flags for linemen downfield when the throw comes too late."
+    ],
+    "related": [
+      { "id": "rpo_rate", "why": "Which offenses run the most RPOs." },
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." },
+      { "id": "lb_stops", "why": "Which linebackers stop plays short of success." },
+      { "id": "rush_success", "why": "How often runs keep the offense on schedule." }
+    ]
+  }
+}

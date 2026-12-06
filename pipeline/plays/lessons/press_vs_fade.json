@@ -1,0 +1,121 @@
+{
+  "id": "press_vs_fade",
+  "title": "Red zone: press coverage vs the fade",
+  "offense": "The fade",
+  "defense": "Press man in the red zone",
+  "side": "defense",
+  "kind": "situation",
+  "concepts": ["red_zone", "press"],
+  "reviewed": false,
+  "terms": ["red_zone", "press", "fade", "man_coverage", "cover_1"],
+  "question": "Ball on the 8. Z runs a fade against press coverage, and the only deep safety is in the middle. How does the corner defend it on his own?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The hatched area is the end zone. Watch the corner on the far right.",
+  "options": [
+    { "id": "squeeze", "label": "Stay on the receiver's hip and squeeze him toward the sideline", "why": "Right. In the red zone the field is short and the sideline is close. If the corner pins the receiver against it, there's almost no space left to drop the ball in, and a throw that's a little long lands out of bounds." },
+    { "id": "safety", "label": "Let him go and wait for the safety", "why": "The safety is in the middle of the field. He can't get to the corner of the end zone in time." },
+    { "id": "look", "label": "Turn and look for the ball as soon as it's thrown", "why": "Turning early means taking your eyes off the receiver, and he can change direction. Corners look for the ball when the receiver's eyes and hands go up." },
+    { "id": "jump", "label": "Jump the slant instead", "why": "Guessing slant against a fade is how touchdowns happen. Stay with the receiver until the route declares." }
+  ],
+  "answer": "squeeze",
+  "view": [-8.5, 19],
+  "splitStep": 1,
+  "focusX": 44,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: quick drop", "track": [[0, 26.67, -5], [0.6, 26.67, -6.4], [1.0, 26.67, -6.2]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver: slant", "route": 1.0, "track": [[0, 6, -0.8], [0.5, 6.4, 3.0], [1.0, 9.4, 6.0]] },
+    "H": { "role": "Left slot receiver: out route", "route": 1.2, "track": [[0, 13.5, -1.8], [0.8, 13.6, 4.0], [1.2, 11.0, 4.6]] },
+    "Y": { "role": "Right slot receiver: slant", "route": 1.3, "track": [[0, 38, -0.8], [0.8, 38.4, 4.0], [1.3, 35.4, 7.0]] },
+    "Z": { "key": true, "role": "Right outside receiver: fade", "route": 2.4, "track": [[0, 47, -1.8], [0.5, 47.8, 1.0], [1.2, 49.2, 6.0], [1.9, 50.0, 11.0], [2.4, 50.4, 14.0]],
+      "then": { "lose": [[2.8, 50.4, 15.2]] } },
+
+    "CBR": { "key": true, "role": "Right cornerback: press man on Z", "track": [[0, 47.6, 0.8]],
+      "then": {
+        "squeeze": [[0.5, 48.6, 1.6], [1.2, 50.0, 6.2], [1.9, 50.8, 10.6], [2.4, 51.2, 13.6], [2.8, 51.0, 14.6]],
+        "lose": [[0.5, 47.2, 0.6], [1.2, 48.2, 4.6], [1.9, 49.0, 9.0], [2.4, 49.6, 12.0], [2.8, 49.8, 13.6]] } },
+    "CBL": { "role": "Left cornerback: press man on X", "track": [[0, 6.3, 1.0], [0.5, 6.6, 2.4], [1.0, 8.8, 5.0]] },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.0, 3.0], [0.8, 13.6, 4.6], [1.2, 11.8, 5.0]] },
+    "SS": { "role": "Strong safety: man-to-man on Y", "track": [[0, 38.4, 3.0], [0.8, 38.2, 4.6], [1.3, 35.8, 7.2]] },
+    "M": { "role": "Linebacker: watches the running back", "track": [[0, 28.0, 4.5], [1.0, 27.6, 4.0]] },
+    "W": { "role": "Linebacker: hook zone", "track": [[0, 23.2, 4.5], [1.0, 22.4, 6.4]] },
+    "FS": { "key": true, "role": "Free safety: the middle of the end zone", "track": [[0, 26.67, 12], [1.4, 28.6, 13.4], [2.4, 31.4, 14.2]] }
+  },
+  "man": [
+    { "def": "CBR", "off": "Z", "to": 2.4 }, { "def": "CBL", "off": "X", "to": 1.0 },
+    { "def": "N", "off": "H", "to": 1.2 }, { "def": "SS", "off": "Y", "to": 1.3 }
+  ],
+  "areas": [
+    { "x1": 0.5, "y1": 8, "x2": 52.8, "y2": 18, "label": "End zone" }
+  ],
+  "branchQuestion": "How does the corner play it?",
+  "branchOrder": ["squeeze", "lose"],
+  "branches": {
+    "squeeze": { "label": "Stays on his hip and squeezes", "throws": [{ "to": "Z", "release": 1.4, "arrive": 2.4, "incomplete": true }] },
+    "lose": { "label": "Lunges at the line and misses", "throws": [{ "to": "Z", "release": 1.4, "arrive": 2.4 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Ball on the 8-yard line. The defense plays press man: every corner right in front of his receiver, with one safety in the middle of the end zone. The right corner lines up slightly outside Z." },
+    { "t": 0.5, "title": "Off the line",
+      "text": {
+        "squeeze": "Z pushes outside. The corner doesn't lunge at him. He shuffles, stays square, and keeps himself on Z's outside shoulder.",
+        "lose": "The corner lunges to jam Z and misses. Z is past him in a step."
+      } },
+    { "t": 1.4, "title": "The throw",
+      "text": {
+        "squeeze": "The corner is on Z's hip, running with him and steering him toward the sideline. The quarterback throws the fade anyway, aiming for the back corner of the end zone.",
+        "lose": "Z has a step and a half on the corner and the sideline to himself. The quarterback throws the fade."
+      } },
+    { "t": 2.4, "title": "The catch point",
+      "text": {
+        "squeeze": "Z has about a yard between himself and the sideline. The corner gets a hand in as the ball arrives.",
+        "lose": "Z catches it over his shoulder with the corner trailing."
+      } },
+    { "t": 2.8, "title": "The result",
+      "text": {
+        "squeeze": "Incomplete. No safety help was needed: the sideline and the end line did the work. In the red zone, a squeezed fade is one of the hardest throws in football.",
+        "lose": "Touchdown. In press coverage, a missed jam means the receiver is past the corner instantly, with nobody behind him."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: press man in the red zone",
+      "points": [
+        "Inside the 10, the end zone is only 10 yards deep, so there's less ground to cover.",
+        "Corners press to slow receivers down at the line and throw off quick timing throws.",
+        "Against the fade, the corner stays on the receiver's hip and uses the sideline and end line to take away space.",
+        "Patience matters more than the jam: a corner who lunges and misses is beaten."
+      ],
+      "risks": "Missing the jam. With man coverage and one safety in the middle, there's nobody behind a beaten corner."
+    },
+    "offense": {
+      "name": "The offense: the fade",
+      "points": [
+        "A receiver runs straight to the back corner of the end zone.",
+        "The throw has to drop in over the defender and stay in bounds.",
+        "Tall receivers win it by catching the ball above the corner's reach."
+      ],
+      "risks": "Low completion rate against a corner who stays in position. A ball thrown short can be intercepted."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Back-shoulder throw", "text": "Instead of dropping it in, the quarterback throws behind the receiver, who turns back for it while the corner keeps running." },
+      { "name": "Slant off the fade look", "text": "A corner sitting outside to stop the fade leaves the inside open for a slant." },
+      { "name": "Pick plays", "text": "Two receivers close together make it hard for press corners to stay on their man." }
+    ],
+    "tv": [
+      "Corners lining up right on the receivers near the goal line.",
+      "A corner shuffling without lunging at the snap.",
+      "Receivers getting squeezed toward the sideline on fades.",
+      "Balls landing just out of bounds in the corner of the end zone."
+    ],
+    "related": [
+      { "id": "def_rz_td_allowed", "why": "Which defenses give up the fewest red-zone touchdowns." },
+      { "id": "off_rz_td_rate", "why": "Which offenses score touchdowns in the red zone." },
+      { "id": "contested_catch_rate", "why": "Which receivers win contested catches." },
+      { "id": "cushion", "why": "How far off defenders line up." }
+    ]
+  }
+}

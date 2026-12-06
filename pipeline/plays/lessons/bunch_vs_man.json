@@ -1,0 +1,125 @@
+{
+  "id": "bunch_vs_man",
+  "title": "Bunch vs man coverage",
+  "offense": "Bunch formation",
+  "defense": "Man coverage, or a banjo call",
+  "side": "offense",
+  "kind": "formation",
+  "concepts": ["bunch", "man_coverage"],
+  "reviewed": false,
+  "terms": ["bunch", "man_coverage", "rub", "switch", "flat", "corner_route", "slant"],
+  "question": "Why do offenses line three receivers up in a tight cluster against man coverage?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The three receivers on the right are a yard or two apart: a bunch. Watch H, the inside one.",
+  "options": [
+    { "id": "traffic", "label": "Defenders chasing them have to get around each other", "why": "Right. In man coverage each defender follows one receiver. When three receivers start that close and cross paths, defenders run into each other and the receivers they're chasing. Nobody can line up right on his man, either." },
+    { "id": "look", "label": "So the quarterback only has to look one way", "why": "He still reads the whole field. The bunch is about creating traffic, not making the read simpler." },
+    { "id": "block", "label": "To set up a run behind three blockers", "why": "Bunch can be used for runs too, but this is a pass: all three run routes." },
+    { "id": "rush", "label": "To confuse the pass rush", "why": "The rushers don't care where the receivers line up. The bunch is aimed at the coverage." }
+  ],
+  "answer": "traffic",
+  "view": [-8.5, 14],
+  "splitStep": 1,
+  "focusX": 40,
+  "formation": { "offense": "gun_bunch_right", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop", "track": [[0, 26.67, -5], [0.6, 26.67, -6.8], [1.0, 26.67, -6.6]] },
+    "RB": { "role": "Running back: swing route to the left", "route": 2.0, "track": [[0, 24.4, -5], [0.6, 22.4, -4.6], [1.4, 18.0, -2.4], [2.0, 15.2, -0.4]],
+      "then": { "banjo": [[2.5, 13.4, 1.0], [2.9, 12.6, 2.6]] } },
+    "X": { "role": "Left outside receiver: slant", "route": 1.2, "track": [[0, 6, -0.8], [0.6, 6.4, 3.8], [1.2, 9.6, 6.6]] },
+    "Y": { "role": "Point receiver: corner route", "route": 1.8, "track": [[0, 38.5, -0.8], [0.6, 39.0, 2.6], [1.2, 40.2, 6.4], [1.8, 43.2, 9.6]] },
+    "H": { "key": true, "role": "Inside receiver: flat route, under the point man", "route": 1.65, "track": [[0, 37.0, -2.2], [0.4, 38.6, -0.8], [0.9, 41.4, 0.8], [1.4, 44.6, 1.6], [1.65, 45.9, 1.8]],
+      "then": { "man": [[2.3, 48.4, 4.6], [2.8, 49.2, 7.8]] } },
+    "Z": { "role": "Outside receiver: slant inside", "route": 1.5, "track": [[0, 40.0, -2.2], [0.5, 40.2, 1.6], [1.0, 38.6, 4.0], [1.5, 35.4, 6.0]] },
+
+    "N": { "key": true, "role": "Nickel: starts across from H", "track": [[0, 36.6, 4.0]],
+      "then": {
+        "man": [[0.5, 37.6, 3.6], [0.9, 38.6, 3.4], [1.3, 40.4, 2.8], [1.65, 42.4, 2.6], [2.3, 46.4, 4.4], [2.8, 48.4, 7.4]],
+        "banjo": [[0.5, 37.6, 4.6], [1.0, 39.0, 6.4], [1.8, 42.4, 9.4]] } },
+    "SS": { "key": true, "role": "Strong safety: starts across from Y", "track": [[0, 38.4, 3.4]],
+      "then": {
+        "man": [[0.6, 38.8, 3.8], [1.2, 40.0, 6.8], [1.8, 42.6, 9.8]],
+        "banjo": [[0.6, 38.0, 3.8], [1.0, 37.4, 4.6], [1.5, 35.8, 6.4]] } },
+    "CBR": { "key": true, "role": "Right cornerback: starts across from Z", "track": [[0, 41.0, 4.0]],
+      "then": {
+        "man": [[0.5, 40.6, 3.6], [1.0, 39.0, 4.8], [1.5, 36.0, 6.6]],
+        "banjo": [[0.5, 41.6, 3.4], [1.0, 43.0, 2.6], [1.4, 45.0, 2.4], [1.8, 46.8, 2.4]] } },
+    "CBL": { "role": "Left cornerback: press man on X", "track": [[0, 6.3, 1.0], [0.6, 6.8, 3.8], [1.2, 9.2, 6.0]] },
+    "W": { "role": "Linebacker: man-to-man on the running back", "track": [[0, 23.2, 5.2], [0.6, 22.6, 4.4], [1.4, 19.0, 2.6], [2.4, 15.0, 1.8], [2.9, 13.4, 2.8]] },
+    "M": { "role": "Middle linebacker: rushes", "track": [[0, 29.0, 3.0], [0.5, 29.2, 0.4], [1.2, 28.4, -2.4]], "path": { "until": 1.2, "kind": "rush" } },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 13], [1.0, 27.6, 12.6], [2.0, 30.0, 12.0]] }
+  },
+  "man": [
+    { "def": "N", "off": "H", "to": 0.4 }, { "def": "SS", "off": "Y", "to": 0.4 },
+    { "def": "CBR", "off": "Z", "to": 0.4 }, { "def": "CBL", "off": "X", "to": 1.2 },
+    { "def": "W", "off": "RB", "to": 2.0 }
+  ],
+  "branchQuestion": "How does the defense play the bunch?",
+  "branchOrder": ["man", "banjo"],
+  "branches": {
+    "man": { "label": "Each defender follows his man", "throws": [{ "to": "H", "release": 1.0, "arrive": 1.65 }] },
+    "banjo": { "label": "Banjo: take whoever comes your way", "throws": [{ "to": "RB", "release": 2.0, "arrive": 2.5 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Three receivers on the right, packed into a triangle: Y on the line, H and Z just behind him. The defense is in man coverage, but with receivers that close, nobody can line up right on top of his man." },
+    { "t": 0.9, "title": "The release",
+      "text": {
+        "man": "H runs under Y toward the flat. The nickel, following H, has to go around Y and the safety covering him. He's stuck in the traffic.",
+        "banjo": "The defenders called a banjo before the snap. Instead of chasing, the corner takes whoever goes outside, the safety takes whoever goes inside, and the nickel takes whoever goes deep."
+      } },
+    { "t": { "man": 1.0, "banjo": 2.0 }, "title": "The throw",
+      "text": {
+        "man": "H is alone heading for the sideline. The quarterback throws right away.",
+        "banjo": "Every bunch route has a defender on it. The quarterback checks it down to the running back."
+      } },
+    { "t": { "man": 1.65, "banjo": 2.5 }, "title": "The catch",
+      "text": {
+        "man": "H catches it in the flat with the nickel three yards behind him.",
+        "banjo": "The running back catches it with the linebacker right on him."
+      } },
+    { "t": { "man": 2.8, "banjo": 2.9 }, "title": "The result",
+      "text": {
+        "man": "A gain of about 8. The bunch turned man coverage into a race through traffic.",
+        "banjo": "A gain of about 3. Playing the bunch like a zone, by area instead of by man, took the traffic out of it."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the bunch",
+      "points": [
+        "Three receivers line up a yard or two apart, usually in a triangle.",
+        "Defenders can't press them all, because receivers behind the point man are shielded.",
+        "Routes cross right after the snap, so man defenders run into traffic.",
+        "The same formation can run many different combinations, which makes it hard to prepare for."
+      ],
+      "risks": "Three receivers in a small space are easier to cover with zone or banjo calls. Receivers can't block defenders on purpose: that's offensive pass interference."
+    },
+    "defense": {
+      "name": "The defense: man vs banjo",
+      "points": [
+        "Straight man coverage means each defender chases his receiver through the traffic.",
+        "A banjo call assigns the defenders by direction: first receiver outside, first receiver inside, and the deep one.",
+        "Banjo needs communication before the snap and quick recognition after it."
+      ],
+      "risks": "Straight man loses defenders in traffic. Banjo can leave a receiver open if two defenders pick the same one."
+    },
+    "counters": [
+      { "name": "Banjo", "text": "Defenders play the bunch by direction, like a small zone, so the crossing routes don't matter." },
+      { "name": "Play off", "text": "Defenders a few yards off the line can see the routes develop and avoid the traffic." },
+      { "name": "Bracket the point", "text": "Two defenders on the most dangerous receiver and zone on the rest." }
+    ],
+    "tv": [
+      "Three receivers huddled together on one side before the snap.",
+      "Defenders pointing at each other and shouting assignments.",
+      "Receivers crossing paths right after the snap.",
+      "A receiver running free to the flat after his defender got caught behind another player."
+    ],
+    "related": [
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "yac_oe", "why": "Who gains the most after the catch." },
+      { "id": "motion_rate", "why": "Which offenses use motion to stress coverage." },
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." }
+    ]
+  }
+}

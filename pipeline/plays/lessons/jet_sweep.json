@@ -1,0 +1,118 @@
+{
+  "id": "jet_sweep",
+  "title": "The jet sweep",
+  "offense": "Jet sweep",
+  "defense": "Two-high, with or without a rotation",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["jet_sweep", "motion"],
+  "reviewed": false,
+  "terms": ["jet_sweep", "motion", "edge", "two_high"],
+  "question": "On a jet sweep, the receiver is already running at full speed across the formation when the ball is snapped. Why?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Z, on the far right, will go in motion to the left before the snap.",
+  "options": [
+    { "id": "speed", "label": "He hits the edge at full speed before the defense can get there", "why": "Right. A running back starts from a standstill. A receiver in jet motion is already flying when he takes the handoff, so the defenders on the edge have to react instantly or they're beaten." },
+    { "id": "legal", "label": "The rules require motion on sweeps", "why": "There's no such rule. Only one player may be moving at the snap, and he can't be moving toward the line." },
+    { "id": "block", "label": "So he can block for the running back", "why": "On a jet sweep he's the ball carrier. The running back fakes the other way." },
+    { "id": "confuse", "label": "Just to confuse the defense about who has the ball", "why": "Misdirection helps, but the main weapon is speed: he's at full speed before anyone else has moved." }
+  ],
+  "answer": "speed",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 18,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands to the motion man, fakes to the running back", "track": [[0, 26.67, -5], [0.4, 26.67, -5.0], [1.0, 27.4, -5.4]] },
+    "RB": { "role": "Running back: fakes inside zone the other way", "path": { "until": 1.5, "kind": "carry" }, "track": [[0, 24.4, -5], [0.5, 26.0, -5.0], [1.0, 28.6, -3.4], [1.5, 29.6, -0.8]] },
+    "Z": { "key": true, "role": "Right receiver: jet motion, takes the handoff", "path": { "until": 3.1, "kind": "carry" },
+      "track": [[-1.8, 47, -1.8], [-1.4, 44.6, -2.6], [0, 31.4, -4.2], [0.4, 27.6, -4.2], [0.8, 23.8, -3.8], [1.2, 20.0, -2.6], [1.6, 16.6, -0.6], [2.0, 13.8, 2.0]],
+      "then": { "flow": [[2.5, 11.6, 6.0], [3.1, 10.6, 11.6]], "spin": [[2.3, 12.8, 2.8], [2.6, 12.6, 3.4]] } },
+    "LT": { "key": true, "role": "Left tackle: reaches the end", "track": [[0, 22.5, -0.8], [0.5, 21.6, -0.2], [1.2, 20.8, 0.4]], "path": { "until": 0.5, "kind": "block" } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [0.8, 6.2, 3.6], [1.8, 6.6, 5.6]], "path": { "until": 0.8, "kind": "block" } },
+    "H": { "role": "Left slot receiver: arc block toward the safety", "track": [[0, 13.5, -1.8], [0.8, 14.6, 3.2], [1.6, 15.6, 6.0], [2.2, 15.4, 7.6]], "path": { "until": 1.6, "kind": "block" } },
+    "Y": { "role": "Right receiver: runs off", "track": [[0, 38, -0.8], [1.2, 38.4, 4.4]] },
+
+    "LE": { "label": "E", "role": "Left defensive end", "track": [[0, 20.6, 0.9], [0.6, 20.8, 0.4], [1.2, 20.6, 0.8]] },
+    "FS": { "key": true, "role": "Free safety", "track": [[-1.8, 21, 13]],
+      "then": {
+        "flow": [[0, 21, 13], [1.0, 20.4, 12.0], [2.0, 16.4, 11.6], [3.1, 11.4, 12.0]],
+        "spin": [[0, 17.0, 8.0], [0.8, 15.0, 5.0], [1.6, 13.4, 2.8], [2.6, 12.8, 3.8]] } },
+    "SS": { "role": "Strong safety", "track": [[-1.8, 32.4, 13]],
+      "then": { "flow": [[0, 32.4, 13], [1.5, 30.0, 12.0]], "spin": [[0, 27.0, 14.0], [1.5, 25.0, 13.0]] } },
+    "W": { "key": true, "role": "Linebacker on the motion side", "track": [[0, 23.2, 5.2]],
+      "then": {
+        "flow": [[0.6, 24.4, 4.6], [1.2, 26.0, 4.0], [2.0, 24.0, 4.6], [3.1, 15.0, 8.6]],
+        "spin": [[0.6, 23.0, 4.6], [1.4, 20.4, 3.8], [2.3, 14.6, 3.6], [2.6, 13.6, 3.6]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2], [0.6, 30.6, 4.4], [1.4, 30.0, 4.0]] },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [1.0, 36.6, 5.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [0.8, 5.4, 6.0], [1.8, 6.4, 6.4]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [1.0, 48.0, 6.0]] }
+  },
+  "branchQuestion": "How does the defense react to the motion?",
+  "branchOrder": ["flow", "spin"],
+  "branches": {
+    "flow": { "label": "It doesn't adjust", "holders": [[0.4, "Z"]] },
+    "spin": { "label": "A safety rotates down with the motion", "holders": [[0.4, "Z"]] }
+  },
+  "steps": [
+    { "t": -1.8, "title": "Before the snap",
+      "text": "Two safeties deep. Z, the receiver on the right, starts sprinting across the formation before the ball is snapped. This is jet motion." },
+    { "t": 0, "title": "The snap",
+      "text": {
+        "flow": "The ball is snapped just as Z runs past the quarterback. The defense hasn't moved: two safeties are still deep.",
+        "spin": "As Z crosses the formation, the left safety rotates down toward the motion side, to about 8 yards. The other safety slides to the middle. The ball is snapped."
+      } },
+    { "t": 0.4, "title": "The handoff",
+      "text": "The quarterback hands the ball to Z at full speed and fakes a handoff to the running back going the other way. The line steps right with the fake." },
+    { "t": { "flow": 2.0, "spin": 2.0 }, "title": "The edge",
+      "text": {
+        "flow": "The linebacker stepped toward the fake and is chasing. The tackle sealed the end inside, and the receivers are blocking the corner and the safety. Z is around the edge.",
+        "spin": "The rotated safety is already at the edge, waiting. Z has to cut back inside, toward the linebacker."
+      } },
+    { "t": { "flow": 3.1, "spin": 2.6 }, "title": "The result",
+      "text": {
+        "flow": "A gain of about 12 before the safety gets him down. The defense was a step late everywhere.",
+        "spin": "A gain of about 3. Rotating with the motion put a defender at the edge before the ball arrived, but it left one safety to cover the whole deep field."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the jet sweep",
+      "points": [
+        "A receiver sprints across the formation before the snap and takes the handoff at full speed.",
+        "A fake the other way holds linebackers for a moment.",
+        "Tackles and receivers block on the edge to seal defenders inside.",
+        "Even when it isn't run, jet motion makes the defense react, which tells the offense what coverage is coming."
+      ],
+      "risks": "The handoff happens at full speed and timing has to be perfect. A defense that rotates with the motion can be waiting at the edge."
+    },
+    "defense": {
+      "name": "The defense: reacting to motion",
+      "points": [
+        "Motion forces the defense to decide: move with it, or stay put.",
+        "Rotating a safety toward the motion puts a defender at the edge, but leaves one deep safety.",
+        "Staying put protects against play action and deep throws, but the edge is short a defender."
+      ],
+      "risks": "Over-rotating. Offenses use motion to see the reaction, then attack the side the defense left."
+    },
+    "counters": [
+      { "name": "Spin the safety", "text": "A safety rotating down with the motion gets to the edge first." },
+      { "name": "Fast flow", "text": "Linebackers who read the motion, not the fake, chase the sweep from inside out." },
+      { "name": "Set the edge", "text": "The end on the motion side squeezes and refuses to be sealed. See Setting the edge vs the toss." }
+    ],
+    "tv": [
+      "A receiver sprinting across the formation just before the snap.",
+      "A handoff to him as he passes the quarterback.",
+      "The running back faking the other way.",
+      "Safeties rotating as soon as the motion starts."
+    ],
+    "related": [
+      { "id": "motion_rate", "why": "Which offenses use motion most." },
+      { "id": "off_explosive_rate", "why": "Which offenses make the most big plays." },
+      { "id": "def_explosive_allowed", "why": "Which defenses give up the fewest big plays." },
+      { "id": "rush_efficiency", "why": "Which runners gain the most per carry." }
+    ]
+  }
+}

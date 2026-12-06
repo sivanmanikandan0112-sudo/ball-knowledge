@@ -1,0 +1,118 @@
+{
+  "id": "force_vs_toss",
+  "title": "Setting the edge vs the toss",
+  "offense": "Toss",
+  "defense": "Force and pursuit",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["edge", "toss"],
+  "reviewed": false,
+  "terms": ["edge", "alley", "box", "cutback"],
+  "question": "The offense pitches the ball to the running back heading for the right sideline. Which defender has to set the edge?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The running back will catch a toss and run wide to the right. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "Right. He's the force player on this side: the defender who stays outside the ball carrier and turns him back inside toward the linebackers chasing from behind." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "The receiver in front of him is blocking him. Corners can be the force player in some coverages, but here the safety has the job." },
+    { "id": "S", "player": "S", "label": "Strong-side linebacker (S)", "why": "He's fighting the tackle's block inside. His job is to fill the gap inside the edge, not to set it." },
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "He chases from inside out. He's the one the edge defender is turning the runner back toward." }
+  ],
+  "answer": "SS",
+  "view": [-8.5, 18],
+  "staticPaths": [],
+  "focusX": 40,
+  "splitStep": 2,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: pitches the ball", "track": [[0, 26.67, -1.5], [0.25, 26.9, -2.2], [1.0, 27.6, -3.0]] },
+    "RB": { "key": true, "role": "Running back: catches the toss and heads for the edge", "path": { "until": 3.9, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.3, 28.0, -6.4], [0.55, 29.6, -6.0], [1.0, 33.0, -4.8], [1.5, 36.8, -2.6], [1.9, 39.4, -0.4]],
+      "then": {
+        "set": [[2.3, 40.6, 1.6], [2.6, 39.4, 3.2], [3.0, 37.8, 4.0]],
+        "lost": [[2.3, 42.2, 2.0], [2.8, 44.4, 6.0], [3.4, 45.6, 12.0], [3.9, 45.4, 16.0]] } },
+    "RT": { "role": "Right tackle: blocks the strong-side linebacker", "track": [[0, 30.8, -0.8], [0.5, 32.0, 0.4], [1.4, 34.6, 3.0]], "path": { "until": 1.4, "kind": "block" } },
+    "Y": { "role": "Tight end: reaches the defensive end", "track": [[0, 32.9, -0.8], [0.5, 34.0, -0.2], [1.2, 34.8, 0.6]], "path": { "until": 0.5, "kind": "block" } },
+    "Z": { "key": true, "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [0.8, 46.6, 2.6], [1.6, 45.4, 4.4]], "path": { "until": 1.6, "kind": "block" } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 3.5]] },
+    "H": { "role": "Left slot receiver: runs off the field", "track": [[0, 13.5, -1.8], [1.4, 14.0, 6.0]] },
+
+    "RE": { "role": "Right defensive end", "track": [[0, 34.0, 0.9], [0.5, 34.4, 0.6], [1.2, 34.4, 1.0]] },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 33.8, 4.6], [0.5, 34.6, 4.4], [1.4, 35.6, 3.6], [2.0, 36.4, 3.8]] },
+    "SS": { "key": true, "role": "Strong safety: the force player", "track": [[0, 38, 8]],
+      "then": {
+        "set": [[0.6, 39.4, 5.6], [1.2, 41.2, 3.6], [1.8, 42.0, 2.0], [2.3, 41.8, 2.2], [3.0, 39.0, 3.4]],
+        "lost": [[0.6, 38.6, 5.0], [1.2, 38.4, 2.6], [1.8, 38.6, 1.0], [2.3, 40.4, 1.6]] } },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [0.8, 47.4, 6.0], [1.6, 46.0, 5.0]] },
+    "M": { "key": true, "role": "Middle linebacker: chases from the inside", "track": [[0, 27.4, 5.0], [0.6, 29.6, 4.6], [1.4, 33.4, 4.4], [2.0, 36.2, 4.0]],
+      "then": { "set": [[2.6, 38.6, 3.8], [3.0, 38.0, 4.2]], "lost": [[2.8, 41.0, 5.6], [3.9, 43.4, 13.4]] } },
+    "W": { "role": "Weak-side linebacker: pursues", "track": [[0, 22.8, 4.8], [1.0, 26.0, 4.4], [2.0, 31.6, 4.2], [3.0, 35.6, 4.6]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 27.6, 12.0]],
+      "then": { "set": [[3.0, 34.0, 9.0]], "lost": [[2.4, 35.0, 13.4], [3.9, 44.6, 16.4]] } },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.6, 5.0]] }
+  },
+  "branchQuestion": "Where does the safety go?",
+  "branchOrder": ["set", "lost"],
+  "branches": {
+    "set": { "label": "Stays outside the ball", "throws": [{ "to": "RB", "release": 0.25, "arrive": 0.55 }] },
+    "lost": { "label": "Crashes inside too fast", "throws": [{ "to": "RB", "release": 0.25, "arrive": 0.55 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has a toss called to the right: the quarterback will pitch the ball to the running back, who runs for the sideline behind blocks from the tight end, the right tackle and the receiver." },
+    { "t": 0.55, "title": "The toss",
+      "text": "The quarterback pitches it and the running back catches it on the run, already heading wide. The defense has to get to the edge before he does." },
+    { "t": 1.5, "title": "The edge",
+      "text": {
+        "set": "The strong safety races to a spot outside the running back and stays there. He doesn't need to make the tackle. His job is to make sure the runner can't get around him.",
+        "lost": "The strong safety sees the ball and charges straight at it, inside. Nobody is outside the running back anymore."
+      } },
+    { "t": 2.3, "title": "Inside or out",
+      "text": {
+        "set": "With the safety outside, the running back has to cut back inside, right into the linebackers chasing across the field.",
+        "lost": "The running back bounces around the safety, who dives and misses. The sideline is open."
+      } },
+    { "t": { "set": 3.0, "lost": 3.9 }, "title": "The result",
+      "text": {
+        "set": "A gain of about 4, tackled by the middle linebacker. Setting the edge turns a run to the outside into a run back toward the defense.",
+        "lost": "A gain of about 16 before the free safety pushes him out. One defender crashing inside gave up the edge."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: setting the edge",
+      "points": [
+        "On every run, one defender on each side is the force player: the one who keeps the ball from getting outside him.",
+        "He stays outside the ball carrier and squeezes him back inside.",
+        "Everyone else chases from inside out, so a runner forced back inside meets them.",
+        "Depending on the coverage, the force player can be a safety, a cornerback or an outside linebacker."
+      ],
+      "risks": "Crashing inside too soon. If the force player gets inside the ball, the runner has the sideline and only the deep safety can catch him."
+    },
+    "offense": {
+      "name": "The offense: the toss",
+      "points": [
+        "The quarterback pitches the ball so the running back starts wide and fast.",
+        "Blockers on the outside try to seal defenders inside.",
+        "The goal is to get the ball outside the last defender."
+      ],
+      "risks": "A defender who sets the edge turns it into a run back toward the pursuit. The pitch itself can be fumbled."
+    },
+    "counters": [
+      { "name": "Crack and replace", "text": "When the receiver blocks inside on a linebacker, the cornerback becomes the force player and the safety takes his spot." },
+      { "name": "Spill to the alley", "text": "Some defenses let the runner bounce, with a safety filling the alley outside the blocks." },
+      { "name": "Fast pursuit", "text": "Linebackers who take the right angle cut off the cutback after the edge is set." }
+    ],
+    "tv": [
+      "A pitch to a running back already running sideways.",
+      "A safety or corner sprinting to a spot outside the running back.",
+      "Running backs cutting back inside toward a crowd of defenders.",
+      "A defender diving inside and the runner going around him."
+    ],
+    "related": [
+      { "id": "def_stuff_rate", "why": "Which defenses stop runs at or behind the line." },
+      { "id": "db_stops", "why": "Which defensive backs stop plays short of success." },
+      { "id": "rb_explosive_rate", "why": "Which backs break the most long runs." },
+      { "id": "def_explosive_allowed", "why": "Which defenses give up the fewest big plays." }
+    ]
+  }
+}

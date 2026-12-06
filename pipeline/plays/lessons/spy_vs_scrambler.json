@@ -1,0 +1,118 @@
+{
+  "id": "spy_vs_scrambler",
+  "title": "Spying a scrambling quarterback",
+  "offense": "Quarterback scramble",
+  "defense": "Cover 1 with a spy",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["spy", "scramble"],
+  "reviewed": false,
+  "terms": ["spy", "man_coverage", "cover_1", "pocket"],
+  "question": "The quarterback is a dangerous runner. The defense gives one player a single job: watch him and tackle him if he runs. Who's the spy?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Every receiver is covered man-to-man. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "Right. He doesn't rush and doesn't cover anyone. He sits about 5 yards off the line, mirrors the quarterback, and comes forward the moment he takes off." },
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "He watches the running back, who stays in to block." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's the deep safety. If he came down to spy, nobody would be deep." },
+    { "id": "LE", "player": "LE", "label": "Defensive end (E)", "why": "He rushes. Rushers try to keep the quarterback in the pocket, but they're not the spy." }
+  ],
+  "answer": "M",
+  "view": [-9.5, 22],
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: drops back, then looks to run", "path": { "until": 4.2, "kind": "carry" },
+      "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.6, 26.67, -7.2], [2.0, 27.4, -6.6], [2.5, 27.8, -3.6]],
+      "then": { "spy": [[2.9, 28.0, -1.0]], "free": [[3.0, 28.0, 0.8], [3.6, 28.4, 6.0], [4.2, 28.8, 11.0]] } },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "RG": { "role": "Right guard", "track": [[0, 28.73, -0.8], [0.5, 29.0, -1.6], [1.4, 29.8, -2.0]] },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 21.0]] },
+    "H": { "role": "Left slot receiver: dig", "route": 2.8, "track": [[0, 13.5, -1.8], [1.4, 13.8, 11.0], [2.0, 18.4, 12.0], [2.8, 24.0, 12.4]] },
+    "Y": { "role": "Right slot receiver: dig", "route": 2.8, "track": [[0, 38, -0.8], [1.4, 38.2, 11.0], [2.0, 34.0, 12.0], [2.8, 29.0, 12.6]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 46.8, 6.0], [2.0, 46.6, 15.0], [3.0, 46.4, 21.0]] },
+
+    "LDT": { "role": "Defensive tackle", "path": { "until": 1.4, "kind": "rush" }, "track": [[0, 25.4, 0.9], [0.6, 25.4, -1.0], [1.4, 25.6, -1.4]] },
+    "RDT": { "role": "Defensive tackle", "path": { "until": 1.4, "kind": "rush" }, "track": [[0, 28.2, 0.9], [0.6, 29.2, -0.8], [1.4, 30.2, -1.4]] },
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 30, 5.2]],
+      "then": {
+        "spy": [[0.6, 29.0, 4.8], [1.6, 28.0, 4.4], [2.2, 28.4, 3.0], [2.7, 28.6, 0.6], [2.9, 28.6, -0.4]],
+        "free": [[0.6, 30.0, 8.0], [1.6, 30.6, 11.6], [2.4, 31.0, 13.0], [3.6, 30.6, 11.8], [4.2, 29.8, 11.4]] } },
+    "W": { "role": "Linebacker: watches the running back", "track": [[0, 23.2, 5.2], [0.8, 23.6, 4.0], [1.6, 24.0, 3.6]] },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.0, 5.0], [1.4, 13.6, 10.4], [2.0, 17.6, 11.2], [2.8, 23.0, 11.8]] },
+    "SS": { "role": "Strong safety: man-to-man on Y", "track": [[0, 38.4, 5.0], [1.4, 38.0, 10.4], [2.0, 34.6, 11.4], [2.8, 29.8, 12.0]] },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 6.3, 1.2], [1.0, 6.6, 6.5], [2.0, 7.0, 15.5], [3.0, 7.3, 20.6]] },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 46.7, 1.2], [1.0, 46.5, 6.5], [2.0, 46.3, 15.5], [3.0, 46.1, 20.6]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.67, 15.0], [2.0, 26.67, 16.0]] }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.4 }, { "def": "N", "off": "H", "to": 2.4 },
+    { "def": "SS", "off": "Y", "to": 2.4 }, { "def": "CBR", "off": "Z", "to": 2.4 }
+  ],
+  "branchQuestion": "What does the middle linebacker do?",
+  "branchOrder": ["spy", "free"],
+  "branches": {
+    "spy": { "label": "Spies the quarterback", "throws": [] },
+    "free": { "label": "Drops into coverage", "throws": [] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Man coverage across the board with one deep safety. Four rushers. The quarterback is fast, so the defense has to decide what to do with the extra linebacker." },
+    { "t": 1.6, "title": "Everyone's covered",
+      "text": "Every receiver has a defender on him and the quarterback can't find a throw. The rushers have pushed the pocket wide, and there's a lane opening up the middle." },
+    { "t": 2.0, "title": "He takes off",
+      "text": {
+        "spy": "The quarterback steps up and runs. The middle linebacker has been sitting 5 yards off the line, mirroring him the whole time. He comes straight forward.",
+        "free": "The quarterback steps up and runs. The middle linebacker dropped deep into coverage, and every other defender has his back turned, running with a receiver."
+      } },
+    { "t": { "spy": 2.9, "free": 3.6 }, "title": "The lane",
+      "text": {
+        "spy": "The linebacker meets him right at the line.",
+        "free": "Nobody is in front of him. The quarterback is 6 yards past the line before anyone turns around."
+      } },
+    { "t": { "spy": 2.9, "free": 4.2 }, "title": "The result",
+      "text": {
+        "spy": "No gain. The spy gave up a defender in coverage and a pass rusher to take away the run, and it paid off.",
+        "free": "A gain of about 11 before the linebacker gets back. Man coverage turns every defender away from the quarterback, which is exactly when mobile quarterbacks run."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: the spy",
+      "points": [
+        "One defender, usually a linebacker or safety, is assigned to the quarterback.",
+        "He stays a few yards off the line, mirrors the quarterback's movement, and attacks when he crosses the line.",
+        "It matters most with man coverage, where every other defender is facing a receiver, not the quarterback.",
+        "The spy has to be fast enough to tackle the quarterback in space."
+      ],
+      "risks": "The spy isn't rushing and isn't covering. That's one fewer rusher or one fewer defender in coverage on every play."
+    },
+    "offense": {
+      "name": "The offense: the quarterback scramble",
+      "points": [
+        "When nothing is open, a mobile quarterback runs.",
+        "Man coverage is ideal for scrambling, because defenders have their backs turned.",
+        "Pass rushers who rush too wide open lanes up the middle."
+      ],
+      "risks": "A spy waiting in the lane. Quarterbacks also take hits when they run, so they slide or step out of bounds."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Throw it over the spy", "text": "A spy sitting at 5 yards leaves the area behind him. Crossing routes at 10 to 12 yards attack it." },
+      { "name": "Designed runs", "text": "Quarterback draws and option plays use blockers to take care of the spy." },
+      { "name": "Run the other way", "text": "A spy mirroring the middle can't cover both edges." }
+    ],
+    "tv": [
+      "A linebacker who doesn't rush or drop, just watching the quarterback.",
+      "Quarterbacks scrambling and running into one defender waiting for them.",
+      "Pass rushers staying in their lanes to keep the quarterback in the pocket.",
+      "Long scrambles when every defender is turned away in man coverage."
+    ],
+    "related": [
+      { "id": "qb_scramble_rate", "why": "Which quarterbacks run the most." },
+      { "id": "qb_out_of_pocket", "why": "Which quarterbacks throw from outside the pocket most." },
+      { "id": "lb_stops", "why": "Which linebackers stop plays short of success." },
+      { "id": "lb_tfl_pg", "why": "Which linebackers make tackles behind the line." }
+    ]
+  }
+}

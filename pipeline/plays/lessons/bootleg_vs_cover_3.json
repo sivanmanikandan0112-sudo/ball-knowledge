@@ -1,0 +1,124 @@
+{
+  "id": "bootleg_vs_cover_3",
+  "title": "The bootleg",
+  "offense": "Bootleg off outside zone",
+  "defense": "Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["bootleg", "outside_zone"],
+  "reviewed": false,
+  "terms": ["bootleg", "play_action", "outside_zone", "flat", "high_low"],
+  "question": "On a bootleg, nobody blocks the defensive end on the side the quarterback rolls toward. What is the offense counting on him to do?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The quarterback will fake a run to the right, then roll out to the left. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "chase", "player": "LE", "label": "Chase the running back on the fake", "why": "Right. The run fake goes away from him, and ends are taught to chase runs from behind. If he does, the quarterback has nobody in front of him and all the time he needs." },
+    { "id": "drop", "label": "Drop into coverage", "why": "That would actually help the defense: one more defender in the area the receivers are flooding." },
+    { "id": "rush", "label": "Rush straight at the quarterback", "why": "That's the end doing his job, and it's the bootleg's biggest danger. The quarterback has to throw early." },
+    { "id": "te", "label": "Cover the tight end", "why": "The tight end crosses behind him, and the end is a pass rusher, not a cover man." }
+  ],
+  "answer": "chase",
+  "view": [-8.5, 20],
+  "splitStep": 2,
+  "focusX": 20,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: fakes the run right, rolls out left", "track": [[0, 26.67, -1.5], [0.4, 27.6, -2.8], [0.7, 28.2, -3.6], [1.1, 26.4, -5.2], [1.6, 23.0, -5.8]],
+      "then": { "chase": [[2.1, 19.4, -5.0], [2.6, 16.6, -3.6]], "home": [[1.9, 22.0, -5.6]] } },
+    "RB": { "role": "Running back: fakes outside zone to the right", "path": { "until": 2.0, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.4, 28.0, -5.6], [0.7, 29.6, -4.4], [1.1, 32.0, -3.0], [1.5, 34.2, -1.6], [2.0, 35.6, 0.6]] },
+    "Y": { "key": true, "role": "Tight end: drags across to the left flat", "route": 2.5, "track": [[0, 32.9, -0.8], [0.5, 32.0, 0.8], [1.2, 27.0, 2.4], [1.9, 21.0, 3.0]],
+      "then": { "chase": [[2.5, 15.6, 3.4], [3.0, 12.8, 5.4], [3.6, 10.4, 7.6]], "home": [[2.0, 20.1, 3.1], [2.6, 17.6, 3.8]] } },
+    "H": { "role": "Left slot receiver: corner route at 14", "route": 2.6, "track": [[0, 13.5, -1.8], [1.0, 13.8, 6.0], [1.6, 13.6, 10.6], [2.2, 9.6, 13.4], [2.6, 6.6, 14.6]] },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 13.0], [3.0, 7.0, 19.0]] },
+    "Z": { "role": "Right outside receiver: post, clears the right side", "route": 2.0, "track": [[0, 47, -1.8], [1.0, 46.8, 6.0], [2.0, 44.0, 13.0]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end: unblocked", "track": [[0, 21.8, 0.9]],
+      "then": {
+        "chase": [[0.5, 23.0, 0.0], [1.0, 25.0, -1.6], [1.5, 27.4, -2.6], [2.0, 29.4, -2.4]],
+        "home": [[0.5, 21.6, -0.6], [1.0, 21.6, -2.6], [1.5, 21.8, -4.4], [1.9, 21.8, -5.2]] } },
+    "W": { "key": true, "role": "Weak-side linebacker: curl-to-flat zone on the left", "track": [[0, 22.3, 4.8], [0.6, 23.6, 4.0], [1.2, 26.0, 3.6], [1.8, 27.0, 4.4]],
+      "then": { "chase": [[2.6, 24.0, 5.6], [3.6, 17.0, 6.4]], "home": [[2.6, 19.0, 4.4]] } },
+    "M": { "role": "Middle linebacker: bites on the run fake", "track": [[0, 27.6, 5.0], [0.6, 29.0, 4.4], [1.2, 31.0, 3.8], [2.0, 30.0, 5.0]] },
+    "S": { "role": "Strong-side linebacker: bites on the run fake", "track": [[0, 34.8, 4.6], [0.6, 35.0, 4.0], [1.4, 36.6, 3.2]] },
+    "SS": { "role": "Strong safety: curl-to-flat zone on the right", "track": [[0, 38, 8], [1.0, 38.4, 6.4], [2.0, 39.0, 7.4]] },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5, 7], [1.0, 5.4, 9.0], [2.0, 6.0, 13.6], [2.6, 6.6, 15.6]],
+      "then": { "chase": [[3.6, 9.6, 9.0]] } },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.0, 47.8, 9.0], [2.0, 46.6, 13.6]] },
+    "FS": { "role": "Free safety: deep middle third", "track": [[0, 26.67, 13], [1.0, 27.0, 13.4], [2.0, 26.0, 14.4]] }
+  },
+  "zones": [
+    { "owner": "CBL", "label": "Deep third", "cx": 8.9, "cy": 17, "rx": 8.6, "ry": 3.2 },
+    { "owner": "FS", "label": "Deep third", "cx": 26.67, "cy": 17, "rx": 8.6, "ry": 3.2 },
+    { "owner": "CBR", "label": "Deep third", "cx": 44.4, "cy": 17, "rx": 8.6, "ry": 3.2 },
+    { "owner": "W", "label": "Curl-flat", "cx": 13, "cy": 7.5, "rx": 6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 26.67, "cy": 8.5, "rx": 4.6, "ry": 3.0 },
+    { "owner": "SS", "label": "Curl-flat", "cx": 40.5, "cy": 7.5, "rx": 6, "ry": 3.2 }
+  ],
+  "zonesFrom": 1.4,
+  "branchQuestion": "What does the unblocked end do?",
+  "branchOrder": ["chase", "home"],
+  "branches": {
+    "chase": { "label": "Chases the running back", "throws": [{ "to": "Y", "release": 2.3, "arrive": 2.6 }] },
+    "home": { "label": "Stays home and rushes", "throws": [{ "to": "Y", "release": 1.7, "arrive": 2.0 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Under center with one running back: the offense looks ready to run. It has called a bootleg: a fake outside zone to the right, with the quarterback rolling the other way." },
+    { "t": 0.7, "title": "The fake",
+      "text": "The line steps right, the running back heads for the right edge, and the quarterback holds the ball out to him, then pulls it back. The linebackers flow right with the fake." },
+    { "t": 1.2, "title": "The end's choice",
+      "text": {
+        "chase": "The defensive end on the left sees the run going away and chases it from behind, like he's taught. Now nobody is between the quarterback and the left sideline.",
+        "home": "The defensive end on the left doesn't bite. He stays home and comes straight at the quarterback as he turns around."
+      } },
+    { "t": { "chase": 2.3, "home": 1.7 }, "title": "Three levels",
+      "text": {
+        "chase": "The quarterback rolls out with time to look. The corner route is covered deep, so he takes the tight end, who has dragged all the way across the field into the flat.",
+        "home": "With the end in his face, the quarterback has to throw right away. He dumps it to the tight end, who's just crossing the middle."
+      } },
+    { "t": { "chase": 3.6, "home": 2.6 }, "title": "The result",
+      "text": {
+        "chase": "A gain of about 8, with the quarterback never touched. If the flat had been covered, he could have run.",
+        "home": "A gain of about 4. The bootleg still worked as a safe throw, but a disciplined end took away the big play."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the bootleg",
+      "points": [
+        "It starts as a run fake one way, usually outside zone, and the quarterback rolls out the other way.",
+        "Receivers flood the side he's rolling to at three depths: a deep route, a deeper out or corner, and a drag into the flat.",
+        "The quarterback can throw on the move or run if nobody covers him.",
+        "It works best when the run game is strong enough that defenders chase the fake."
+      ],
+      "risks": "The defender on the backside is unblocked. If he stays home, the quarterback has to throw immediately or take a hit."
+    },
+    "defense": {
+      "name": "The defense: Cover 3 against the bootleg",
+      "points": [
+        "Linebackers flow with the run fake, away from where the ball is going.",
+        "The backside end is supposed to stay home and contain the quarterback.",
+        "The curl-flat defender on the bootleg side has to choose between the drag and the corner route."
+      ],
+      "risks": "Everyone chasing the fake. Then the quarterback has a whole side of the field to himself."
+    },
+    "counters": [
+      { "name": "Stay home", "text": "The backside end checks for the bootleg before chasing. See Edge contain vs the bootleg." },
+      { "name": "Read the guards", "text": "Linebackers who see linemen stepping right but the quarterback going left can turn around in time." },
+      { "name": "Match the drag", "text": "A linebacker who follows the tight end across the field takes away the easiest throw." }
+    ],
+    "tv": [
+      "A run fake one way and the quarterback rolling the other.",
+      "A tight end running all the way across the field near the line.",
+      "A defensive end chasing a running back who doesn't have the ball.",
+      "The quarterback throwing on the run toward the sideline."
+    ],
+    "related": [
+      { "id": "qb_out_of_pocket", "why": "Which quarterbacks throw from outside the pocket most." },
+      { "id": "play_action_rate", "why": "Which offenses use play action most." },
+      { "id": "te_epa_target", "why": "Which tight ends add the most per target." },
+      { "id": "qb_pa_boost", "why": "Which quarterbacks gain the most from play action." }
+    ]
+  }
+}

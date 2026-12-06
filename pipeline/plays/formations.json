@@ -32,6 +32,14 @@
       { "id": "Y", "label": "Y", "role": "Tight end, next to the right tackle", "at": [32.9, -0.8] },
       { "id": "Z", "label": "Z", "role": "Right outside receiver", "at": [47, -1.8] }
     ],
+    "gun_bunch_right": [
+      { "id": "QB", "label": "QB", "role": "Quarterback", "at": [26.67, -5] },
+      { "id": "RB", "label": "RB", "role": "Running back", "at": [24.4, -5] },
+      { "id": "X", "label": "X", "role": "Left outside receiver", "at": [6, -0.8] },
+      { "id": "Y", "label": "Y", "role": "Bunch: the point receiver, on the line", "at": [38.5, -0.8] },
+      { "id": "H", "label": "H", "role": "Bunch: inside receiver, off the line", "at": [37.0, -2.2] },
+      { "id": "Z", "label": "Z", "role": "Bunch: outside receiver, off the line", "at": [40.0, -2.2] }
+    ],
     "singleback": [
       { "id": "QB", "label": "QB", "role": "Quarterback, under center", "at": [26.67, -1.5] },
       { "id": "RB", "label": "RB", "role": "Running back", "at": [26.67, -6.5] },

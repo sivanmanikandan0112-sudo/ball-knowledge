@@ -1,0 +1,128 @@
+{
+  "id": "wheel_vs_cover_1",
+  "title": "The wheel route",
+  "offense": "Running back wheel",
+  "defense": "Cover 1 or Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["wheel", "cover_1"],
+  "reviewed": false,
+  "terms": ["wheel", "man_coverage", "rub", "cover_1", "cover_3", "single_high"],
+  "question": "The running back runs a wheel: out toward the sideline, then straight up the field. Against man coverage, which defender gets stuck chasing him?",
+  "setup": "Blue circles are the offense, orange squares are the defense. One deep safety: it could be Cover 1 (man) or Cover 3 (zone). Click a defender, or pick from the list.",
+  "options": [
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "Right. In man coverage he has the running back. A linebacker chasing a running back 15 yards down the sideline is a mismatch, and H's route across his path makes it worse." },
+    { "id": "CBL", "player": "CBL", "label": "Left cornerback (CB)", "why": "In man coverage he runs deep with X. In Cover 3 he'd take the wheel instead, which is why the defense's call matters." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "He covers H, who runs inside, across the linebacker's path." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's deep in the middle. He can help late, but he isn't covering the running back." }
+  ],
+  "answer": "W",
+  "view": [-9.5, 22],
+  "splitStep": 1,
+  "focusX": 18,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.5, 26.67, -7.0]] },
+    "RB": { "key": true, "role": "Running back: wheel route", "route": 3.3, "track": [[0, 24.4, -5], [0.6, 22.0, -4.2], [1.2, 18.0, -2.6], [1.6, 15.6, -0.4], [2.2, 14.0, 5.0], [2.8, 13.6, 11.0], [3.3, 13.6, 16.0]],
+      "then": { "man": [[3.8, 13.4, 19.6]] } },
+    "H": { "key": true, "role": "Left slot receiver: under route, across the linebacker's path", "route": 1.6, "track": [[0, 13.5, -1.8], [0.5, 14.4, 2.0], [1.0, 17.6, 4.6], [1.6, 22.0, 6.4]],
+      "then": { "zone": [[2.25, 25.6, 7.2], [2.8, 29.0, 8.0]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 21.0]] },
+    "Y": { "role": "Right slot receiver: out route", "route": 1.6, "track": [[0, 38, -0.8], [1.0, 38.4, 6.0], [1.6, 40.6, 7.0]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 46.8, 6.0], [2.0, 46.6, 15.0], [3.0, 46.4, 21.0]] },
+
+    "W": { "key": true, "role": "Linebacker", "track": [[0, 23.2, 5.2]],
+      "then": {
+        "man": [[0.6, 22.4, 4.0], [1.2, 19.6, 2.6], [1.6, 17.6, 3.6], [2.2, 16.2, 4.4], [2.8, 15.4, 8.6], [3.3, 15.0, 12.6], [3.8, 14.6, 16.0]],
+        "zone": [[0.6, 22.0, 6.0], [1.4, 17.0, 6.6], [2.2, 14.6, 6.0]] } },
+    "CBL": { "key": true, "role": "Left cornerback", "track": [[0, 6.0, 6.0]],
+      "then": {
+        "man": [[1.0, 6.4, 8.4], [2.0, 6.8, 15.6], [3.0, 7.2, 21.0]],
+        "zone": [[1.0, 6.2, 9.0], [2.0, 8.4, 13.0], [2.8, 12.0, 12.4], [3.3, 13.0, 14.6]] } },
+    "N": { "role": "Nickel", "track": [[0, 14.0, 5.0]],
+      "then": {
+        "man": [[0.5, 14.4, 4.6], [1.0, 17.0, 5.4], [1.6, 21.4, 7.2]],
+        "zone": [[0.5, 14.4, 6.4], [1.0, 15.6, 8.4], [1.6, 17.4, 9.6]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2]],
+      "then": {
+        "man": [[1.0, 34.6, 4.8], [1.6, 39.6, 6.4]],
+        "zone": [[1.0, 29.6, 8.4], [2.0, 28.8, 9.4], [2.8, 29.4, 8.8]] } },
+    "SS": { "role": "Strong safety", "track": [[0, 38.5, 7.5], [1.0, 39.0, 9.0], [1.6, 40.6, 8.6]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.0, 6.0], [1.0, 47.4, 8.4], [2.0, 47.0, 15.0], [3.0, 46.8, 20.0]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.0, 14.6]],
+      "then": { "man": [[2.4, 21.0, 16.0], [3.3, 16.8, 18.0], [3.8, 14.8, 19.4]], "zone": [[2.4, 26.67, 15.6]] } }
+  },
+  "man": [
+    { "def": "W", "off": "RB", "to": 0.5 }, { "def": "N", "off": "H", "to": 0.5 },
+    { "def": "CBL", "off": "X", "to": 0.5 }, { "def": "CBR", "off": "Z", "to": 0.5 }
+  ],
+  "branchQuestion": "Which coverage is it?",
+  "branchOrder": ["man", "zone"],
+  "branches": {
+    "man": { "label": "Cover 1: man-to-man", "throws": [{ "to": "RB", "release": 2.4, "arrive": 3.3 }] },
+    "zone": { "label": "Cover 3: zone", "throws": [{ "to": "H", "release": 1.8, "arrive": 2.25 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "One safety deep in the middle. That could be man coverage (Cover 1) or zone (Cover 3), and the offense has a play for both. The running back will run a wheel to the left." },
+    { "t": 1.2, "title": "Out, then up",
+      "text": {
+        "man": "It's man coverage. The running back heads for the sideline and the linebacker follows. H cuts inside, straight across the linebacker's path.",
+        "zone": "It's zone. The linebacker widens to his short zone and lets the running back go. The corner stays deep in his third, watching for anything coming up the sideline."
+      } },
+    { "t": { "man": 2.2, "zone": 1.8 }, "title": "The turn",
+      "text": {
+        "man": "The running back turns up the sideline. The linebacker had to go around H and is two steps behind, and the corner is deep with X.",
+        "zone": "The corner sees the wheel coming and drifts toward it. But with the linebacker wide, the middle is open for H. The quarterback throws."
+      } },
+    { "t": { "man": 3.3, "zone": 2.25 }, "title": "The catch",
+      "text": {
+        "man": "The running back catches it 16 yards downfield in stride, with the linebacker trailing.",
+        "zone": "H catches it about 7 yards downfield, between the linebackers."
+      } },
+    { "t": { "man": 3.8, "zone": 2.8 }, "title": "The result",
+      "text": {
+        "man": "A gain of about 20 before the safety arrives. Linebackers covering running backs in space is one of the oldest mismatches in football.",
+        "zone": "A gain of about 8. The zone took away the wheel, so the quarterback took the space it left."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the wheel",
+      "points": [
+        "The running back starts toward the sideline like a swing route, then turns straight up the field.",
+        "Against man coverage, it matches a running back against a linebacker in open space.",
+        "A route by the slot across the linebacker's path makes it harder for him to keep up.",
+        "Against zone, the other routes attack the space left by defenders who widen."
+      ],
+      "risks": "It's a long throw to a running back. Against zone with a corner sinking, the wheel is covered."
+    },
+    "defense": {
+      "name": "The defense: Cover 1 vs Cover 3",
+      "points": [
+        "Both look the same before the snap: one safety deep.",
+        "In Cover 1, a linebacker usually has the running back man-to-man.",
+        "In Cover 3, the corner's deep third covers anything up the sideline, including a wheel."
+      ],
+      "risks": "Linebackers in man coverage against fast running backs."
+    },
+    "counters": [
+      { "name": "Swap assignments", "text": "Put a safety or nickel on the running back when he's a receiving threat." },
+      { "name": "Play zone", "text": "In Cover 3 the corner's deep third covers the wheel." },
+      { "name": "Disrupt the rub", "text": "The linebacker goes over the top of crossing routes instead of under them." }
+    ],
+    "tv": [
+      "A running back heading for the sideline, then turning straight up the field.",
+      "A linebacker chasing him, a couple of steps behind.",
+      "A slot receiver running inside right in front of the linebacker.",
+      "Long completions to running backs down the sideline."
+    ],
+    "related": [
+      { "id": "rb_target_share", "why": "Which running backs get the most targets." },
+      { "id": "rb_rec_yac", "why": "Which backs gain the most after the catch." },
+      { "id": "lb_coverage_tackles", "why": "Which linebackers make the most tackles after catches." },
+      { "id": "wr_deep_target_rate", "why": "Which receivers see the most deep targets." }
+    ]
+  }
+}

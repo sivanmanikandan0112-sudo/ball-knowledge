@@ -1,0 +1,123 @@
+{
+  "id": "third_and_long_sticks",
+  "title": "3rd and long: defending the sticks",
+  "offense": "3rd-and-long passing",
+  "defense": "Cover 3, deep drops",
+  "side": "defense",
+  "kind": "situation",
+  "concepts": ["third_down", "cover_3"],
+  "reviewed": false,
+  "terms": ["sticks", "cover_3", "hook", "deep_third", "crosser"],
+  "question": "3rd and 12. The defense drops seven into coverage. Where is it happiest to see the ball caught?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The line across the field is the first-down marker, 12 yards away.",
+  "options": [
+    { "id": "short", "label": "In front of the defenders, well short of the first-down line", "why": "Right. A 7-yard catch on 3rd and 12 is a punt, as long as the defenders rally and tackle. The defense gives up the short throw on purpose." },
+    { "id": "sticks", "label": "Right at the first-down line", "why": "That's exactly where the offense wants to throw. The defense sinks to that depth to take those throws away." },
+    { "id": "deep", "label": "Deep down the field", "why": "Deep throws are the worst outcome. The three deep defenders stay deep for that reason." },
+    { "id": "sideline", "label": "At the sideline, so the receiver steps out", "why": "Stepping out doesn't matter here. What matters is whether the catch reaches the first-down line." }
+  ],
+  "answer": "short",
+  "view": [-9.5, 23],
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "areas": [
+    { "x1": 0.5, "y1": 11.85, "x2": 52.8, "y2": 12.15, "label": "" }
+  ],
+  "labels": [{ "x": 45.5, "y": 12.6, "text": "1st-down line" }],
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.8, 26.67, -7.6], [1.5, 26.67, -7.2]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver: dig at 13", "route": 2.2, "track": [[0, 6, -0.8], [1.4, 6.2, 13.0], [2.2, 12.0, 13.4]] },
+    "H": { "key": true, "role": "Left slot receiver: shallow drag", "route": 2.5, "track": [[0, 13.5, -1.8], [0.6, 15.4, 2.0], [1.4, 21.0, 4.4], [2.0, 26.0, 5.0]],
+      "then": { "short": [[2.3, 28.4, 5.1], [3.0, 32.0, 6.6], [3.4, 33.6, 8.4]], "sticks": [[2.5, 30.0, 5.2]] } },
+    "Y": { "key": true, "role": "Right slot receiver: curl at 12", "route": 2.0, "track": [[0, 38, -0.8], [1.6, 38.4, 12.6], [2.0, 37.6, 11.8]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 47.4, 6.0], [2.2, 47.8, 16.0], [3.0, 48.0, 22.0]] },
+
+    "M": { "key": true, "role": "Middle linebacker: hook zone, sinks to 12", "track": [[0, 30, 5.2], [1.0, 30.4, 9.8], [1.8, 31.6, 12.0]],
+      "then": { "short": [[2.6, 31.8, 10.4], [3.4, 33.2, 9.4]], "sticks": [[2.8, 36.4, 12.4]] } },
+    "SS": { "key": true, "role": "Strong safety: curl-to-flat zone on the right", "track": [[0, 38.5, 7.5], [1.0, 39.6, 9.6], [1.8, 39.6, 11.0]],
+      "then": { "short": [[2.6, 37.0, 9.6], [3.4, 34.6, 8.8]], "sticks": [[2.8, 38.4, 12.2]] } },
+    "W": { "role": "Linebacker: hook zone on the left, sinks to 12", "track": [[0, 23.2, 5.2], [1.0, 21.4, 9.6], [1.8, 20.4, 12.0]],
+      "then": { "short": [[2.6, 24.0, 9.6], [3.4, 29.0, 8.6]] } },
+    "N": { "role": "Nickel: curl-to-flat zone on the left", "track": [[0, 14.5, 5], [1.0, 12.0, 8.0], [1.8, 10.4, 10.4]] },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5, 7], [1.0, 5.4, 10.0], [2.0, 6.0, 15.0]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.0, 48.0, 10.0], [2.2, 47.8, 16.0], [3.0, 47.8, 21.0]] },
+    "FS": { "role": "Free safety: deep middle third", "track": [[0, 26.67, 14], [1.0, 26.67, 15.6], [2.0, 27.6, 17.0]] }
+  },
+  "zones": [
+    { "owner": "CBL", "label": "Deep third", "cx": 8.9, "cy": 19.5, "rx": 8.6, "ry": 3.4 },
+    { "owner": "FS", "label": "Deep third", "cx": 26.67, "cy": 19.5, "rx": 8.6, "ry": 3.4 },
+    { "owner": "CBR", "label": "Deep third", "cx": 44.4, "cy": 19.5, "rx": 8.6, "ry": 3.4 },
+    { "owner": "N", "label": "Curl-flat", "cx": 10.5, "cy": 10, "rx": 6, "ry": 3.0 },
+    { "owner": "W", "label": "Hook", "cx": 21, "cy": 11.5, "rx": 4.6, "ry": 2.8 },
+    { "owner": "M", "label": "Hook", "cx": 31, "cy": 11.5, "rx": 4.6, "ry": 2.8 },
+    { "owner": "SS", "label": "Curl-flat", "cx": 41.5, "cy": 10, "rx": 6, "ry": 3.0 }
+  ],
+  "branchQuestion": "Where does the quarterback throw?",
+  "branchOrder": ["short", "sticks"],
+  "branches": {
+    "short": { "label": "Underneath to the drag", "throws": [{ "to": "H", "release": 1.9, "arrive": 2.3 }] },
+    "sticks": { "label": "The curl at the first-down line", "throws": [{ "to": "Y", "release": 2.1, "arrive": 2.8, "incomplete": true }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "3rd and 12. The defense rushes four and drops seven into Cover 3. The plan isn't to stop every completion. It's to stop every completion past the first-down line." },
+    { "t": 1.0, "title": "Sinking to the sticks",
+      "text": "The short defenders drop deeper than usual, to about 12 yards, right at the first-down line. The deep defenders stay deep. That leaves open space underneath, on purpose." },
+    { "t": { "short": 1.9, "sticks": 2.1 }, "title": "The throw",
+      "text": {
+        "short": "Everything at 12 yards is crowded, so the quarterback takes the drag route underneath, about 5 yards downfield.",
+        "sticks": "The quarterback waits for the curl at the first-down line and throws it into the window between the linebacker and the safety."
+      } },
+    { "t": { "short": 2.3, "sticks": 2.8 }, "title": "The catch point",
+      "text": {
+        "short": "H catches it running across the field, with every short defender in front of him and turning to chase.",
+        "sticks": "The window closes. The linebacker and safety both arrive as the ball does."
+      } },
+    { "t": { "short": 3.4, "sticks": 2.9 }, "title": "The result",
+      "text": {
+        "short": "A gain of 8, tackled 4 yards short of the first down. Fourth down, punt. The defense gave up a completion and won the down.",
+        "sticks": "Incomplete. Fourth down, punt. Sinking to the first-down line made the throw the offense needed the hardest one on the field."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: defending the sticks",
+      "points": [
+        "On 3rd and long, the first-down line is the target. The defense sets its drops to that depth.",
+        "Short throws are allowed on purpose, as long as defenders rally and tackle before the line.",
+        "Deep defenders stay deep, because a big play is the only thing worse than a first down.",
+        "The defense needs good tacklers: a missed tackle turns an 8-yard catch into a first down."
+      ],
+      "risks": "Missed tackles, and receivers who catch it short and run past the line. Rushing only four also gives the quarterback time."
+    },
+    "offense": {
+      "name": "The offense: 3rd and long",
+      "points": [
+        "Routes are built to reach the first-down line, not just get open.",
+        "The quarterback has to decide whether to force it to the line or take the short throw and hope for yards after the catch.",
+        "Screens and draws are other answers when the defense drops deep."
+      ],
+      "risks": "Throwing into tight windows at the line, where defenders are waiting."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Yards after the catch", "text": "A short throw to a receiver running across the field can turn into a first down if one tackle is missed." },
+      { "name": "Draws and screens", "text": "Defenders sinking deep leave room underneath for a run or a screen." },
+      { "name": "Go past the sticks", "text": "Routes that break 2 or 3 yards past the line, behind the short defenders, beat drops set at the line." }
+    ],
+    "tv": [
+      "Linebackers dropping to 10 or 12 yards on 3rd and long.",
+      "Short completions followed by a gang of defenders tackling right away.",
+      "Receivers turning back to the quarterback right at the first-down line.",
+      "The offense punting after completing a pass."
+    ],
+    "related": [
+      { "id": "def_third_down", "why": "Which defenses get off the field on 3rd down." },
+      { "id": "qb_third_long_epa", "why": "Which quarterbacks do best on 3rd and long." },
+      { "id": "air_yards_to_sticks", "why": "Who throws past the first-down marker." },
+      { "id": "db_tackle_share", "why": "Which defensive backs make the most tackles." }
+    ]
+  }
+}
