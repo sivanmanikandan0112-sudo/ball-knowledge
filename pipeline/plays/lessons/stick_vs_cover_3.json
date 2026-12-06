@@ -1,0 +1,126 @@
+{
+  "id": "stick_vs_cover_3",
+  "title": "Stick vs Cover 3",
+  "offense": "Stick",
+  "defense": "Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["stick", "cover_3"],
+  "reviewed": false,
+  "terms": ["cover_3", "flat", "curl", "read", "high_low", "sticks"],
+  "question": "On Stick, the quarterback picks between two short routes by watching one defender. Which one?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The tight end will stop at 6 yards (the stick) and the slot receiver will run to the flat. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "Right. He's the curl-to-flat defender on that side. If he widens to the flat, the stick is open inside him. If he stays on the stick, the flat is open outside him." },
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "He covers the hook zone inside. He matters if the stick sits too far inside, but the read is the defender outside." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "In Cover 3 he runs deep with Z and is out of the picture for a throw this short." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's deep in the middle, 14 yards away from either route." }
+  ],
+  "answer": "N",
+  "view": [-8.5, 22],
+  "splitStep": 1,
+  "focusX": 38,
+  "formation": { "offense": "gun_trips_right", "defense": "nickel_1high" },
+  "protection": "pass",
+  "eyes": { "from": 0.5, "to": 1.0, "target": "N", "label": "QB's eyes" },
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: quick three-step drop", "track": [[0, 26.67, -5], [0.6, 26.67, -6.8], [1.0, 26.67, -6.6]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver: slant", "route": 1.2, "track": [[0, 6, -0.8], [0.6, 6.4, 3.8], [1.2, 9.6, 6.6]] },
+    "Y": { "key": true, "role": "Tight end: the stick, 6 yards then turn outside", "route": 1.4, "track": [[0, 32.9, -0.8], [0.9, 33.6, 5.0], [1.2, 34.4, 6.0], [1.4, 34.8, 5.6]],
+      "then": { "stick": [[2.0, 35.6, 8.2], [2.4, 35.8, 9.4]] } },
+    "H": { "key": true, "role": "Slot receiver: flat route", "route": 1.7, "track": [[0, 39.5, -1.8], [0.6, 41.0, 0.4], [1.2, 44.6, 2.4], [1.7, 47.3, 3.4]],
+      "then": { "flat": [[2.4, 48.8, 7.8]] } },
+    "Z": { "role": "Right outside receiver: go route, clears the corner", "route": 2.2, "track": [[0, 47, -1.8], [1.0, 47.4, 6.0], [2.2, 47.8, 16.5]] },
+
+    "N": { "key": true, "role": "Nickel: curl-to-flat zone", "track": [[0, 40.5, 5], [0.4, 40.8, 5.6]],
+      "then": {
+        "stick": [[0.9, 42.4, 5.0], [1.4, 44.4, 4.2], [2.0, 45.0, 4.4]],
+        "flat": [[0.9, 40.0, 6.4], [1.4, 37.2, 6.4], [1.8, 36.6, 6.4]] } },
+    "SS": { "key": true, "role": "Strong safety: hook zone", "track": [[0, 38.5, 7.5], [0.8, 37.0, 8.6], [1.4, 35.8, 9.6]],
+      "then": { "stick": [[2.0, 35.8, 9.6], [2.4, 35.6, 10.0]] } },
+    "CBR": { "key": true, "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.0, 47.8, 10.0]],
+      "then": { "stick": [[2.0, 47.8, 15.0]], "flat": [[1.6, 48.2, 10.0], [2.4, 49.2, 8.6]] } },
+    "M": { "role": "Middle linebacker: hook zone", "track": [[0, 30, 5.2], [0.8, 29.4, 8.0], [1.4, 29.0, 9.2]] },
+    "W": { "role": "Linebacker: curl-to-flat zone on the left", "track": [[0, 23.2, 5.2], [0.8, 20.4, 6.8], [1.4, 17.0, 7.8]] },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5, 7], [1.0, 5.4, 9.0], [1.6, 5.8, 11.0]] },
+    "FS": { "role": "Free safety: deep middle third", "track": [[0, 26.67, 14], [1.0, 27.6, 14.6], [2.0, 29.0, 14.0]] }
+  },
+  "zones": [
+    { "owner": "CBL", "label": "Deep third", "cx": 8.9, "cy": 19, "rx": 8.6, "ry": 3.6 },
+    { "owner": "FS", "label": "Deep third", "cx": 26.67, "cy": 19, "rx": 8.6, "ry": 3.6 },
+    { "owner": "CBR", "label": "Deep third", "cx": 44.4, "cy": 19, "rx": 8.6, "ry": 3.6 },
+    { "owner": "W", "label": "Curl-flat", "cx": 12, "cy": 8.5, "rx": 6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 25.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "SS", "label": "Hook", "cx": 34.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "N", "label": "Curl-flat", "cx": 44.6, "cy": 6.5, "rx": 6.5, "ry": 3.4 }
+  ],
+  "branchQuestion": "What does the nickel do?",
+  "branchOrder": ["stick", "flat"],
+  "branches": {
+    "stick": { "label": "Widens to the flat route", "throws": [{ "to": "Y", "release": 1.0, "arrive": 1.5 }] },
+    "flat": { "label": "Squeezes the stick", "throws": [{ "to": "H", "release": 0.95, "arrive": 1.7 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Three receivers on the right and one deep safety: Cover 3. The offense has called Stick, a quick-throw concept that's a favourite on 3rd and short. The ball will be out in about a second." },
+    { "t": 0.9, "title": "One defender, two routes",
+      "text": {
+        "stick": "Z runs deep and takes the corner away. The tight end pushes to 6 yards and the slot heads for the flat. The nickel has both in his zone, and he widens toward the flat.",
+        "flat": "Z runs deep and takes the corner away. The tight end pushes to 6 yards and the slot heads for the flat. The nickel has both in his zone, and he squeezes inside toward the tight end."
+      } },
+    { "t": { "stick": 1.0, "flat": 0.95 }, "title": "The throw",
+      "text": {
+        "stick": "The tight end turns around at 6 yards with nobody between him and the quarterback. The ball's on the way.",
+        "flat": "With the nickel inside, the flat is empty. The quarterback throws to the slot receiver heading for the sideline."
+      } },
+    { "t": { "stick": 1.5, "flat": 1.7 }, "title": "The catch",
+      "text": {
+        "stick": "The tight end catches it at 6 yards, between the nickel and the hook defender.",
+        "flat": "The slot catches it near the sideline with the corner still backpedalling from 10 yards away."
+      } },
+    { "t": { "stick": 2.4, "flat": 2.4 }, "title": "The result",
+      "text": {
+        "stick": "A gain of about 9 before the safety tackles him. On 3rd and short, that's a first down.",
+        "flat": "A gain of about 8. Whichever way the nickel goes, the ball goes the other way."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: Stick",
+      "points": [
+        "A short route that stops at about 6 yards and turns outside (the stick), and a route to the flat outside it.",
+        "Together they put the curl-to-flat defender in a two-on-one.",
+        "The outside receiver runs deep to take the cornerback away.",
+        "The ball comes out fast, so it works against the blitz and on 3rd and short."
+      ],
+      "risks": "It's a short gain by design. A defender who reads it and jumps the stick can intercept it, and it can't pick up 3rd and long."
+    },
+    "defense": {
+      "name": "The defense: Cover 3",
+      "points": [
+        "Three deep defenders and four short.",
+        "One curl-to-flat defender on each side covers everything outside the hook defender, from the flat up to about 12 yards.",
+        "Against Stick, he's outnumbered unless the hook defender helps."
+      ],
+      "risks": "Quick throws to the flat side. The deep defenders are too far away to help."
+    },
+    "counters": [
+      { "name": "Match the routes", "text": "In Cover 3 Match the hook defender takes the stick and the nickel jumps the flat." },
+      { "name": "Press the outside receiver", "text": "Jamming the receivers slows the routes and gives the defense time to rally." },
+      { "name": "Rally and tackle", "text": "If the gain is going to be short, make it short: everyone sprints to the ball." }
+    ],
+    "tv": [
+      "A tight end or slot running 5 or 6 yards and turning around.",
+      "Another receiver running flat to the sideline underneath.",
+      "A quarterback throwing in about a second, often on 3rd and short.",
+      "One defender between two receivers, choosing."
+    ],
+    "related": [
+      { "id": "time_to_throw", "why": "How quickly quarterbacks get the ball out." },
+      { "id": "te_chain_mover", "why": "Which tight ends move the chains." },
+      { "id": "def_third_down", "why": "Which defenses get off the field on 3rd down." },
+      { "id": "yac_oe", "why": "Who gains the most after the catch." }
+    ]
+  }
+}

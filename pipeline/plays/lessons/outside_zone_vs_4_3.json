@@ -1,0 +1,125 @@
+{
+  "id": "outside_zone_vs_4_3",
+  "title": "Outside zone vs a 4-3 front",
+  "offense": "Outside zone",
+  "defense": "4-3 pursuit",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["outside_zone", "pursuit"],
+  "reviewed": false,
+  "terms": ["outside_zone", "zone_blocking", "cutback", "edge"],
+  "question": "On outside zone, the running back decides between bouncing outside and cutting up by watching one block. Whose?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The whole line will run to the right. Click a player, or pick from the list.",
+  "options": [
+    { "id": "Y", "player": "Y", "label": "Tight end (Y)", "why": "Right. He's trying to get outside the defensive end. If he gets there, the edge is sealed and the back bounces outside. If the end widens and stays outside him, the back cuts up inside." },
+    { "id": "RT", "player": "RT", "label": "Right tackle (T)", "why": "He climbs to the linebacker. His block matters, but the read is the edge." },
+    { "id": "C", "player": "C", "label": "Center (C)", "why": "He's trying to get across the nose tackle's face. The back is long past him by the time he decides." },
+    { "id": "Z", "player": "Z", "label": "Right receiver (Z)", "why": "He blocks the cornerback out wide. That only matters once the back is already outside." }
+  ],
+  "answer": "Y",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 34,
+  "splitStep": 2,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off, then fakes a bootleg the other way", "track": [[0, 26.67, -1.5], [0.4, 27.6, -2.6], [0.7, 28.6, -3.4], [1.6, 25.0, -6.0]] },
+    "RB": { "key": true, "role": "Running back: aims outside the tight end and reads his block", "path": { "until": 3.1, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.4, 28.0, -5.6], [0.7, 29.6, -4.4], [1.1, 32.0, -3.0], [1.5, 34.2, -1.6]],
+      "then": {
+        "bounce": [[1.9, 37.2, 0.4], [2.4, 39.6, 4.0], [3.0, 40.6, 9.0]],
+        "cut": [[1.9, 33.4, 0.8], [2.5, 33.2, 5.4], [3.1, 32.8, 10.0]] } },
+    "LT": { "role": "Left tackle: cuts off the backside end", "track": [[0, 22.5, -0.8], [0.5, 23.6, -0.4], [1.2, 24.4, -0.2]], "path": { "until": 0.5, "kind": "block" } },
+    "LG": { "role": "Left guard: up to the weak-side linebacker", "track": [[0, 24.6, -0.8], [0.5, 25.8, 0.2], [1.4, 27.6, 3.0]], "path": { "until": 1.4, "kind": "block" } },
+    "C": { "role": "Center: steps right to reach the nose tackle", "track": [[0, 26.67, -0.8], [0.5, 26.8, 0.0], [1.2, 27.6, 0.6]], "path": { "until": 0.5, "kind": "block" } },
+    "RG": { "role": "Right guard: steps right to reach the defensive tackle", "track": [[0, 28.73, -0.8], [0.5, 29.4, -0.2], [1.2, 30.4, 0.4]], "path": { "until": 0.5, "kind": "block" } },
+    "RT": { "role": "Right tackle: climbs to the strong-side linebacker", "track": [[0, 30.8, -0.8], [0.5, 31.8, 0.0], [1.2, 33.6, 2.0], [1.8, 35.0, 3.2]], "path": { "until": 1.8, "kind": "block" } },
+    "Y": { "key": true, "role": "Tight end: tries to get outside the defensive end", "path": { "until": 1.2, "kind": "block" }, "track": [[0, 32.9, -0.8], [0.4, 33.8, -0.2]],
+      "then": { "bounce": [[1.2, 35.0, 0.4], [2.0, 35.0, 0.6]], "cut": [[1.2, 36.4, 0.0], [2.0, 37.4, 0.4]] } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 3.5]] },
+    "H": { "role": "Left slot receiver: runs off the field", "track": [[0, 13.5, -1.8], [1.4, 14.5, 6.0]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.0, 3.0], [2.0, 46.6, 5.2]] },
+
+    "LE": { "label": "E", "role": "Left defensive end", "track": [[0, 21.8, 0.9], [0.6, 23.0, 0.2], [1.4, 24.6, 0.2]] },
+    "LDT": { "role": "Nose tackle", "track": [[0, 25.9, 0.9], [0.5, 26.6, 0.6], [1.2, 27.2, 1.2]] },
+    "RDT": { "role": "Defensive tackle", "track": [[0, 29.4, 0.9], [0.5, 29.8, 0.6], [1.2, 30.2, 1.2]] },
+    "RE": { "key": true, "role": "Right defensive end, outside the tight end", "track": [[0, 34.0, 0.9], [0.4, 34.6, 0.7]],
+      "then": { "bounce": [[1.2, 34.6, 0.6], [2.0, 34.2, 1.2]], "cut": [[1.2, 37.0, 0.6], [2.0, 38.0, 0.8]] } },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.8, 4.8], [0.8, 24.6, 4.4], [1.6, 27.2, 3.8], [2.4, 29.6, 6.0], [3.1, 31.0, 8.6]] },
+    "M": { "key": true, "role": "Middle linebacker: races to the outside", "track": [[0, 27.4, 5.0], [0.6, 29.2, 4.6], [1.4, 33.0, 4.0], [2.0, 35.2, 4.2]],
+      "then": { "bounce": [[2.6, 38.4, 5.6], [3.0, 40.0, 7.8]], "cut": [[2.6, 36.0, 5.2]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 33.8, 4.6], [0.6, 34.6, 4.4], [1.4, 35.8, 3.6], [2.0, 36.0, 3.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.6, 5.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.8, 5.2], [2.0, 47.2, 6.0]] },
+    "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 38.2, 6.6]],
+      "then": { "bounce": [[2.0, 39.4, 6.2], [2.6, 40.6, 7.0], [3.0, 41.0, 8.4]], "cut": [[2.0, 37.6, 6.4], [3.1, 34.6, 9.0]] } },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 27.4, 12.0]],
+      "then": { "bounce": [[3.0, 35.0, 11.6]], "cut": [[2.4, 30.4, 11.0], [3.1, 32.0, 10.6]] } }
+  },
+  "branchQuestion": "What does the defensive end do?",
+  "branchOrder": ["bounce", "cut"],
+  "branches": {
+    "bounce": { "label": "Gets sealed inside", "holders": [[0.7, "RB"]] },
+    "cut": { "label": "Fights to stay outside", "holders": [[0.7, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has called outside zone to the right. Inside zone aims between the guards. Outside zone aims at the edge, just outside the tight end, and stretches the whole defense sideways." },
+    { "t": 0.7, "title": "Everyone runs sideways",
+      "text": "Every lineman steps hard to the right and tries to get his head across the defender in front of him. The quarterback hands off on the run, and the back heads for the edge." },
+    { "t": 1.5, "title": "The read",
+      "text": {
+        "bounce": "The back watches the tight end's block. The tight end gets outside the defensive end and seals him in. The edge is open.",
+        "cut": "The back watches the tight end's block. The defensive end fights to stay outside, so the edge is closed. But that opens a lane just inside the block."
+      } },
+    { "t": 2.0, "title": "The defense chases",
+      "text": {
+        "bounce": "The back bounces outside. The linebackers are racing sideways to catch up.",
+        "cut": "The back plants and cuts up the field. The middle linebacker was racing to the edge and runs right past the lane."
+      } },
+    { "t": { "bounce": 3.0, "cut": 3.1 }, "title": "The result",
+      "text": {
+        "bounce": "A gain of about 9 before the safety and linebacker push him out of bounds.",
+        "cut": "A gain of about 10. Outside zone makes the defense run sideways, and fast defenders can overrun the cutback."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: outside zone",
+      "points": [
+        "Every lineman runs sideways and tries to get outside the defender in front of him.",
+        "The running back aims at the edge and reads the block there: outside if it's sealed, up the field if it isn't.",
+        "It stretches the defense sideways, so linebackers who chase too fast leave cutback lanes.",
+        "It sets up the bootleg: the quarterback faking one way and rolling out the other."
+      ],
+      "risks": "It needs athletic linemen who can move sideways. A defensive lineman who knocks a blocker back into the backfield wrecks the whole play."
+    },
+    "defense": {
+      "name": "The defense: pursuit",
+      "points": [
+        "The edge defender has to stay outside the blocker and keep the play from getting around him.",
+        "Linebackers race sideways to beat the blocks to the edge.",
+        "Backside defenders hold their gaps in case of a cutback."
+      ],
+      "risks": "Overrunning the play. Linebackers who race to the edge can be cut back on."
+    },
+    "counters": [
+      { "name": "Set the edge", "text": "An edge defender who stays outside the tight end forces every run back inside, toward help." },
+      { "name": "Penetrate", "text": "A defensive lineman who shoots into the backfield before the reach block lands can blow the play up." },
+      { "name": "Stay square", "text": "Linebackers who shuffle instead of sprinting keep their shoulders square, ready for the cutback." }
+    ],
+    "tv": [
+      "The entire offensive line moving sideways together at the snap.",
+      "A running back heading for the sideline with his eyes on one block.",
+      "Linebackers sprinting sideways, then a sudden cut up the field.",
+      "The quarterback faking a bootleg the other way after the handoff."
+    ],
+    "related": [
+      { "id": "ryoe", "why": "Which backs gain the most beyond what the blocking gives them." },
+      { "id": "ol_run_block", "why": "Which lines give their backs the most room." },
+      { "id": "time_to_los", "why": "How quickly backs reach the line." },
+      { "id": "rb_explosive_rate", "why": "Which backs break the most long runs." }
+    ]
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "play_action_deep_cross",
+  "title": "Play action and the deep cross",
+  "offense": "Play-action deep cross",
+  "defense": "Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["play_action", "deep_cross"],
+  "reviewed": false,
+  "terms": ["play_action", "crosser", "cover_3", "single_high", "hook"],
+  "question": "The quarterback fakes a handoff before throwing deep across the field. What does the fake do to the defense?",
+  "setup": "Blue circles are the offense, orange squares are the defense. H, the left slot receiver, will run across the field about 20 yards deep.",
+  "options": [
+    { "id": "lbs", "label": "Pulls the linebackers and safety toward the line, opening space behind them", "why": "Right. Defenders are taught to stop the run, so a good fake makes them step forward. Every step forward is a step they can't use to cover the crosser behind them." },
+    { "id": "rush", "label": "Slows down the pass rush", "why": "Defensive linemen do play the run first, which helps a bit, but the main target is the linebackers and safeties." },
+    { "id": "corners", "label": "Makes the cornerbacks come up", "why": "Corners in Cover 3 have deep thirds and usually ignore the fake. The outside receivers keep them busy." },
+    { "id": "time", "label": "Gives the receiver time to stop and wait", "why": "The crosser never stops. He's running full speed into space the defense left." }
+  ],
+  "answer": "lbs",
+  "view": [-9.5, 24],
+  "splitStep": 1,
+  "focusX": 30,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: fakes the handoff, then sets up to throw", "track": [[0, 26.67, -1.5], [0.5, 27.8, -3.4], [0.8, 28.2, -4.2], [1.4, 27.0, -7.0], [2.0, 26.4, -7.6], [2.4, 26.2, -7.4]] },
+    "RB": { "role": "Running back: fakes the run, then slips into the flat", "route": 2.4, "track": [[0, 26.67, -6.5], [0.5, 28.0, -5.0], [0.8, 29.2, -3.4], [1.2, 30.0, -1.4], [1.8, 32.6, -0.6], [2.4, 36.0, 1.0]],
+      "then": { "drop": [[2.85, 37.4, 1.5], [3.4, 38.6, 4.0]] } },
+    "H": { "key": true, "role": "Left slot receiver: deep crossing route", "route": 3.6,
+      "track": [[0, 13.5, -1.8], [1.0, 15.0, 6.0], [1.8, 18.6, 13.4], [2.6, 25.0, 18.4], [3.2, 31.0, 20.2], [3.6, 35.0, 20.6]],
+      "then": { "bite": [[4.2, 40.0, 22.0]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 23.0]] },
+    "Y": { "role": "Tight end: blocks like it's a run", "track": [[0, 32.9, -0.8], [0.5, 33.4, -0.2], [1.5, 33.4, -1.0]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 47.4, 6.0], [2.2, 47.8, 16.0], [3.0, 48.0, 22.0]] },
+
+    "W": { "key": true, "role": "Weak-side linebacker: hook zone", "track": [[0, 22.3, 4.8]],
+      "then": { "bite": [[0.6, 23.4, 3.4], [1.2, 24.4, 2.8], [2.0, 24.0, 4.6]], "drop": [[0.6, 21.8, 6.4], [1.6, 20.6, 9.6], [2.6, 20.4, 11.0]] } },
+    "M": { "key": true, "role": "Middle linebacker: hook zone", "track": [[0, 27.6, 5.0]],
+      "then": { "bite": [[0.6, 28.4, 3.6], [1.2, 29.2, 3.0], [2.0, 28.6, 5.6], [3.0, 29.6, 10.0]], "drop": [[0.6, 27.2, 7.0], [1.6, 27.2, 11.0], [2.6, 28.6, 15.6], [3.3, 31.4, 18.0]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6]],
+      "then": { "bite": [[0.6, 34.6, 3.2], [1.2, 34.0, 2.6]], "drop": [[0.6, 35.6, 5.6], [1.6, 37.0, 6.4], [2.4, 37.8, 5.4], [3.4, 38.4, 4.6]] } },
+    "SS": { "role": "Strong safety: curl-to-flat zone", "track": [[0, 38, 8]],
+      "then": { "bite": [[0.6, 37.6, 6.6], [1.2, 37.0, 5.6]], "drop": [[1.2, 39.0, 8.6], [2.4, 40.6, 9.4]] } },
+    "FS": { "key": true, "role": "Free safety: deep middle third", "track": [[0, 26.67, 13]],
+      "then": { "bite": [[1.0, 26.8, 12.4], [2.0, 27.0, 13.0], [3.0, 29.2, 15.6], [3.6, 32.4, 18.0], [4.2, 36.8, 20.8]], "drop": [[1.0, 26.67, 14.4], [2.0, 27.0, 16.6]] } },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5, 7], [1.0, 5.4, 9.0], [2.0, 6.0, 14.6], [3.0, 6.4, 21.0]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.0, 48.0, 9.0], [2.2, 47.8, 15.0], [3.0, 47.8, 20.6]] }
+  },
+  "zones": [
+    { "owner": "CBL", "label": "Deep third", "cx": 8.9, "cy": 20, "rx": 8.6, "ry": 3.6 },
+    { "owner": "FS", "label": "Deep third", "cx": 26.67, "cy": 20, "rx": 8.6, "ry": 3.6 },
+    { "owner": "CBR", "label": "Deep third", "cx": 44.4, "cy": 20, "rx": 8.6, "ry": 3.6 },
+    { "owner": "W", "label": "Hook", "cx": 20.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 29.0, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "SS", "label": "Curl-flat", "cx": 40.5, "cy": 8.5, "rx": 6, "ry": 3.2 }
+  ],
+  "branchQuestion": "Do the linebackers bite on the fake?",
+  "branchOrder": ["bite", "drop"],
+  "branches": {
+    "bite": { "label": "They step up for the run", "throws": [{ "to": "H", "release": 2.4, "arrive": 3.3 }] },
+    "drop": { "label": "They read pass and drop", "throws": [{ "to": "RB", "release": 2.4, "arrive": 2.85 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The quarterback is under center with a running back behind him, a classic running look. The defense is in Cover 3 with eight players near the line. The offense has a play-action pass called." },
+    { "t": 1.2, "title": "The fake",
+      "text": {
+        "bite": "The linemen fire forward like it's a run and the quarterback pushes the ball into the running back's belly. The linebackers and the strong safety step up to fill their run gaps. Even the free safety creeps forward.",
+        "drop": "The linemen fire forward like it's a run and the quarterback fakes the handoff. But the linebackers see the linemen aren't driving anyone back, and they drop into their zones."
+      } },
+    { "t": 2.4, "title": "The throw",
+      "text": {
+        "bite": "H has run across the field behind the linebackers, who are now 15 yards in front of him. The free safety is still recovering. The quarterback lets it go.",
+        "drop": "The middle linebacker has dropped deep enough to run with H. The quarterback checks the ball down to the running back in the flat."
+      } },
+    { "t": { "bite": 3.3, "drop": 2.85 }, "title": "The catch",
+      "text": {
+        "bite": "H catches it in stride about 20 yards downfield with nobody within five yards.",
+        "drop": "The running back catches it in the flat with the linebacker closing."
+      } },
+    { "t": { "bite": 4.2, "drop": 3.4 }, "title": "The result",
+      "text": {
+        "bite": "A gain of about 28 before the free safety catches up. Three steps forward on the fake turned into thirty yards behind them.",
+        "drop": "A gain of about 5. Play action only works when the defense believes the run."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: play action and the deep cross",
+      "points": [
+        "Everything looks like a run at first: the formation, the linemen firing forward, the fake handoff.",
+        "Linebackers and safeties who step up for the run open space behind them.",
+        "A receiver crossing the field 18 to 22 yards deep runs right into that space.",
+        "Play action works best when the offense runs the ball well, because defenders have to respect the fake."
+      ],
+      "risks": "The quarterback turns his back to the defense during the fake, so he's slow to see a blitz. Deep throws need time."
+    },
+    "defense": {
+      "name": "The defense: Cover 3 against play action",
+      "points": [
+        "Three deep, with linebackers responsible for short zones.",
+        "Linebackers read the offensive linemen: linemen who drive forward mean run, linemen who stay put mean pass.",
+        "The free safety has to stay deep no matter what the backfield shows."
+      ],
+      "risks": "Eyes in the backfield. Defenders who watch the fake instead of their keys get caught moving the wrong way."
+    },
+    "counters": [
+      { "name": "Read the linemen", "text": "Linebackers who watch the offensive linemen, not the ball, see that they aren't run blocking." },
+      { "name": "Rush the quarterback", "text": "The quarterback's back is turned during the fake. A blitz that comes free gets there before he can throw." },
+      { "name": "Keep the deep safety deep", "text": "The free safety ignores the fake entirely and stays over the top of the deepest route." }
+    ],
+    "tv": [
+      "A fake handoff with the linebackers jumping forward.",
+      "A receiver running across the whole field 20 yards deep.",
+      "Defenders turning around and chasing after the throw.",
+      "The quarterback with his back to the defense for a moment."
+    ],
+    "related": [
+      { "id": "play_action_rate", "why": "Which offenses use play action most." },
+      { "id": "qb_pa_boost", "why": "Which quarterbacks gain the most from play action." },
+      { "id": "air_yards_to_sticks", "why": "Who throws past the first-down marker." },
+      { "id": "off_explosive_rate", "why": "Which offenses make the most big plays." }
+    ]
+  }
+}

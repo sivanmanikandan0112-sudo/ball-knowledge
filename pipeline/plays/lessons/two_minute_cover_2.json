@@ -1,0 +1,121 @@
+{
+  "id": "two_minute_cover_2",
+  "title": "Two-minute defense: Cover 2 on the sideline",
+  "offense": "Two-minute passing",
+  "defense": "Cover 2, sideline first",
+  "side": "defense",
+  "kind": "situation",
+  "concepts": ["two_minute", "cover_2"],
+  "reviewed": false,
+  "terms": ["two_minute", "cover_2", "out_route", "dig", "deep_half", "flat"],
+  "question": "40 seconds left in the half, the offense has no timeouts and needs about 30 yards for a field goal. Which completion is the defense happiest to give up?",
+  "setup": "Blue circles are the offense, orange squares are the defense. A catch in bounds keeps the clock running. A catch out of bounds, or an incomplete pass, stops it.",
+  "options": [
+    { "id": "middle", "label": "A 12-yard catch in the middle of the field", "why": "Right. The receiver is tackled in bounds, the clock keeps running, and the offense has to rush to the line and spike it, burning a play and about 10 seconds." },
+    { "id": "out", "label": "A 10-yard out route at the sideline", "why": "That's exactly what the offense wants: yards and a stopped clock in one play." },
+    { "id": "deep", "label": "A 25-yard throw down the sideline", "why": "That's the worst one. It's most of the yards they need, and the receiver can step out of bounds." },
+    { "id": "inc", "label": "An incomplete pass", "why": "It costs the offense a down, but it stops the clock for free. Late in a half, time can matter more than downs." }
+  ],
+  "answer": "middle",
+  "view": [-9.5, 24],
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "labels": [{ "x": 26.67, "y": 22.5, "text": "0:40 left · no timeouts", "to": 1.0 }],
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop from the shotgun", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.5, 26.67, -7.0]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "X": { "role": "Left outside receiver: out route at 10", "route": 2.0, "track": [[0, 6, -0.8], [1.4, 6.2, 9.6], [1.7, 5.0, 10.2], [2.0, 2.6, 10.0]] },
+    "H": { "role": "Left slot receiver: seam", "route": 2.8, "track": [[0, 13.5, -1.8], [1.0, 14.4, 6.0], [2.0, 15.6, 15.0], [2.8, 16.4, 21.0]] },
+    "Y": { "key": true, "role": "Right slot receiver: dig across the middle at 12", "route": 2.4, "track": [[0, 38, -0.8], [1.4, 38.4, 11.6], [1.8, 35.6, 12.4], [2.4, 30.8, 12.6]],
+      "then": { "middle": [[2.55, 29.8, 12.6], [3.1, 27.8, 13.2]] } },
+    "Z": { "key": true, "role": "Right outside receiver: out route at 10", "route": 2.0, "track": [[0, 47, -1.8], [1.4, 46.8, 9.6], [1.7, 48.0, 10.2], [2.0, 50.6, 10.0]],
+      "then": { "out": [[2.45, 52.0, 9.8]] } },
+
+    "CBR": { "key": true, "role": "Right cornerback: flat zone, protects the sideline", "track": [[0, 48.6, 6.5], [0.8, 48.4, 7.6], [1.4, 48.2, 8.6], [1.8, 48.6, 9.2]],
+      "then": { "out": [[2.0, 50.0, 9.6], [2.45, 51.4, 10.2]] } },
+    "CBL": { "role": "Left cornerback: flat zone, protects the sideline", "track": [[0, 4.7, 6.5], [0.8, 5.0, 7.6], [1.4, 5.4, 8.6], [1.8, 4.8, 9.4], [2.2, 3.4, 9.8]] },
+    "FS": { "role": "Free safety: deep left half", "track": [[0, 21, 13], [0.9, 19.6, 15.0], [1.8, 17.0, 17.5], [2.8, 16.0, 19.6]] },
+    "SS": { "role": "Strong safety: deep right half", "track": [[0, 32.4, 13], [0.9, 34.0, 15.0], [1.8, 36.8, 17.0]],
+      "then": { "middle": [[3.1, 29.6, 15.0]], "out": [[2.6, 42.0, 15.4]] } },
+    "M": { "key": true, "role": "Middle linebacker: hook zone in the middle", "track": [[0, 30, 5.2], [0.8, 29.6, 8.6], [1.6, 29.0, 10.2]],
+      "then": { "middle": [[2.55, 29.2, 11.4], [3.1, 28.2, 12.4]] } },
+    "W": { "role": "Linebacker: hook zone on the left", "track": [[0, 23.2, 5.2], [0.9, 21.4, 8.2], [1.6, 19.8, 9.6]] },
+    "N": { "role": "Nickel: curl zone on the right", "track": [[0, 37, 5], [0.9, 38.0, 8.4], [1.6, 39.2, 10.0]] }
+  },
+  "zones": [
+    { "owner": "FS", "label": "Deep half", "cx": 13.3, "cy": 20, "rx": 12.5, "ry": 3.8 },
+    { "owner": "SS", "label": "Deep half", "cx": 40, "cy": 20, "rx": 12.5, "ry": 3.8 },
+    { "owner": "CBL", "label": "Flat", "cx": 5.5, "cy": 8, "rx": 5, "ry": 3.4 },
+    { "owner": "W", "label": "Hook", "cx": 18.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 27.5, "cy": 9.5, "rx": 4.2, "ry": 3.2 },
+    { "owner": "N", "label": "Curl", "cx": 38, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "CBR", "label": "Flat", "cx": 48, "cy": 8, "rx": 5, "ry": 3.4 }
+  ],
+  "branchQuestion": "Where does the quarterback throw?",
+  "branchOrder": ["out", "middle"],
+  "branches": {
+    "out": { "label": "The out route, to stop the clock", "throws": [{ "to": "Z", "release": 1.5, "arrive": 2.45, "incomplete": true }] },
+    "middle": { "label": "The dig over the middle", "throws": [{ "to": "Y", "release": 1.85, "arrive": 2.55 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "End of the half: 40 seconds, no timeouts. The offense needs yards and needs to get out of bounds. The defense plays Cover 2 with one priority: nothing easy at the sideline." },
+    { "t": 1.0, "title": "Guarding the sideline",
+      "text": "Both corners stay near the sideline at about 8 to 10 yards, exactly where out routes go. The safeties stay deep and wide so nothing gets over the top on the outside." },
+    { "t": 1.6, "title": "The choice",
+      "text": {
+        "out": "Both outside receivers break toward the sideline. The quarterback picks the right side and throws early to beat the corner.",
+        "middle": "The outs are covered. Y is open over the middle, between the linebackers and the safeties. The quarterback takes it."
+      } },
+    { "t": { "out": 2.45, "middle": 2.55 }, "title": "The catch point",
+      "text": {
+        "out": "The corner has been sitting on the sideline the whole time and gets there with the ball. He knocks it away.",
+        "middle": "Y catches it about 12 yards downfield, in the middle of the field."
+      } },
+    { "t": { "out": 2.6, "middle": 3.1 }, "title": "The result",
+      "text": {
+        "out": "Incomplete. The clock stops, but the offense gained nothing and used a down.",
+        "middle": "A gain of 13, tackled in bounds. The clock keeps running, and the offense has to sprint to the line and spike it. That costs about 10 seconds and a down. The defense gave up yards to take away time."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: two-minute Cover 2",
+      "points": [
+        "Late in a half, time is as valuable as yards. The defense wants tackles in bounds.",
+        "Corners guard the sideline and the safeties stay wide, taking away throws where receivers can step out of bounds.",
+        "The middle is open on purpose: a catch there keeps the clock running.",
+        "Defenders try to tackle quickly and keep the ball carrier from getting to the sideline after the catch."
+      ],
+      "risks": "Giving up too much in the middle. If the offense has a timeout left, a 15-yard catch in the middle is just 15 yards."
+    },
+    "offense": {
+      "name": "The offense: two-minute passing",
+      "points": [
+        "Throws to the sideline gain yards and stop the clock when the receiver steps out.",
+        "Without timeouts, a catch in the middle means rushing to spike the ball.",
+        "Quarterbacks take what's open and know when to throw it away."
+      ],
+      "risks": "Forcing out routes into corners who are waiting for them. A ball picked off at the sideline is often returned a long way."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Save a timeout", "text": "With a timeout in hand, the middle of the field is open territory." },
+      { "name": "Get out after the catch", "text": "A catch in the middle followed by a run to the sideline stops the clock anyway." },
+      { "name": "Go over the corner", "text": "Corners sitting at 10 yards can be beaten by a route that fakes the out and goes deep." }
+    ],
+    "tv": [
+      "Corners lining up wide and staying near the sideline.",
+      "The offense completing passes in the middle, then everyone sprinting to the line.",
+      "Quarterbacks spiking the ball to stop the clock.",
+      "Defenders tackling short of the sideline and holding the ball carrier in bounds."
+    ],
+    "related": [
+      { "id": "team_one_score", "why": "How teams do in one-score games." },
+      { "id": "def_epa", "why": "Which defenses give up the least per play." },
+      { "id": "qb_clutch_epa", "why": "Which quarterbacks play best late in close games." },
+      { "id": "def_explosive_allowed", "why": "Which defenses give up the fewest big plays." }
+    ]
+  }
+}

@@ -78,7 +78,20 @@ def default_track(p, protection):
     return [[0, x, y]]
 
 
+# Every field a lesson file may use. Anything else is a typo or a field the
+# compiler would silently drop, so the checker reports it.
+LESSON_FIELDS = {
+    "id", "title", "offense", "defense", "side", "kind", "concepts", "reviewed", "terms",
+    "question", "setup", "options", "answer", "view", "splitStep", "staticPaths", "focusX",
+    "formation", "protection", "remove", "add", "players", "zones", "zonesFrom", "man", "areas",
+    "hole", "labels", "eyes", "branchQuestion", "branchOrder", "branches", "steps", "lesson",
+}
+
+
 def compile_lesson(src, formations):
+    unknown = set(src) - LESSON_FIELDS
+    if unknown:
+        raise PipelineError(f"{src.get('id')}: unknown fields {sorted(unknown)}")
     L = dict(src)
     if "formation" in L:
         f = L["formation"]
@@ -138,8 +151,8 @@ def compile_lesson(src, formations):
     lesson = dict(L["lesson"])
     lesson["note"] = (lesson.get("note") or NOTE) + ("" if reviewed else UNREVIEWED)
     keep = ("id", "title", "offense", "defense", "side", "kind", "concepts", "terms", "question", "setup",
-            "options", "answer", "view", "zonesFrom", "eyes", "zones", "man", "labels",
-            "branchQuestion", "branchOrder", "steps")
+            "options", "answer", "view", "splitStep", "staticPaths", "focusX", "zonesFrom", "eyes",
+            "zones", "man", "labels", "branchQuestion", "branchOrder", "steps")
     out = {k: L[k] for k in keep if k in L}
     out.update(players=out_players, branches=branches, areas=areas, lesson=lesson, reviewed=reviewed)
     out.setdefault("view", [-9.5, 24])
@@ -178,6 +191,8 @@ def check_lesson(c, glossary, problems):
         return
     if c["side"] not in ("offense", "defense"):
         bad("side must be 'offense' or 'defense'")
+    if c["kind"] not in ("core", "adjust", "situation", "formation", "quiz"):
+        bad("kind must be core, adjust, situation, formation or quiz")
     ids = [p["id"] for p in c["players"]]
     if len(ids) != len(set(ids)):
         bad("duplicate player ids")
@@ -190,6 +205,8 @@ def check_lesson(c, glossary, problems):
     branches = c["branchOrder"]
     if set(branches) != set(c["branches"]):
         bad("branchOrder and branches don't match")
+    if "splitStep" in c and not (isinstance(c["splitStep"], int) and 0 <= c["splitStep"] < len(c["steps"])):
+        bad("splitStep must be the index of one of the steps")
 
     for b in branches:
         at0 = {p["id"]: pos_at(track_of(p, b), 0) for p in c["players"]}

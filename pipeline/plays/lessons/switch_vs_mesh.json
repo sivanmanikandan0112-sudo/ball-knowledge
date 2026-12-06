@@ -1,0 +1,127 @@
+{
+  "id": "switch_vs_mesh",
+  "title": "Switching vs Mesh",
+  "offense": "Mesh",
+  "defense": "Cover 1 with a switch call",
+  "side": "defense",
+  "kind": "adjust",
+  "concepts": ["switch", "mesh"],
+  "reviewed": false,
+  "terms": ["switch", "man_coverage", "crosser", "rub", "cover_1"],
+  "question": "Mesh beats man coverage with traffic. If the defense calls a switch, who is covering H after the two receivers cross?",
+  "setup": "Blue circles are the offense, orange squares are the defense. It's the same Mesh play as before: H and Y will cross in the middle. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "Right. He started on Y, but when the receivers cross he lets Y go and picks up H coming toward him. Neither defender has to fight through the traffic." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "He started on H, but on a switch he hands H off and takes Y instead." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He stays deep in the middle in both versions." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He has the running back, who swings out to the left." }
+  ],
+  "answer": "SS",
+  "view": [-9.5, 24],
+  "splitStep": 2,
+  "focusX": 27,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop", "track": [[0, 26.67, -5], [0.8, 26.67, -7.2], [1.6, 26.67, -6.8]] },
+    "RB": { "role": "Running back: swing route to the left", "route": 2.2, "track": [[0, 24.4, -5], [0.6, 22.0, -4.2], [1.4, 16.5, -1.5], [2.2, 12.0, 1.5]],
+      "then": { "switch": [[2.9, 10.4, 3.6], [3.4, 9.8, 4.6]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 23.0]] },
+    "H": { "key": true, "role": "Left slot receiver: shallow cross to the right", "route": 3.2,
+      "track": [[0, 13.5, -1.8], [0.5, 15.0, 1.5], [1.3, 20.5, 4.6], [1.9, 25.5, 5.4], [2.5, 31.0, 5.6], [3.2, 37.0, 6.4]],
+      "then": { "chase": [[3.9, 42.0, 10.5]] } },
+    "Y": { "key": true, "role": "Tight end, split out right: shallow cross to the left", "route": 3.2,
+      "track": [[0, 38, -0.8], [0.5, 37.0, 2.4], [1.3, 32.4, 5.6], [1.9, 27.6, 6.6], [2.5, 22.0, 6.8], [3.2, 16.0, 7.6]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 46.8, 6.0], [2.0, 46.6, 15.0], [3.0, 46.4, 23.0]] },
+
+    "N": { "key": true, "role": "Nickel: starts on H", "track": [[0, 13.8, 4.5], [0.5, 14.6, 4.0], [1.3, 19.6, 5.6], [1.9, 24.4, 6.4]],
+      "then": {
+        "switch": [[2.5, 22.8, 7.4], [3.2, 17.2, 8.2]],
+        "chase": [[2.3, 25.4, 6.9], [2.8, 26.5, 6.8], [3.2, 29.5, 6.5], [3.9, 36.0, 8.0]] } },
+    "SS": { "key": true, "role": "Strong safety: starts on Y", "track": [[0, 38.4, 5.0], [0.5, 37.6, 4.8], [1.3, 33.4, 6.6]],
+      "then": {
+        "switch": [[1.9, 29.4, 6.6], [2.5, 31.6, 6.4], [3.2, 36.4, 7.2]],
+        "chase": [[1.9, 28.8, 7.4], [2.5, 23.0, 7.6], [3.2, 17.0, 8.4]] } },
+    "M": { "role": "Middle linebacker: man-to-man on the running back", "track": [[0, 23.6, 5.2], [0.6, 22.6, 4.4], [1.4, 18.6, 2.6], [2.2, 14.0, 2.4]],
+      "then": { "switch": [[2.9, 11.6, 3.8], [3.4, 10.4, 4.6]] } },
+    "W": { "role": "Linebacker: rushes", "track": [[0, 25.5, 3.0], [0.5, 25.4, 0.5], [1.2, 25.6, -2.4]], "path": { "until": 1.2, "kind": "rush" } },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 6.3, 1.2], [1.0, 6.6, 6.5], [2.0, 7.0, 15.5], [3.0, 7.3, 22.0]] },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 46.7, 1.2], [1.0, 46.5, 6.5], [2.0, 46.3, 15.5], [3.0, 46.1, 22.0]] },
+    "FS": { "key": true, "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.67, 13.5], [2.0, 26.67, 13.0]],
+      "then": { "chase": [[3.9, 38.5, 11.0]] } }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.0 }, { "def": "CBR", "off": "Z", "to": 2.0 },
+    { "def": "N", "off": "H", "to": 1.8 }, { "def": "SS", "off": "Y", "to": 1.8 },
+    { "def": "M", "off": "RB", "to": 2.2 }
+  ],
+  "areas": [
+    { "x1": 23.5, "y1": 4.0, "x2": 30.0, "y2": 8.4, "label": "Mesh point", "from": 1.5, "to": 2.3 }
+  ],
+  "branchQuestion": "What do the two defenders do at the mesh point?",
+  "branchOrder": ["switch", "chase"],
+  "branches": {
+    "switch": { "label": "Trade receivers (switch)", "throws": [{ "to": "RB", "release": 2.3, "arrive": 2.9 }] },
+    "chase": { "label": "Chase through the traffic", "throws": [{ "to": "H", "release": 2.2, "arrive": 2.75 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Cover 1: man-to-man with one deep safety. The offense has Mesh called. The nickel has H and the strong safety has Y, and those two receivers are about to cross right in front of them." },
+    { "t": 1.3, "title": "Heading for traffic",
+      "text": "The crossers head toward each other with their defenders trailing. The defenders have practised this: before the snap they agreed to switch if the receivers cross." },
+    { "t": 1.9, "title": "The mesh",
+      "text": {
+        "switch": "As the receivers pass, each defender lets his man go and picks up the one coming toward him. The nickel takes Y; the safety takes H. Nobody has to run through the traffic.",
+        "chase": "Each defender tries to stay with his own man. The nickel has to get around Y and the safety, and he loses a step."
+      } },
+    { "t": { "switch": 2.3, "chase": 2.2 }, "title": "The throw",
+      "text": {
+        "switch": "Both crossers have a defender right on them. The quarterback checks the ball down to the running back on the left.",
+        "chase": "H comes out of the traffic alone. The quarterback throws."
+      } },
+    { "t": { "switch": 3.4, "chase": 3.9 }, "title": "The result",
+      "text": {
+        "switch": "A gain of about 4 before the linebacker tackles the running back. The switch took away Mesh's best throws.",
+        "chase": "A gain of about 11, just like the Mesh lesson. Chasing through traffic is what Mesh is built to beat."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: switching in man coverage",
+      "points": [
+        "Two defenders covering receivers who will cross agree to trade them at the crossing point.",
+        "Each defender stays on his side of the field and picks up whoever comes to him.",
+        "It turns man coverage into something like zone for a moment, right where the offense wants traffic.",
+        "Teams make the call before the snap, often when receivers line up close together."
+      ],
+      "risks": "Both defenders have to switch at the same moment. If one switches and the other doesn't, a receiver ends up with nobody on him."
+    },
+    "offense": {
+      "name": "The offense: Mesh",
+      "points": [
+        "Two crossing routes pass close together to create traffic for man defenders.",
+        "Against a switch, both crossers stay covered.",
+        "The swing route and the deep routes are the outlets."
+      ],
+      "risks": "Throwing to a crosser who's been picked up by the other defender."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Cross later", "text": "If the crossers meet deeper or later, the defenders can't see the switch coming in time." },
+      { "name": "Turn upfield", "text": "One crosser keeps going across while the other turns up the field, so the trade leaves a defender facing the wrong way." },
+      { "name": "Check it down", "text": "The swing route to the running back is still there, and the linebacker covering him is in open space." }
+    ],
+    "tv": [
+      "Two defenders pointing and shouting at each other before the snap.",
+      "Receivers crossing, and the defenders staying on their own sides instead of chasing.",
+      "A quarterback looking at the crossers and then dumping it off.",
+      "A receiver wide open after a miscommunication, when only one defender switched."
+    ],
+    "related": [
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "rb_target_share", "why": "Which running backs get the most check-downs." },
+      { "id": "db_ball_production", "why": "Which defensive backs get their hands on the ball." },
+      { "id": "def_yac_allowed", "why": "Which defenses give up the least after the catch." }
+    ]
+  }
+}

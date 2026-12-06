@@ -1,0 +1,129 @@
+{
+  "id": "counter_vs_4_3",
+  "title": "Counter vs a 4-3 front",
+  "offense": "Counter",
+  "defense": "4-3 linebacker reads",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["counter", "lb_reads"],
+  "reviewed": false,
+  "terms": ["counter", "pull", "kick_out", "gap_blocking", "gap"],
+  "question": "On Counter, two linemen from the left side pull across to the right. Which one blocks the defensive end?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The play will go to the right, toward the tight end. Click a player, or pick from the list.",
+  "options": [
+    { "id": "LG", "player": "LG", "label": "Left guard (G)", "why": "Right. He's the first puller, so he gets there first and kicks the end out toward the sideline. The tackle comes right behind him and turns up through the hole." },
+    { "id": "LT", "player": "LT", "label": "Left tackle (T)", "why": "He pulls second, wraps around the guard's block and turns up through the hole to block a linebacker." },
+    { "id": "Y", "player": "Y", "label": "Tight end (Y)", "why": "He blocks down, toward the middle, on the strong-side linebacker." },
+    { "id": "RT", "player": "RT", "label": "Right tackle (T)", "why": "He blocks down on the defensive tackle next to him." }
+  ],
+  "answer": "LG",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 30,
+  "splitStep": 1,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off, then fakes the other way", "track": [[0, 26.67, -1.5], [0.4, 26.0, -2.6], [0.75, 26.4, -3.6], [1.5, 24.0, -5.4]] },
+    "RB": { "key": true, "role": "Running back: a counter step left, then right behind the pullers", "path": { "until": 3.2, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.35, 25.4, -6.0], [0.75, 26.9, -4.4], [1.2, 29.4, -2.4], [1.6, 31.6, -0.6], [2.0, 32.8, 1.6]],
+      "then": { "bite": [[2.6, 34.0, 6.4], [3.2, 33.6, 11.8]], "read": [[2.5, 33.6, 4.6], [2.9, 33.8, 6.0]] } },
+    "LT": { "key": true, "role": "Left tackle: pulls second and leads through the hole", "path": { "until": 2.0, "kind": "block" },
+      "track": [[0, 22.5, -0.8], [0.35, 23.2, -2.0], [0.9, 27.4, -2.6], [1.3, 30.6, -1.6], [1.7, 32.6, 0.6], [2.0, 33.0, 2.6]],
+      "then": { "read": [[2.4, 33.0, 3.2]], "bite": [[2.4, 32.2, 4.4]] } },
+    "LG": { "key": true, "role": "Left guard: pulls first and kicks out the end", "path": { "until": 1.5, "kind": "block" },
+      "track": [[0, 24.6, -0.8], [0.3, 25.0, -1.9], [0.8, 29.0, -2.4], [1.2, 32.4, -1.4], [1.5, 34.0, -0.4], [2.0, 35.2, 0.0]] },
+    "C": { "role": "Center: blocks back to cover the guard's spot", "track": [[0, 26.67, -0.8], [0.4, 25.6, -0.6], [1.2, 24.6, -0.6]], "path": { "until": 0.4, "kind": "block" } },
+    "RG": { "role": "Right guard: blocks down on the nose tackle", "track": [[0, 28.73, -0.8], [0.5, 27.6, 0.0], [1.2, 26.8, 0.4]], "path": { "until": 0.5, "kind": "block" } },
+    "RT": { "role": "Right tackle: blocks down on the defensive tackle", "track": [[0, 30.8, -0.8], [0.4, 30.2, 0.0], [1.2, 29.8, 0.8]], "path": { "until": 0.4, "kind": "block" } },
+    "Y": { "key": true, "role": "Tight end: blocks down on the linebacker", "track": [[0, 32.9, -0.8], [0.4, 32.6, 0.6], [1.0, 32.0, 2.0], [1.6, 31.4, 2.8]], "path": { "until": 1.0, "kind": "block" } },
+    "X": { "role": "Left outside receiver: blocks the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 3.5]] },
+    "H": { "role": "Left slot receiver: runs off the field", "track": [[0, 13.5, -1.8], [1.4, 14.5, 6.0]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.2, 3.5]] },
+
+    "LE": { "label": "E", "role": "Left defensive end: chases from the backside", "track": [[0, 21.8, 0.9], [0.6, 23.0, -0.2], [1.2, 24.0, -0.4]] },
+    "LDT": { "role": "Nose tackle", "track": [[0, 25.9, 0.9], [0.5, 26.4, 0.6], [1.2, 26.2, 1.2]] },
+    "RDT": { "role": "Defensive tackle (3-technique)", "track": [[0, 29.4, 0.9], [0.5, 29.6, 0.6], [1.2, 29.4, 1.4]] },
+    "RE": { "key": true, "role": "Right defensive end, outside the tight end", "track": [[0, 34.0, 0.9], [0.5, 34.0, 0.3], [1.0, 33.8, -0.2], [1.5, 34.8, -0.2], [2.0, 35.8, 0.2]] },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.8, 4.8]],
+      "then": { "read": [[0.6, 23.4, 4.4], [1.4, 26.4, 4.2], [2.4, 29.6, 5.4]], "bite": [[0.6, 22.0, 4.2], [1.4, 22.6, 3.6], [2.4, 26.4, 5.2]] } },
+    "M": { "key": true, "role": "Middle linebacker", "track": [[0, 27.4, 5.0]],
+      "then": {
+        "read": [[0.5, 27.6, 4.8], [1.2, 30.0, 4.2], [2.0, 32.6, 3.6], [2.4, 32.8, 3.8]],
+        "bite": [[0.5, 26.4, 4.6], [1.2, 25.8, 4.0], [2.0, 28.2, 4.2], [2.6, 30.8, 6.0], [3.2, 31.8, 9.6]] } },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 33.8, 4.6], [0.5, 33.0, 3.8], [1.0, 32.2, 2.8], [1.6, 31.4, 3.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5, 7], [1.0, 5.6, 5.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.8, 5.0]] },
+    "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 37.4, 6.4]],
+      "then": { "read": [[2.0, 35.6, 5.4], [2.9, 34.6, 6.0]], "bite": [[2.2, 36.4, 7.0], [3.2, 34.8, 11.0]] } },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 27.2, 12.0]],
+      "then": { "read": [[2.9, 31.6, 8.4]], "bite": [[2.2, 30.0, 11.4], [3.2, 32.6, 12.0]] } }
+  },
+  "branchQuestion": "What do the linebackers watch?",
+  "branchOrder": ["bite", "read"],
+  "branches": {
+    "bite": { "label": "The running back's first step", "holders": [[0.75, "RB"]] },
+    "read": { "label": "The pulling linemen", "holders": [[0.75, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has called Counter to the right, toward the tight end. Like Power, it's a gap run with blockers pulling across the formation. The difference is the start: the running back steps the wrong way first." },
+    { "t": 0.35, "title": "The counter step",
+      "text": {
+        "bite": "The running back steps to the left. The linebackers see it and take a step left too.",
+        "read": "The running back steps to the left, but the linebackers ignore him. They're watching the two pulling linemen, who are heading right."
+      } },
+    { "t": 0.8, "title": "Two pullers",
+      "text": "The left guard and left tackle pull behind the line to the right. Everyone on the right side blocks down toward the middle, and the center blocks back to cover the guard's spot. The running back takes the handoff heading right." },
+    { "t": 1.5, "title": "Kick out and wrap",
+      "text": "The guard kicks the defensive end out toward the sideline. The tackle wraps around him and turns up through the hole, looking for a linebacker." },
+    { "t": { "bite": 2.0, "read": 2.0 }, "title": "The linebackers",
+      "text": {
+        "bite": "The linebackers are a step late after going left first. The tackle has nobody to block and the hole is wide open.",
+        "read": "The middle linebacker followed the pullers and meets the tackle right in the hole. The running back slides past them."
+      } },
+    { "t": { "bite": 3.2, "read": 2.9 }, "title": "The result",
+      "text": {
+        "bite": "A gain of about 12 before the safeties catch him. One false step was enough.",
+        "read": "A gain of about 6. Linebackers who read the linemen, not the running back, still get beaten by a good blocking scheme, but not by much."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: Counter",
+      "points": [
+        "The running back takes a step one way, then cuts back the other: misdirection.",
+        "Two blockers pull from the backside: the guard kicks out the end and the tackle leads through the hole for a linebacker.",
+        "The play side blocks down, toward the middle, creating angles.",
+        "The pulling linemen arrive after the defense has started moving the wrong way."
+      ],
+      "risks": "Two pullers leave the backside thin. A fast backside end or a linebacker who reads the pullers can catch the runner from behind."
+    },
+    "defense": {
+      "name": "The defense: linebacker reads",
+      "points": [
+        "Linebackers can read the running back or the offensive linemen.",
+        "Linemen don't lie: when guards pull, the ball is going where they're going.",
+        "Reading the back makes linebackers faster on most runs, but misdirection punishes them."
+      ],
+      "risks": "Following the first step of the running back."
+    },
+    "counters": [
+      { "name": "Read the guards", "text": "Linebackers who watch the pulling guards beat the misdirection." },
+      { "name": "Wrong-arm the kick-out", "text": "The end ducks under the guard's block to clog the hole and spill the play outside." },
+      { "name": "Chase from the backside", "text": "With two linemen gone, the backside end has a free run at the ball carrier from behind." }
+    ],
+    "tv": [
+      "A running back stepping one way at the snap, then heading the other.",
+      "Two offensive linemen running sideways behind the line together.",
+      "Linebackers stepping the wrong way, then trying to recover.",
+      "The guard and the defensive end colliding at the edge of the hole."
+    ],
+    "related": [
+      { "id": "ryoe", "why": "Which backs gain the most beyond what the blocking gives them." },
+      { "id": "ol_run_block", "why": "Which lines give their backs the most room." },
+      { "id": "lb_stops", "why": "Which linebackers stop plays short of success." },
+      { "id": "rb_explosive_rate", "why": "Which backs break the most long runs." }
+    ]
+  }
+}

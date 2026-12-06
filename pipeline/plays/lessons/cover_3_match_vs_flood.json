@@ -1,0 +1,129 @@
+{
+  "id": "cover_3_match_vs_flood",
+  "title": "Cover 3 Match vs Flood",
+  "offense": "Flood",
+  "defense": "Cover 3 Match",
+  "side": "defense",
+  "kind": "adjust",
+  "concepts": ["cover_3_match", "flood"],
+  "reviewed": false,
+  "terms": ["cover_3", "pattern_match", "flat", "hook", "curl", "high_low"],
+  "question": "Flood puts three routes on one side and outnumbers plain Cover 3. In Cover 3 Match, who ends up covering the flat route?",
+  "setup": "Blue circles are the offense, orange squares are the defense. It's the same Flood play as before. This time the defense matches the routes once they declare. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "SS", "player": "SS", "label": "Strong safety (SS)", "why": "Right. He starts in the hook zone, but when the third receiver heads to the flat, he runs out with him. That frees the nickel to stay with the deep out." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "In plain Cover 3 he'd be stuck choosing. In Match he takes the second receiver, H, on the deep out." },
+    { "id": "CBR", "player": "CBR", "label": "Right cornerback (CB)", "why": "He still runs deep with Z, the outside receiver." },
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "He stays in the middle for crossing routes and the running back." }
+  ],
+  "answer": "SS",
+  "view": [-9.5, 25],
+  "splitStep": 1,
+  "formation": { "offense": "gun_trips_right", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop and a hitch", "track": [[0, 26.67, -5], [0.8, 26.67, -7.4], [1.5, 26.67, -7.0]] },
+    "RB": { "role": "Running back: blocks, then slips out as a check-down", "route": 2.7, "track": [[0, 24.4, -5], [0.6, 24.6, -3.6], [1.5, 24.8, -3.0], [2.1, 25.6, 0.0], [2.7, 26.1, 3.0]],
+      "then": { "match": [[3.3, 26.4, 5.4]] } },
+    "X": { "role": "Left outside receiver: dig", "route": 2.2, "track": [[0, 6, -0.8], [1.4, 6.3, 11.0], [2.2, 11.5, 11.8]] },
+    "Y": { "key": true, "role": "Tight end: flat route", "route": 2.1, "track": [[0, 32.9, -0.8], [0.5, 33.8, 0.4], [1.4, 40.0, 2.6], [2.1, 45.4, 3.4]],
+      "then": { "match": [[2.7, 47.0, 3.8]] } },
+    "H": { "key": true, "role": "Right slot receiver: deep out (the sail)", "route": 2.5, "track": [[0, 39.5, -1.8], [1.4, 39.8, 10.5], [1.8, 41.4, 12.6], [2.5, 46.4, 13.4]],
+      "then": { "zone": [[3.2, 48.6, 15.0]] } },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 47.4, 6.0], [2.2, 47.8, 16.5], [3.0, 48.0, 23.0]] },
+
+    "N": { "key": true, "role": "Nickel: curl-to-flat zone on the right", "track": [[0, 40.5, 5], [0.7, 40.8, 6.4]],
+      "then": {
+        "match": [[1.4, 41.2, 10.0], [1.9, 42.8, 12.0], [2.5, 45.8, 12.6], [2.9, 46.6, 13.0]],
+        "zone": [[1.3, 41.6, 7.0], [1.9, 43.6, 5.0], [2.4, 44.6, 4.6]] } },
+    "SS": { "key": true, "role": "Strong safety: hook zone on the right", "track": [[0, 38.5, 7.5], [0.6, 38.0, 7.8]],
+      "then": {
+        "match": [[1.4, 40.4, 5.4], [2.1, 44.4, 4.6], [2.7, 46.2, 4.2]],
+        "zone": [[1.0, 36.6, 9.0], [1.6, 35.2, 10.0]] } },
+    "CBR": { "key": true, "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.0, 47.8, 10.0], [2.0, 47.8, 16.0]],
+      "then": { "match": [[3.0, 48.0, 21.6]], "zone": [[2.6, 47.8, 17.0], [3.2, 48.4, 15.8]] } },
+    "M": { "role": "Middle linebacker: hook zone", "track": [[0, 30, 5.2], [0.8, 29.0, 8.0], [1.6, 28.2, 9.6]],
+      "then": { "match": [[2.7, 27.4, 7.6], [3.3, 26.8, 6.2]] } },
+    "W": { "role": "Linebacker: curl-to-flat zone on the left", "track": [[0, 23.2, 5.2], [0.8, 20.4, 6.8], [1.6, 16.0, 8.4], [2.2, 13.0, 9.6]] },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5, 7], [1.0, 5.4, 10.0], [2.0, 6.0, 14.0]] },
+    "FS": { "role": "Free safety: deep middle third", "track": [[0, 26.67, 14], [1.0, 27.6, 15.0], [2.0, 30.0, 16.0]] }
+  },
+  "zones": [
+    { "owner": "CBL", "label": "Deep third", "cx": 8.9, "cy": 20.5, "rx": 8.6, "ry": 4.2 },
+    { "owner": "FS", "label": "Deep third", "cx": 26.67, "cy": 20.5, "rx": 8.6, "ry": 4.2 },
+    { "owner": "CBR", "label": "Deep third", "cx": 44.4, "cy": 20.5, "rx": 8.6, "ry": 4.2 },
+    { "owner": "W", "label": "Curl-flat", "cx": 12, "cy": 8.5, "rx": 6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 25.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "SS", "label": "Hook", "cx": 34.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
+    { "owner": "N", "label": "Curl-flat", "cx": 44.6, "cy": 8, "rx": 6.5, "ry": 3.6 }
+  ],
+  "branchQuestion": "Which version of Cover 3 is it?",
+  "branchOrder": ["match", "zone"],
+  "branches": {
+    "match": { "label": "Cover 3 Match", "throws": [{ "to": "RB", "release": 2.3, "arrive": 2.7 }] },
+    "zone": { "label": "Plain Cover 3", "throws": [{ "to": "H", "release": 1.6, "arrive": 2.5 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Three receivers on the right against one deep safety, just like the Flood lesson. The offense wants to put the nickel in a high-low: one route above him, one below." },
+    { "t": 1.4, "title": "The routes declare",
+      "text": {
+        "match": "As soon as the tight end heads for the flat, the strong safety leaves his hook zone and runs with him. The nickel is free to sink with H toward the deep out.",
+        "zone": "The safety stays in his hook zone. The nickel is the only short defender outside, with H climbing above him and the tight end coming underneath."
+      } },
+    { "t": { "match": 2.1, "zone": 1.6 }, "title": "The read",
+      "text": {
+        "match": "The quarterback looks right. The corner is deep with Z, the nickel is on H's hip, and the safety is with the tight end. Every route has a defender on it.",
+        "zone": "The nickel widens toward the flat. The quarterback throws over him to H."
+      } },
+    { "t": { "match": 2.7, "zone": 2.5 }, "title": "The throw",
+      "text": {
+        "match": "Nothing is open on the right, so he checks the ball down to the running back in the middle.",
+        "zone": "H catches the deep out in front of the corner, who's still running deep with Z."
+      } },
+    { "t": { "match": 3.3, "zone": 3.2 }, "title": "The result",
+      "text": {
+        "match": "A gain of about 5 before the linebacker makes the tackle. Matching the routes took away the three-on-two.",
+        "zone": "About 15 yards before the corner pushes H out of bounds. Spot-drop zones can't handle three routes on one side."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: Cover 3 Match",
+      "points": [
+        "It starts as Cover 3: three deep, four short.",
+        "Once the receivers show where they're going, each defender picks up the one in his area and covers him almost man-to-man. This is called pattern matching.",
+        "Against Flood, the hook defender runs out with the receiver going to the flat, so the curl-flat defender can stay deeper with the out route.",
+        "Most NFL teams play some form of match coverage instead of pure zone."
+      ],
+      "risks": "Defenders have to recognise routes quickly and talk to each other. Crossing routes and motion can confuse who takes whom, and the middle opens up when the hook defender runs out."
+    },
+    "offense": {
+      "name": "The offense: Flood",
+      "points": [
+        "Three routes to one side at three depths.",
+        "It beats spot-drop zones by putting two receivers on one short defender.",
+        "Against match coverage, the extra defender arrives and the high-low disappears."
+      ],
+      "risks": "Running it into match coverage leaves only the check-down."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Attack the space left behind", "text": "When the hook defender runs to the flat, a route behind him in the middle is open. A dig from the other side gets there." },
+      { "name": "Crossers", "text": "Receivers who cross each other force defenders to pass them off. One missed hand-off is a big play." },
+      { "name": "Motion", "text": "Moving a receiver before the snap changes who counts as the first, second and third receiver, and the defense has to re-sort." }
+    ],
+    "tv": [
+      "Three receivers on one side and one deep safety.",
+      "A linebacker or safety running all the way out to the sideline with a receiver.",
+      "Defenders shadowing receivers after starting in zones.",
+      "Quarterbacks checking down when every route on the strong side is covered."
+    ],
+    "related": [
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "rb_target_share", "why": "Which running backs get the most check-downs." },
+      { "id": "time_to_throw", "why": "How long quarterbacks hold the ball." },
+      { "id": "def_epa", "why": "Which defenses give up the least per play." }
+    ]
+  }
+}

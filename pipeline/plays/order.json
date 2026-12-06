@@ -12,6 +12,16 @@
   "quarters_vs_smash",
   "power_vs_4_3",
   "robber_vs_dig",
-  "zone_read_vs_4_3"
+  "zone_read_vs_4_3",
+  "cover_3_match_vs_flood",
+  "stick_vs_cover_3",
+  "scrape_exchange_vs_zone_read",
+  "counter_vs_4_3",
+  "switch_vs_mesh",
+  "outside_zone_vs_4_3",
+  "two_minute_cover_2",
+  "rb_screen_vs_blitz",
+  "te_twist_vs_pass_pro",
+  "play_action_deep_cross"
  ]
 }

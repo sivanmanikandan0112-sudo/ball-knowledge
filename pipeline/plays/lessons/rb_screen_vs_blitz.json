@@ -1,0 +1,127 @@
+{
+  "id": "rb_screen_vs_blitz",
+  "title": "Running back screen vs the blitz",
+  "offense": "Running back screen",
+  "defense": "Cover 1 blitz",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["screen", "blitz"],
+  "reviewed": false,
+  "terms": ["screen", "blitz", "man_coverage", "cover_1", "protection"],
+  "question": "On a running back screen, the offensive linemen on the left let the pass rushers run right past them. Why?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The defense is sending six rushers. Watch the left side of the offensive line.",
+  "options": [
+    { "id": "lure", "label": "To lure the rushers past the play, then get in front of the running back as blockers", "why": "Right. The rushers chase the quarterback deep into the backfield. The linemen slip out to the left, the quarterback floats the ball over the rush, and the running back has a wall of blockers in front of him." },
+    { "id": "beaten", "label": "They're getting beaten", "why": "It looks that way, which is the point. The linemen block for a moment, then let go on purpose." },
+    { "id": "deep", "label": "To buy time for a deep throw", "why": "Letting rushers through gives the quarterback less time, not more. The throw is short and quick." },
+    { "id": "scramble", "label": "So the quarterback can scramble", "why": "He isn't running. He backs up to pull the rushers deeper, then dumps the ball off." }
+  ],
+  "answer": "lure",
+  "view": [-11, 21],
+  "staticPaths": [],
+  "focusX": 21,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: drops deep to draw the rush, then floats it over", "track": [[0, 26.67, -5], [0.8, 26.67, -8.0], [1.4, 26.67, -9.6], [1.8, 26.67, -10.0]] },
+    "RB": { "key": true, "role": "Running back: fakes a block, then slips out behind the linemen", "path": { "until": 4.2, "kind": "carry" },
+      "track": [[0, 24.4, -5], [0.6, 24.0, -4.0], [1.2, 21.0, -5.0], [1.8, 18.4, -5.6], [2.15, 18.0, -5.4]],
+      "then": {
+        "blitz": [[2.6, 17.4, -2.0], [3.2, 17.6, 3.0], [3.8, 18.6, 9.0], [4.2, 19.4, 12.0]],
+        "sit": [[2.6, 17.6, -2.4], [2.9, 17.8, -1.2]] } },
+    "LT": { "key": true, "role": "Left tackle: lets his man go, then leads the screen", "path": { "until": 3.0, "kind": "block" },
+      "track": [[0, 22.5, -0.8], [0.5, 21.6, -2.2], [1.2, 21.2, -3.0], [1.8, 19.6, -3.6], [2.4, 18.6, -1.6], [3.0, 18.2, 2.0]] },
+    "LG": { "key": true, "role": "Left guard: lets his man go, then leads the screen", "path": { "until": 3.0, "kind": "block" },
+      "track": [[0, 24.6, -0.8], [0.5, 24.6, -1.8], [1.2, 23.6, -2.6], [1.8, 21.4, -3.2], [2.4, 20.0, -1.0], [3.0, 19.6, 3.0]] },
+    "C": { "key": true, "role": "Center: lets his man go, then leads the screen", "path": { "until": 3.2, "kind": "block" },
+      "track": [[0, 26.67, -0.8], [0.5, 26.67, -1.8], [1.2, 25.6, -2.4], [1.8, 23.4, -2.8], [2.4, 22.0, -0.4], [3.2, 21.4, 4.0]] },
+    "X": { "role": "Left outside receiver: go route, takes the corner away", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 14.0], [3.0, 7.0, 20.0]] },
+    "H": { "role": "Left slot receiver: go route, takes the nickel away", "route": 3.0, "track": [[0, 13.5, -1.8], [1.0, 13.8, 6.0], [2.0, 14.2, 14.0], [3.0, 14.4, 20.0]] },
+    "Y": { "role": "Right slot receiver: slant", "route": 1.4, "track": [[0, 38, -0.8], [0.7, 38.2, 4.0], [1.4, 34.8, 6.4]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 46.8, 6.0], [2.0, 46.6, 14.0], [3.0, 46.4, 20.0]] },
+
+    "LE": { "label": "E", "role": "Defensive end: rushes free", "path": { "until": 2.2, "kind": "rush" }, "track": [[0, 20.6, 0.9], [0.6, 21.0, -1.6], [1.2, 22.8, -4.6], [1.8, 24.6, -7.6], [2.2, 25.4, -8.8]] },
+    "LDT": { "role": "Defensive tackle: rushes free", "path": { "until": 2.2, "kind": "rush" }, "track": [[0, 25.4, 0.9], [0.6, 25.4, -1.0], [1.2, 25.8, -4.0], [1.8, 26.0, -7.4], [2.2, 26.2, -8.8]] },
+    "W": { "key": true, "role": "Linebacker", "track": [[0, 23.2, 5.2]],
+      "then": {
+        "blitz": [[0.5, 23.4, 1.6], [1.0, 24.6, -1.6], [1.6, 25.6, -5.0], [2.2, 26.0, -8.4]],
+        "sit": [[0.5, 22.8, 6.0], [1.2, 21.6, 6.4], [1.8, 20.4, 4.4], [2.4, 19.0, 0.6], [2.9, 18.4, -0.6]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2]],
+      "then": {
+        "blitz": [[0.5, 29.4, 1.8], [1.0, 28.6, -1.6], [1.6, 28.0, -5.0], [2.2, 27.4, -8.4]],
+        "sit": [[0.5, 30.2, 6.6], [1.4, 29.0, 8.0], [2.2, 26.8, 5.4]] } },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.5, 5], [1.0, 14.2, 7.5], [2.0, 14.6, 14.5], [3.0, 14.8, 19.5]] },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 5.0, 7], [1.0, 6.0, 8.0], [2.0, 6.6, 14.6], [3.0, 6.8, 19.6]] },
+    "SS": { "role": "Strong safety: man-to-man on Y", "track": [[0, 38.5, 7.5], [0.7, 38.0, 6.0], [1.4, 35.4, 7.0]] },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 48.3, 7], [1.0, 47.2, 8.0], [2.0, 46.8, 14.6], [3.0, 46.6, 19.6]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.0, 13.0]],
+      "then": { "blitz": [[2.2, 23.4, 11.0], [3.2, 20.8, 11.6], [4.2, 19.8, 12.6]] } }
+  },
+  "man": [
+    { "def": "CBL", "off": "X", "to": 2.0 }, { "def": "N", "off": "H", "to": 2.0 },
+    { "def": "SS", "off": "Y", "to": 1.4 }, { "def": "CBR", "off": "Z", "to": 2.0 }
+  ],
+  "branchQuestion": "What do the linebackers do?",
+  "branchOrder": ["blitz", "sit"],
+  "branches": {
+    "blitz": { "label": "Both blitz", "throws": [{ "to": "RB", "release": 1.8, "arrive": 2.15 }] },
+    "sit": { "label": "They drop back and watch", "throws": [{ "to": "RB", "release": 1.8, "arrive": 2.15 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "One deep safety and defenders across from every receiver: man coverage. The offense has a running back screen called to the left." },
+    { "t": 1.2, "title": "Letting them through",
+      "text": {
+        "blitz": "Both linebackers blitz, so six rushers are coming. The left tackle, guard and center block for a moment, then let go. The rushers race past them toward the quarterback, who keeps backing up.",
+        "sit": "The linebackers drop back instead of blitzing. The left tackle, guard and center let their rushers go, but the weak-side linebacker is watching the running back."
+      } },
+    { "t": 1.8, "title": "The setup",
+      "text": "The linemen drift out to the left and turn up the field. The running back slides out behind them. The receivers have run their defenders deep." },
+    { "t": 2.15, "title": "The throw",
+      "text": "The quarterback lofts the ball over the rushers' heads to the running back." },
+    { "t": { "blitz": 4.2, "sit": 2.9 }, "title": "The result",
+      "text": {
+        "blitz": "A gain of about 12. Every rusher is behind the play, three linemen are in front of the running back, and only the deep safety is left to make the tackle.",
+        "sit": "A loss of about 1. The linebacker saw the screen coming and got there before the blockers could set up. Screens work best when the defense is attacking."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the running back screen",
+      "points": [
+        "The linemen block for a moment, then let the rushers through on purpose.",
+        "The quarterback backs up to pull the rush deeper, then throws over it.",
+        "The linemen who let go slip out in front of the running back as lead blockers.",
+        "It punishes blitzes: the more rushers the defense sends, the fewer defenders are left to stop the screen."
+      ],
+      "risks": "Timing is everything. If a rusher reaches the quarterback before he throws, or a linebacker reads it early, it loses yards."
+    },
+    "defense": {
+      "name": "The defense: Cover 1 blitz",
+      "points": [
+        "Man coverage on every receiver with one deep safety, plus extra rushers.",
+        "It's built to get to the quarterback before receivers get open.",
+        "Rushers attack the quarterback without watching the running back."
+      ],
+      "risks": "Screens and quick throws behind the blitz. Once the ball is past the rushers, there's almost nobody left."
+    },
+    "counters": [
+      { "name": "Rush and retrace", "text": "Linemen who are let through too easily should suspect a screen and turn back toward the running back." },
+      { "name": "Keep a linebacker home", "text": "One linebacker who watches the back instead of blitzing can blow up the screen." },
+      { "name": "Get in the passing lane", "text": "Rushers who see the quarterback backing up can stop and get their hands up." }
+    ],
+    "tv": [
+      "Offensive linemen suddenly stopping their blocks and running sideways.",
+      "The quarterback backing up much deeper than usual.",
+      "A soft throw over the rushers to a running back with blockers in front of him.",
+      "Defenders who blitzed turning around to chase."
+    ],
+    "related": [
+      { "id": "screen_rate", "why": "Which offenses throw the most screens." },
+      { "id": "blitz_rate", "why": "Which defenses blitz the most." },
+      { "id": "rb_rec_yac", "why": "Which backs gain the most after the catch." },
+      { "id": "qb_blitz_epa", "why": "Which quarterbacks do best against the blitz." }
+    ]
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "id": "te_twist_vs_pass_pro",
+  "title": "The T-E twist vs pass protection",
+  "offense": "Five-man pass protection",
+  "defense": "Tackle-end twist",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["stunt", "pass_protection"],
+  "reviewed": false,
+  "terms": ["stunt", "protection", "pocket", "gap"],
+  "question": "On a tackle-end twist, two rushers swap paths after the snap. Which one goes first?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Watch the two defensive linemen on the right. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "RDT", "player": "RDT", "label": "Defensive tackle (T)", "why": "Right. He goes first, charging outside into the tackle's area and dragging blockers with him. The end loops around behind him into the gap he left." },
+    { "id": "RE", "player": "RE", "label": "Defensive end (E)", "why": "He's the looper. He waits a beat, then comes inside behind the tackle." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He drops into coverage. This is a four-man rush with no blitz." },
+    { "id": "LE", "player": "LE", "label": "Left defensive end (E)", "why": "He rushes straight ahead on the other side, keeping the left tackle busy." }
+  ],
+  "answer": "RDT",
+  "view": [-9.5, 14],
+  "staticPaths": [],
+  "focusX": 29,
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.8, 26.67, -7.4], [1.5, 26.67, -7.2]],
+      "then": { "free": [[2.2, 26.67, -7.2], [2.5, 26.4, -7.6]] } },
+    "RB": { "role": "Running back: blocks on the left", "track": [[0, 24.4, -5], [0.6, 24.2, -4.0]] },
+    "RG": { "key": true, "role": "Right guard", "path": { "until": 1.3, "kind": "block" }, "track": [[0, 28.73, -0.8], [0.4, 29.0, -1.5]],
+      "then": { "picked": [[0.9, 28.6, -2.0], [1.3, 28.4, -2.6], [1.8, 28.2, -2.8]], "free": [[0.9, 30.0, -1.8], [1.3, 30.2, -2.2]] } },
+    "RT": { "key": true, "role": "Right tackle", "path": { "until": 1.4, "kind": "block" }, "track": [[0, 30.8, -0.8], [0.4, 31.4, -1.6]],
+      "then": { "picked": [[0.9, 31.0, -2.0], [1.4, 30.8, -2.6]], "free": [[0.9, 32.2, -2.4], [1.4, 32.4, -2.8]] } },
+    "X": { "role": "Left outside receiver: curl", "route": 1.7, "track": [[0, 6, -0.8], [1.3, 6.4, 10.0], [1.7, 7.2, 9.0]] },
+    "H": { "role": "Left slot receiver: curl", "route": 1.7, "track": [[0, 13.5, -1.8], [1.3, 13.8, 10.0], [1.7, 14.6, 9.0]] },
+    "Y": { "role": "Right slot receiver: curl", "route": 1.7, "track": [[0, 38, -0.8], [1.3, 38.4, 10.0], [1.7, 37.6, 9.0]],
+      "then": { "picked": [[2.45, 37.6, 9.0], [2.9, 37.6, 10.6]] } },
+    "Z": { "role": "Right outside receiver: curl", "route": 1.7, "track": [[0, 47, -1.8], [1.3, 46.8, 10.0], [1.7, 46.0, 9.0]] },
+
+    "RDT": { "key": true, "role": "Defensive tackle: the penetrator, goes first", "path": { "until": 1.4, "kind": "rush" },
+      "track": [[0, 28.2, 0.9], [0.4, 29.6, -0.4], [0.9, 30.4, -1.0], [1.4, 30.4, -1.8]] },
+    "RE": { "key": true, "role": "Defensive end: the looper, comes inside behind the tackle", "path": { "until": 1.8, "kind": "rush" },
+      "track": [[0, 32.6, 0.9], [0.4, 32.6, -0.4], [0.9, 29.4, -0.6]],
+      "then": { "picked": [[1.3, 28.6, -1.8], [1.8, 28.4, -2.0]], "free": [[1.3, 28.2, -2.8], [1.8, 27.6, -5.2], [2.2, 27.0, -6.8]] } },
+    "W": { "role": "Linebacker: hook zone on the left", "track": [[0, 23.2, 5.2], [0.9, 21.4, 8.2], [1.6, 19.8, 9.6]] },
+    "M": { "key": true, "role": "Linebacker: hook zone on the right", "track": [[0, 30, 5.2], [0.9, 30.6, 8.4], [1.6, 31.4, 9.8]] },
+    "N": { "role": "Nickel: curl zone on the right", "track": [[0, 37, 5], [0.9, 38.2, 7.6], [1.6, 39.2, 8.6]],
+      "then": { "picked": [[2.45, 38.6, 9.6], [2.9, 38.4, 10.4]] } },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.6, 5.4, 8.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [1.6, 47.6, 8.0]] },
+    "FS": { "role": "Free safety: deep half", "track": [[0, 21, 13], [1.6, 19.0, 13.6]] },
+    "SS": { "role": "Strong safety: deep half", "track": [[0, 32.4, 13], [1.6, 34.6, 13.6]] }
+  },
+  "branchQuestion": "What do the right guard and right tackle do?",
+  "branchOrder": ["free", "picked"],
+  "branches": {
+    "free": { "label": "Both follow the tackle", "throws": [] },
+    "picked": { "label": "Pass the rushers off", "throws": [{ "to": "Y", "release": 1.8, "arrive": 2.45 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Four rushers against five blockers, plus a running back. On paper the offense has enough. The defense has called a twist on the right side: the tackle and end will swap paths after the snap." },
+    { "t": 0.4, "title": "The tackle goes first",
+      "text": "The defensive tackle charges outside, toward the right tackle's area. He isn't trying to beat a block. His job is to drag blockers with him." },
+    { "t": 0.9, "title": "The loop",
+      "text": {
+        "free": "Both the guard and the tackle react to the defensive tackle. The defensive end, who took a step up the field, now loops inside behind him into the gap the guard just left.",
+        "picked": "The guard feels the tackle leave and lets him go to the right tackle. He stays home, and the looping end runs right into him."
+      } },
+    { "t": { "free": 1.3, "picked": 1.4 }, "title": "Pass it off",
+      "text": {
+        "free": "Nobody is in the gap. The end has a clear path to the quarterback.",
+        "picked": "The right tackle has the defensive tackle and the guard has the end. Each blocker took the rusher who came to his area."
+      } },
+    { "t": { "free": 2.5, "picked": 2.9 }, "title": "The result",
+      "text": {
+        "free": "Sack. The twist created a free rusher out of a four-man rush, with no blitz and seven defenders still in coverage.",
+        "picked": "The pocket holds and the quarterback hits the curl for about 11. Twists work when blockers follow the first man; disciplined lines pass them off."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: the tackle-end twist",
+      "points": [
+        "One rusher (the penetrator) goes first and attacks a gap to pull blockers with him.",
+        "The other (the looper) waits a beat, then comes around behind him into the space he left.",
+        "It can create a free rusher without blitzing, so the defense keeps seven in coverage.",
+        "Lines also run end-tackle twists, with the end going first, and twists between the two tackles."
+      ],
+      "risks": "The looper takes a longer path, so it's slow. If the blockers pass it off, both rushers are blocked and the rush is slower than a straight rush."
+    },
+    "offense": {
+      "name": "The offense: five-man protection",
+      "points": [
+        "Each lineman is responsible for the rusher in his area, not a specific player.",
+        "When rushers cross, blockers pass them off: let one go and pick up the next.",
+        "Linemen talk constantly to spot stunts."
+      ],
+      "risks": "Two blockers chasing the same rusher. Then someone is unblocked."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Pass it off", "text": "Blockers stay in their areas and trade rushers, as in the second version." },
+      { "name": "Get the ball out", "text": "Twists take time to develop. Quick throws are gone before the looper arrives." },
+      { "name": "Slide protection", "text": "Moving the whole line one way covers gaps instead of men, which handles crossing rushers." }
+    ],
+    "tv": [
+      "A defensive lineman charging sideways instead of straight ahead.",
+      "Another lineman pausing, then looping around behind him.",
+      "Two blockers on one rusher and nobody on the other.",
+      "Sacks where the rusher seems to come untouched up the middle."
+    ],
+    "related": [
+      { "id": "dl_sacks_pg", "why": "Which defensive linemen get the most sacks." },
+      { "id": "ol_sack_rate", "why": "Which lines give up the fewest sacks." },
+      { "id": "def_sack_rate", "why": "Which defenses sack the quarterback most often." },
+      { "id": "dl_qb_hits", "why": "Which linemen hit the quarterback most." }
+    ]
+  }
+}

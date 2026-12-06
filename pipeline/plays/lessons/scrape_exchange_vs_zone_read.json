@@ -1,0 +1,126 @@
+{
+  "id": "scrape_exchange_vs_zone_read",
+  "title": "Scrape exchange vs the zone read",
+  "offense": "Zone read",
+  "defense": "Scrape exchange",
+  "side": "defense",
+  "kind": "adjust",
+  "concepts": ["scrape_exchange", "zone_read"],
+  "reviewed": false,
+  "terms": ["scrape_exchange", "read_option", "read", "zone_blocking"],
+  "question": "The unblocked end crashes on the running back, so the quarterback keeps the ball. With a scrape exchange, who is waiting for him?",
+  "setup": "Blue circles are the offense, orange squares are the defense. It's the same zone read as before. Watch the left side of the defense. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "Right. He loops around the outside of the crashing end at the snap. The quarterback sees the end crash, reads keep, and runs straight into the linebacker." },
+    { "id": "LE", "player": "LE", "label": "Defensive end (E)", "why": "He crashes down on the running back. That's what tells the quarterback to keep, which is the trap." },
+    { "id": "CBL", "player": "CBL", "label": "Left cornerback (CB)", "why": "He's out wide with the receiver and too far away to get there first." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He's 13 yards deep and the slot receiver is coming to block him." }
+  ],
+  "answer": "W",
+  "view": [-8.5, 15],
+  "staticPaths": [],
+  "focusX": 23,
+  "splitStep": 2,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "run",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: reads the defensive end", "path": { "until": 3.6, "kind": "carry" },
+      "track": [[0, 26.67, -5], [0.5, 26.4, -5.2], [0.9, 26.0, -5.2], [1.3, 24.4, -4.6]],
+      "then": {
+        "scrape": [[1.8, 22.4, -3.2], [2.2, 21.8, -2.6]],
+        "plain": [[1.8, 21.6, -2.6], [2.4, 19.0, 1.4], [3.0, 17.4, 6.0], [3.6, 16.6, 10.0]] } },
+    "RB": { "role": "Running back: inside zone to the right (a fake this time)", "path": { "until": 1.8, "kind": "carry" },
+      "track": [[0, 24.4, -5], [0.5, 25.6, -5.0], [0.9, 27.2, -4.6], [1.3, 28.6, -2.4], [1.8, 29.2, -0.6]] },
+    "LT": { "key": true, "role": "Left tackle: climbs to where the linebacker started", "track": [[0, 22.5, -0.8], [0.5, 23.2, 0.6], [1.2, 24.0, 3.2], [1.8, 24.4, 3.6]], "path": { "until": 1.2, "kind": "block" } },
+    "LG": { "role": "Left guard: double-team", "track": [[0, 24.6, -0.8], [0.4, 25.2, 0.0], [1.2, 25.6, 0.6]], "path": { "until": 0.4, "kind": "block" } },
+    "C": { "role": "Center: double-team, then up to the middle linebacker", "track": [[0, 26.67, -0.8], [0.4, 26.2, 0.0], [0.9, 26.4, 0.6], [1.6, 28.6, 3.2]], "path": { "until": 1.6, "kind": "block" } },
+    "RG": { "role": "Right guard", "track": [[0, 28.73, -0.8], [0.4, 29.2, 0.2], [1.2, 29.6, 0.8]], "path": { "until": 0.4, "kind": "block" } },
+    "RT": { "role": "Right tackle", "track": [[0, 30.8, -0.8], [0.4, 31.6, 0.2], [1.2, 32.6, 0.8]], "path": { "until": 0.4, "kind": "block" } },
+    "X": { "role": "Left outside receiver: runs off the cornerback", "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 14.0]] },
+    "H": { "role": "Left slot receiver: blocks the safety", "track": [[0, 13.5, -1.8], [1.0, 15.0, 4.0], [2.0, 17.0, 8.6], [2.8, 18.0, 10.2]], "path": { "until": 2.0, "kind": "block" } },
+    "Y": { "role": "Right receiver: runs off", "track": [[0, 38, -0.8], [1.2, 38.4, 4.4]] },
+    "Z": { "role": "Right outside receiver: blocks the cornerback", "track": [[0, 47, -1.8], [1.0, 47.2, 3.5]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end: crashes down on the running back", "track": [[0, 21.0, 0.9], [0.4, 21.4, -0.2], [0.9, 24.0, -2.6], [1.3, 26.4, -3.4], [1.8, 28.0, -1.0]] },
+    "LDT": { "role": "Defensive tackle", "track": [[0, 25.6, 0.9], [0.5, 25.6, 0.5], [1.2, 25.8, 1.2]] },
+    "RDT": { "role": "Defensive tackle", "track": [[0, 29.4, 0.9], [0.5, 29.6, 0.8], [1.2, 30.0, 1.4]] },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.5, 32.8, 0.8], [1.2, 33.2, 1.2]] },
+    "W": { "key": true, "role": "Linebacker", "track": [[0, 23.2, 5.2]],
+      "then": {
+        "scrape": [[0.5, 22.4, 4.2], [1.0, 21.0, 1.6], [1.5, 20.8, -0.8], [2.0, 21.4, -2.0], [2.2, 21.6, -2.4]],
+        "plain": [[0.6, 23.6, 4.6], [1.2, 24.2, 3.8], [1.8, 24.6, 3.6], [2.4, 22.6, 4.4], [3.0, 20.6, 6.4], [3.6, 18.6, 8.6]] } },
+    "M": { "role": "Middle linebacker", "track": [[0, 30, 5.2], [0.6, 29.6, 4.4], [1.6, 28.8, 3.6]] },
+    "N": { "role": "Nickel", "track": [[0, 37, 5], [1.0, 37.4, 5.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5], [1.0, 5.0, 8.0], [2.0, 5.6, 13.0]],
+      "then": { "plain": [[3.0, 9.6, 12.0], [3.6, 14.0, 11.4]] } },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5], [1.0, 48.0, 5.0]] },
+    "FS": { "role": "Free safety", "track": [[0, 21, 13], [1.0, 21.0, 11.4], [2.0, 19.4, 9.8], [2.8, 18.6, 10.6]] },
+    "SS": { "role": "Strong safety", "track": [[0, 32.4, 13], [1.0, 32.4, 11.6], [2.0, 32.0, 10.0]] }
+  },
+  "branchQuestion": "What does the linebacker do?",
+  "branchOrder": ["scrape", "plain"],
+  "branches": {
+    "scrape": { "label": "Loops outside the end (scrape exchange)", "holders": [] },
+    "plain": { "label": "Plays his normal gap", "holders": [] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "The offense has the zone read called again: the left defensive end is unblocked on purpose, and the quarterback will read him." },
+    { "t": 0.9, "title": "The end crashes",
+      "text": "The end charges down the line at the running back. To the quarterback, that means one thing: keep the ball and run where the end just left." },
+    { "t": 1.3, "title": "The pull",
+      "text": {
+        "scrape": "The quarterback pulls the ball. But at the snap, the linebacker looped around the outside of the end. The left tackle went up to block him and found nobody there.",
+        "plain": "The quarterback pulls the ball. The linebacker stepped up into his gap, and the left tackle is on him."
+      } },
+    { "t": { "scrape": 1.8, "plain": 2.4 }, "title": "Who's waiting",
+      "text": {
+        "scrape": "The linebacker is right in the spot the end left, facing the quarterback.",
+        "plain": "Nobody is where the end used to be. The quarterback runs through, with the slot blocking the safety ahead of him."
+      } },
+    { "t": { "scrape": 2.2, "plain": 3.6 }, "title": "The result",
+      "text": {
+        "scrape": "Tackled for a loss of 2. The end and the linebacker swapped jobs: the end took the back and the linebacker took the quarterback. The read was right, and it was still wrong.",
+        "plain": "A gain of about 10. Without the exchange, the end's crash gave the quarterback a free lane."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: the scrape exchange",
+      "points": [
+        "The unblocked end crashes down on the running back, which tells the quarterback to keep.",
+        "At the same time, the linebacker behind him loops (scrapes) around the outside to take the quarterback.",
+        "The blocker climbing to the linebacker finds empty space, because the linebacker has moved.",
+        "It turns the offense's read against it: the quarterback makes the right read into the wrong answer."
+      ],
+      "risks": "If the offense sees it coming, a handoff to the back hits the space the linebacker left. And it needs the end and the linebacker to move at exactly the same time."
+    },
+    "offense": {
+      "name": "The offense: the zone read",
+      "points": [
+        "One defender is read instead of blocked.",
+        "The quarterback keeps if the end crashes and hands off if he stays wide.",
+        "The read only works if nobody is waiting behind the read defender."
+      ],
+      "risks": "Defenses that swap jobs after the snap can make the read lie."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Read the linebacker instead", "text": "Some versions read the second defender, so the quarterback keeps only when the linebacker isn't there." },
+      { "name": "Arc block", "text": "A tight end or slot loops outside to block the scraping linebacker, so the quarterback has a lead blocker." },
+      { "name": "Throw it", "text": "Linebackers who scrape outside at the snap leave the middle open for a quick pass." }
+    ],
+    "tv": [
+      "An unblocked end charging down the line at the running back.",
+      "A linebacker sprinting outside at the snap instead of stepping up.",
+      "A quarterback pulling the ball and getting hit right away.",
+      "Offensive linemen climbing to empty space where a linebacker used to be."
+    ],
+    "related": [
+      { "id": "qb_scramble_rate", "why": "Which quarterbacks run the most." },
+      { "id": "lb_tfl_pg", "why": "Which linebackers make tackles behind the line." },
+      { "id": "def_stuff_rate", "why": "Which defenses stop runs at or behind the line." },
+      { "id": "rush_success", "why": "How often runs keep the offense on schedule." }
+    ]
+  }
+}
