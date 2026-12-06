@@ -58,7 +58,14 @@ Deliberately **not** used: Pro-Football-Reference-sourced datasets (`pfr_advstat
 
 The site has no accounts, cookies, analytics or ads. Answers and streaks live only in the visitor's browser (localStorage).
 
-## Not yet decided
+## Licence
 
-- Code licence (none chosen yet).
-- Public GitHub repo + Pages (needed for free hosting). Nothing is published until the owner says so.
+- **Code**: no licence. All rights reserved. The code is public so the site can be hosted on GitHub Pages, but it may not be reused without permission.
+- **Data in `site/data/`**:
+  - Stats whose `source` is `ftn` are derived from FTN charting data. They are shared under [CC-BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Credit: "FTN Data via nflverse".
+  - Stats whose `source` is `nflverse` are derived from nflverse data (CC-BY 4.0). Credit: nflverse.
+  - Stats whose `source` is `ngs` are NFL Next Gen Stats aggregates. The NFL owns that data. This site does not license it to anyone.
+
+## Hosting
+
+GitHub Pages, deployed by `.github/workflows/daily.yml` every day and on every push to `main`.

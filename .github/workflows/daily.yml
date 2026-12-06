@@ -7,6 +7,8 @@ on:
   schedule:
     - cron: "0 14 * * *"
   workflow_dispatch:
+  push:            # redeploy when code changes (the bot's own data commits don't retrigger)
+    branches: [main]
 
 permissions:
   contents: write   # commit the new day's card back to the repo (keeps the archive)
