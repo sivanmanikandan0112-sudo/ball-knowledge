@@ -1,0 +1,113 @@
+{
+  "id": "dagger_vs_cover_3",
+  "title": "Dagger vs Cover 3",
+  "offense": "Dagger (seam and dig)",
+  "defense": "Cover 3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["dig", "seam"],
+  "reviewed": false,
+  "terms": ["dig", "seam", "hook", "cover_3", "deep_third"],
+  "question": "H runs straight up the seam to clear space for X's dig behind him. Which defender does the seam pull away?",
+  "setup": "Blue circles are the offense, orange squares are the defense. One safety deep in the middle: Cover 3. On the left, H runs up the seam and X runs a dig about 16 yards deep. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "Right. He drops to the hook zone on that side. If he runs with the seam, the space underneath, where the dig is going, is empty." },
+    { "id": "FS", "player": "FS", "label": "Free safety (FS)", "why": "He stays in the deep middle. He's the last line behind the dig, not the one being cleared." },
+    { "id": "CBL", "player": "CBL", "label": "Left cornerback (CB)", "why": "He's in his deep third, above X. The dig breaks in underneath him." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "He widens to the flat on that side." }
+  ],
+  "answer": "W",
+  "view": [-9.5, 24],
+  "staticPaths": [],
+  "focusX": 16,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.4, 26.67, -7.0]],
+      "then": { "pass": [[2.1, 26.67, -7.0]] } },
+    "RB": { "role": "Running back: checks for a blitz, then releases", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6], [1.4, 28.0, -1.0], [2.0, 30.4, 0.8]],
+      "then": { "pass": [[2.6, 31.6, 2.0], [3.0, 32.6, 4.0]] } },
+    "H": { "key": true, "role": "Left slot receiver: seam", "route": 2.8, "track": [[0, 13.5, -1.8], [1.0, 14.0, 6.0], [1.6, 14.4, 12.0], [2.2, 14.8, 18.0], [2.8, 15.0, 23.0]] },
+    "X": { "key": true, "role": "Left outside receiver: dig at 16", "route": 2.7, "track": [[0, 6, -0.8], [1.4, 6.4, 13.6], [1.8, 8.6, 15.6], [2.4, 15.0, 16.0], [2.7, 18.0, 16.1]],
+      "then": { "carry": [[3.2, 22.0, 17.6]], "pass": [[3.2, 23.0, 16.2]] } },
+    "Y": { "role": "Right slot receiver: curl", "route": 1.8, "track": [[0, 38, -0.8], [1.4, 38.4, 10.0], [1.8, 37.6, 9.0]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 2.2, "track": [[0, 47, -1.8], [1.4, 46.8, 12.0], [2.2, 46.6, 18.0]] },
+
+    "W": { "key": true, "role": "Linebacker: hook zone on the left", "track": [[0, 23.2, 5.2], [0.6, 20.0, 7.0]],
+      "then": {
+        "carry": [[1.2, 16.4, 9.4], [1.8, 15.4, 14.0], [2.4, 15.6, 18.4]],
+        "pass": [[1.2, 17.0, 9.6], [1.8, 15.6, 11.6], [2.4, 16.4, 13.4], [2.8, 18.0, 14.2]] } },
+    "FS": { "key": true, "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 25.0, 15.6]],
+      "then": { "carry": [[2.0, 22.6, 17.8], [2.7, 20.4, 17.4], [3.2, 22.4, 18.4]], "pass": [[2.0, 18.6, 18.4], [2.8, 16.0, 21.6]] } },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5.0, 7], [1.0, 5.4, 11.0], [2.0, 6.4, 17.0], [2.8, 8.0, 20.0]] },
+    "N": { "role": "Nickel: flat on the left", "track": [[0, 14.5, 5], [1.0, 11.6, 7.6], [1.8, 9.6, 9.6]] },
+    "M": { "role": "Linebacker: hook zone on the right", "track": [[0, 30, 5.2], [1.0, 31.0, 7.6], [2.0, 30.6, 7.0]],
+      "then": { "pass": [[3.0, 32.4, 4.6]] } },
+    "SS": { "role": "Strong safety: flat on the right", "track": [[0, 38.5, 7.5], [1.4, 39.0, 8.6]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.4, 47.8, 12.6], [2.2, 47.2, 18.0]] }
+  },
+  "branchQuestion": "What does the linebacker do with the seam?",
+  "branchOrder": ["carry", "pass"],
+  "branches": {
+    "carry": { "label": "Runs with it", "throws": [{ "to": "X", "release": 1.8, "arrive": 2.7 }] },
+    "pass": { "label": "Lets the safety take it and sits", "throws": [{ "to": "RB", "release": 2.1, "arrive": 2.6 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Cover 3: three deep, four short. On the left, H will run straight up the seam and X will run a deep dig across behind him." },
+    { "t": 1.2, "title": "The seam",
+      "text": {
+        "carry": "H heads straight up the seam. The linebacker on that side doesn't want him running free, so he turns and runs with him.",
+        "pass": "H heads straight up the seam. The linebacker lets him go, trusting the deep safety to pick him up, and stays in his hook zone."
+      } },
+    { "t": 2.2, "title": "The dig",
+      "text": {
+        "carry": "X breaks across at 16 yards, right into the space the linebacker just left. The safety is still in the deep middle.",
+        "pass": "X breaks across at 16 yards, but the linebacker is sitting right under him. The quarterback checks it down to the running back."
+      } },
+    { "t": { "carry": 3.2, "pass": 3.0 }, "title": "The result",
+      "text": {
+        "carry": "A gain of about 18. The seam did its job: it cleared out the defender who could have taken the dig.",
+        "pass": "A gain of about 4. Passing off the seam kept the linebacker under the dig."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: dagger",
+      "points": [
+        "The inside receiver runs straight up the seam to pull a defender deep.",
+        "The outside receiver runs a deep dig into the space that leaves.",
+        "It's a two-level attack on one side of the field.",
+        "The running back is the check-down if both are covered."
+      ],
+      "risks": "The dig is a long-developing route. If the line can't hold up for about two seconds, it's a sack."
+    },
+    "defense": {
+      "name": "The defense: Cover 3 hooks",
+      "points": [
+        "Hook defenders sit in the short middle, under the deep routes.",
+        "Seams are a problem for Cover 3: someone has to carry them or hand them off.",
+        "Handing the seam off to the safety keeps the hook defender under the dig."
+      ],
+      "risks": "Handing off the seam leaves the safety responsible for it. If he's late, the seam is open."
+    },
+    "counters": [
+      { "name": "Pass it off", "text": "The linebacker lets the safety take the seam and stays under the dig." },
+      { "name": "Match it", "text": "Pattern-matching defenders swap assignments as the routes develop. See Cover 3 match vs flood." },
+      { "name": "Pressure", "text": "The dig takes time. A blitz forces the quarterback to throw before it's open." }
+    ],
+    "tv": [
+      "A slot receiver sprinting straight up the field with a linebacker chasing him.",
+      "An outside receiver crossing behind the linebackers about 15 yards deep.",
+      "Big completions over the middle on 2nd and long.",
+      "Linebackers turning to run deep with receivers."
+    ],
+    "related": [
+      { "id": "wr_middle_share", "why": "Which receivers get the most targets over the middle." },
+      { "id": "air_yards_share", "why": "Which receivers get the biggest share of their team's air yards." },
+      { "id": "lb_pass_breakups", "why": "Which linebackers break up the most passes." },
+      { "id": "time_to_throw", "why": "How long quarterbacks hold the ball." }
+    ]
+  }
+}

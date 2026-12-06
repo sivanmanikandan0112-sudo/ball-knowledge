@@ -1,0 +1,115 @@
+{
+  "id": "option_route_vs_leverage",
+  "title": "The option route",
+  "offense": "Slot option route",
+  "defense": "Cover 1",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["option_route", "leverage"],
+  "reviewed": false,
+  "terms": ["option_route", "leverage", "man_coverage", "slot", "cover_1"],
+  "question": "H runs an option route: he breaks in or out depending on the nickel. Which way does he go?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The nickel is covering H, the left slot, man-to-man.",
+  "options": [
+    { "id": "away", "label": "Away from the side the nickel is protecting", "why": "Right. If the defender is outside him, H breaks inside. If the defender is inside, H breaks outside. The quarterback reads the same thing, so they end up in the same place." },
+    { "id": "in", "label": "Always inside, toward the middle", "why": "That's a fixed route. The point of an option route is that it changes." },
+    { "id": "qb", "label": "Wherever the quarterback signals", "why": "There's no signal. Receiver and quarterback both read the defender after the snap." },
+    { "id": "deep", "label": "Straight up the field", "why": "Option routes usually break short, at about 6 yards." }
+  ],
+  "answer": "away",
+  "view": [-8.5, 18],
+  "staticPaths": [],
+  "focusX": 14,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: three-step drop", "track": [[0, 26.67, -5], [0.6, 26.67, -6.6], [1.0, 26.67, -6.6]] },
+    "RB": { "role": "Running back: swing route right", "route": 1.6, "track": [[0, 24.4, -5], [0.8, 28.0, -4.4], [1.6, 32.0, -2.0]] },
+    "H": { "key": true, "role": "Left slot receiver: option route", "route": 1.6, "track": [[0, 13.5, -1.8], [0.9, 13.8, 5.0]],
+      "then": {
+        "outside": [[1.2, 15.6, 5.6], [1.6, 18.4, 6.0], [2.2, 22.4, 7.0]],
+        "inside": [[1.2, 11.8, 5.6], [1.7, 8.4, 5.9], [2.2, 5.6, 6.6]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 2.2, "track": [[0, 6, -0.8], [1.2, 6.4, 9.0], [2.2, 6.8, 17.0]] },
+    "Y": { "role": "Right slot receiver: go route", "route": 2.0, "track": [[0, 38, -0.8], [1.2, 38.4, 9.0], [2.0, 38.8, 15.0]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 2.2, "track": [[0, 47, -1.8], [1.2, 46.8, 9.0], [2.2, 46.6, 17.0]] },
+
+    "N": { "key": true, "role": "Nickel: man-to-man on H", "track": [[0, 13.5, 4.6]],
+      "then": {
+        "outside": [[0.4, 12.4, 5.0], [1.0, 12.6, 5.6], [1.4, 14.0, 6.0], [1.8, 17.0, 6.6], [2.2, 19.6, 7.4]],
+        "inside": [[0.4, 15.0, 5.0], [1.0, 15.0, 5.6], [1.4, 13.0, 6.0], [1.8, 9.6, 6.6], [2.2, 7.6, 7.4]] } },
+    "W": { "role": "Linebacker: man-to-man on the running back", "track": [[0, 23.2, 5.2], [0.8, 26.0, 4.0], [1.6, 30.0, 2.6]] },
+    "M": { "role": "Linebacker: blitzes", "track": [[0, 30, 5.2], [0.6, 29.4, 1.0], [1.2, 28.6, -2.6]], "path": { "until": 1.2, "kind": "rush" } },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 5.0, 6.0], [1.2, 5.6, 9.6], [2.2, 6.0, 17.0]] },
+    "SS": { "role": "Strong safety: man-to-man on Y", "track": [[0, 38.5, 6.0], [1.2, 38.8, 9.6], [2.0, 39.2, 15.0]] },
+    "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 48.3, 6.0], [1.2, 47.6, 9.6], [2.2, 47.2, 17.0]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.0, 15.0], [2.0, 24.0, 15.4]] }
+  },
+  "man": [
+    { "def": "N", "off": "H", "to": 1.6 }, { "def": "W", "off": "RB", "to": 1.6 },
+    { "def": "CBL", "off": "X", "to": 2.2 }, { "def": "SS", "off": "Y", "to": 2.0 }, { "def": "CBR", "off": "Z", "to": 2.2 }
+  ],
+  "branchQuestion": "Where does the nickel line up at the snap?",
+  "branchOrder": ["outside", "inside"],
+  "branches": {
+    "outside": { "label": "Outside H", "throws": [{ "to": "H", "release": 1.0, "arrive": 1.6 }] },
+    "inside": { "label": "Inside H", "throws": [{ "to": "H", "release": 1.0, "arrive": 1.7 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Man coverage with one deep safety: Cover 1. The nickel is across from H. The receivers on the outside run deep to clear space, and the middle linebacker is blitzing." },
+    { "t": 0.9, "title": "The stem",
+      "text": {
+        "outside": "H runs straight at the nickel. The nickel is shading H's outside shoulder, protecting the sideline.",
+        "inside": "H runs straight at the nickel. The nickel is shading H's inside shoulder, protecting the middle."
+      } },
+    { "t": { "outside": 1.6, "inside": 1.7 }, "title": "The break",
+      "text": {
+        "outside": "H breaks inside, away from him. The quarterback reads the same leverage and has already thrown to the inside.",
+        "inside": "H breaks outside, away from him. The quarterback reads the same leverage and has already thrown toward the sideline."
+      } },
+    { "t": 2.2, "title": "The result",
+      "text": {
+        "outside": "A gain of about 8. The nickel's position decided where the route went.",
+        "inside": "A gain of about 7. Same play, other direction: whatever the nickel protected, H went the other way."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the option route",
+      "points": [
+        "The receiver runs at the defender, then breaks away from his leverage.",
+        "Against man coverage: away from the defender. Against zone: settle in the open space.",
+        "The quarterback and receiver have to read it the same way, which takes a lot of practice.",
+        "It's a favourite on 3rd down for slot receivers and tight ends."
+      ],
+      "risks": "If the receiver and quarterback read it differently, the ball goes to an empty spot, sometimes straight to a defender."
+    },
+    "defense": {
+      "name": "The defense: leverage",
+      "points": [
+        "Leverage is which side a defender lines up on: inside or outside.",
+        "It tells the receiver which way the defender wants him to go.",
+        "Disguising leverage, or switching it at the snap, makes the option route harder to read."
+      ],
+      "risks": "A defender with fixed leverage is predictable. The option route punishes it."
+    },
+    "counters": [
+      { "name": "Head up", "text": "The defender lines up straight in front, giving no leverage to read." },
+      { "name": "Help inside", "text": "A linebacker or safety sits in the middle, so the inside break runs into him." },
+      { "name": "Press", "text": "Jamming the receiver at the line disrupts the timing of the break." }
+    ],
+    "tv": [
+      "A slot receiver running straight at the defender, then cutting sharply one way.",
+      "The quarterback throwing before the receiver has broken.",
+      "3rd-down completions to slot receivers and tight ends.",
+      "An interception when the receiver went one way and the ball went the other."
+    ],
+    "related": [
+      { "id": "wr_third_down_share", "why": "Which receivers get the most 3rd-down targets." },
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "te_third_down_share", "why": "Which tight ends get the most 3rd-down targets." },
+      { "id": "cpoe", "why": "Which quarterbacks complete more passes than expected." }
+    ]
+  }
+}

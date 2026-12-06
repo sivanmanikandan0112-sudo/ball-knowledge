@@ -1,0 +1,121 @@
+{
+  "id": "split_zone_vs_4_3",
+  "title": "Split zone",
+  "offense": "Split zone",
+  "defense": "4-3",
+  "side": "offense",
+  "kind": "core",
+  "concepts": ["split_zone", "cutback"],
+  "reviewed": false,
+  "terms": ["split_zone", "zone_blocking", "cutback", "kick_out"],
+  "question": "On split zone, the tight end goes the opposite way from the rest of the line. Who is he blocking?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The line will step right. Y, the tight end on the right, will come back across behind it. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "LE", "player": "LE", "label": "Left defensive end (E)", "why": "Right. He's on the back side, and nobody else is blocking him. On a zone run he crashes down the line to chase the cutback. Y comes across and kicks him out, opening the cutback lane." },
+    { "id": "W", "player": "W", "label": "Weak-side linebacker (W)", "why": "The left tackle climbs to him." },
+    { "id": "RE", "player": "RE", "label": "Right defensive end (E)", "why": "He's the end Y would normally block. On split zone, the right tackle takes him." },
+    { "id": "M", "player": "M", "label": "Middle linebacker (M)", "why": "The center climbs to him." }
+  ],
+  "answer": "LE",
+  "view": [-8.5, 14],
+  "staticPaths": [],
+  "focusX": 25,
+  "splitStep": 1,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "players": {
+    "QB": { "role": "Quarterback: hands off", "track": [[0, 26.67, -1.5], [0.3, 26.67, -2.6], [0.5, 26.9, -3.4], [1.0, 26.0, -4.4]] },
+    "RB": { "key": true, "role": "Running back: presses right, then cuts back", "path": { "until": 3.0, "kind": "carry" },
+      "track": [[0, 26.67, -6.5], [0.5, 27.2, -4.4], [0.9, 28.0, -2.4], [1.2, 27.6, -1.0], [1.6, 25.4, 0.4]],
+      "then": { "split": [[2.0, 22.8, 3.0], [2.5, 22.0, 7.0], [3.0, 21.8, 10.4]], "nosplit": [[1.8, 25.2, 0.6]] } },
+    "Y": { "key": true, "role": "Tight end", "track": [[0, 32.9, -0.8]],
+      "then": {
+        "split": [[0.3, 31.6, -2.0], [0.7, 28.0, -2.6], [1.05, 24.8, -2.0], [1.35, 22.4, -0.8], [1.7, 21.0, -0.2]],
+        "nosplit": [[0.5, 33.6, 0.4], [1.4, 34.4, 1.0]] } },
+    "LT": { "role": "Left tackle: climbs to the linebacker", "track": [[0, 22.5, -0.8], [0.6, 23.0, 1.0], [1.4, 24.0, 3.2], [2.0, 25.0, 3.6]], "path": { "until": 1.4, "kind": "block" } },
+    "LG": { "role": "Left guard: zone step right", "track": [[0, 24.6, -0.8], [0.6, 25.4, 0.2], [1.4, 25.8, 0.6]] },
+    "C": { "role": "Center: zone step, climbs", "track": [[0, 26.67, -0.8], [0.6, 27.6, 0.2], [1.4, 28.2, 1.4]] },
+    "RG": { "role": "Right guard: zone step right", "track": [[0, 28.73, -0.8], [0.6, 29.0, 0.2], [1.4, 29.4, 0.6]] },
+    "RT": { "role": "Right tackle: blocks the end", "track": [[0, 30.8, -0.8], [0.6, 31.8, -0.2], [1.4, 32.8, 0.0]] },
+    "X": { "role": "Left outside receiver", "track": [[0, 6, -0.8], [1.0, 6.4, 4.0]] },
+    "H": { "role": "Left slot receiver", "track": [[0, 13.5, -1.8], [1.0, 14.0, 3.6]] },
+    "Z": { "role": "Right outside receiver", "track": [[0, 47, -1.8], [1.0, 46.6, 4.0]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end: crashes down the line", "track": [[0, 20.6, 0.9], [0.6, 22.0, 0.2], [1.0, 22.6, -0.4]],
+      "then": { "split": [[1.35, 22.6, -0.2], [1.7, 21.4, 0.4]], "nosplit": [[1.4, 24.0, -0.4], [1.7, 25.0, 0.2]] } },
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.6, 25.8, 0.8], [1.4, 26.4, 1.0]] },
+    "RDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 28.2, 0.9], [0.6, 28.8, 0.8], [1.4, 29.4, 1.2]] },
+    "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.6, 33.2, 0.6], [1.4, 33.8, 0.6]] },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.3, 4.8], [0.6, 23.4, 4.4], [1.4, 24.6, 3.8], [2.0, 25.8, 4.2]] },
+    "M": { "role": "Middle linebacker", "track": [[0, 27.6, 5.0], [0.6, 28.6, 4.2], [1.4, 29.0, 3.0], [2.2, 27.6, 3.6]] },
+    "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6], [0.8, 34.0, 3.4], [1.6, 33.4, 2.8]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 13], [1.0, 26.0, 12.0], [2.0, 24.0, 11.0], [3.0, 22.4, 10.8]] },
+    "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 36.4, 6.4], [2.0, 33.4, 5.4]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 5.0, 7], [1.0, 5.6, 6.0]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.0, 47.6, 6.0]] }
+  },
+  "branchQuestion": "Which version does the offense run?",
+  "branchOrder": ["split", "nosplit"],
+  "branches": {
+    "split": { "label": "Split zone: Y comes across", "holders": [[0.5, "RB"]] },
+    "nosplit": { "label": "Plain zone: Y blocks the right end", "holders": [[0.5, "RB"]] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "A 4-3 front with a tight end on the right. The offense will run inside zone to the right. Nobody on the line is assigned to the left defensive end." },
+    { "t": 0.7, "title": "Opposite ways",
+      "text": {
+        "split": "The line steps right. Y goes the other way, behind the line, toward the left end. The end is crashing down the line to chase the play.",
+        "nosplit": "The line steps right and Y blocks the right end. Nobody is coming for the left end, and he crashes down the line."
+      } },
+    { "t": 1.6, "title": "The cutback",
+      "text": {
+        "split": "Y hits the crashing end from the inside and kicks him out. The running back sees the play side is full and cuts back, inside Y's block.",
+        "nosplit": "The running back sees the play side is full and cuts back. The unblocked end is already in the lane."
+      } },
+    { "t": { "split": 3.0, "nosplit": 1.8 }, "title": "The result",
+      "text": {
+        "split": "A gain of about 10 before the safety arrives.",
+        "nosplit": "No gain. Without someone to block the back-side end, the cutback has nowhere to go."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: split zone",
+      "points": [
+        "The line zone-blocks one way, like inside zone.",
+        "One blocker, usually the tight end or an H-back, comes back across to block the back-side end.",
+        "That protects the cutback lane, where many big zone runs happen.",
+        "The same look sets up bootlegs: the tight end's path is the start of a crossing route."
+      ],
+      "risks": "The tight end has to get across in time. A fast end, or a linebacker filling the cutback, still blows it up."
+    },
+    "defense": {
+      "name": "The defense: the back-side end",
+      "points": [
+        "On zone runs, the back-side end often isn't blocked by the line.",
+        "He crashes down the line to chase the runner from behind and take away the cutback.",
+        "Against split zone he has to squeeze the block, not run around it."
+      ],
+      "risks": "Crashing hard makes him easy to kick out. Staying wide gives up the cutback inside him."
+    },
+    "countersTitle": "How defenses fight back",
+    "counters": [
+      { "name": "Squeeze", "text": "The end attacks the tight end's block with his inside shoulder and closes the lane." },
+      { "name": "Linebacker fills", "text": "The back-side linebacker stays home in the cutback lane. See Back-side linebacker vs the cutback." },
+      { "name": "Spill", "text": "The end takes on the block and forces the runner wide, toward pursuit." }
+    ],
+    "tv": [
+      "A tight end crossing behind the line at the snap, against the flow.",
+      "A defensive end getting hit from the inside as he chases the play.",
+      "Running backs cutting back behind the tight end's block.",
+      "The same look turning into a bootleg the next time."
+    ],
+    "related": [
+      { "id": "rush_success", "why": "Which offenses run successfully most often." },
+      { "id": "ol_run_block", "why": "Which lines block the run best." },
+      { "id": "ryoe", "why": "Which running backs gain more than expected." },
+      { "id": "dl_run_stuffs", "why": "Which defensive linemen stop runs at or behind the line." }
+    ]
+  }
+}

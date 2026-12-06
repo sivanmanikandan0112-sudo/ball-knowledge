@@ -1,0 +1,114 @@
+{
+  "id": "two_man_under",
+  "title": "2-man: trailing with help over the top",
+  "offense": "Dig against man coverage",
+  "defense": "2-man (man under, two deep)",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["two_man", "trail"],
+  "reviewed": false,
+  "terms": ["two_man", "trail", "man_coverage", "two_high", "dig"],
+  "question": "In 2-man, the corners can cover their receivers from underneath, a step behind. Why can they take that risk?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Every receiver has a defender on him, and two safeties are deep. Z, on the right, will run a dig.",
+  "options": [
+    { "id": "help", "label": "Two safeties are deep, over the top", "why": "Right. With help over the top, the corner doesn't have to worry about being beaten deep. He sits underneath and inside, where most throws go, and undercuts them." },
+    { "id": "rush", "label": "The pass rush will get there first", "why": "Only four are rushing. The coverage is built to hold up without a fast sack." },
+    { "id": "rules", "label": "Receivers can't run deep against man coverage", "why": "They can. The safeties are why it doesn't matter." },
+    { "id": "zone", "label": "The corners are really playing zone", "why": "Each one follows his man. It's the safeties who play zone, splitting the deep field in half." }
+  ],
+  "answer": "help",
+  "view": [-9.5, 19],
+  "staticPaths": [],
+  "focusX": 38,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.4, 26.67, -7.0]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "Z": { "key": true, "role": "Right outside receiver: dig at 15", "route": 2.5, "track": [[0, 47, -1.8], [1.4, 46.8, 13.0], [1.8, 45.0, 14.6], [2.4, 40.0, 15.4], [2.5, 39.2, 15.5]],
+      "then": { "off": [[2.8, 37.6, 15.6]], "trail": [[2.7, 38.6, 15.4]] } },
+    "X": { "role": "Left outside receiver: go route", "route": 2.2, "track": [[0, 6, -0.8], [1.2, 6.4, 9.0], [2.2, 6.8, 17.0]] },
+    "H": { "role": "Left slot receiver: shallow cross", "route": 1.8, "track": [[0, 13.5, -1.8], [1.2, 14.0, 8.0], [1.8, 18.0, 10.0]] },
+    "Y": { "role": "Right slot receiver: out route", "route": 1.8, "track": [[0, 38, -0.8], [1.2, 38.4, 8.0], [1.8, 41.0, 9.0]] },
+
+    "CBR": { "key": true, "role": "Right cornerback: man-to-man on Z", "track": [[0, 47.4, 2.0]],
+      "then": {
+        "trail": [[0.6, 47.8, 4.0], [1.4, 47.0, 12.0], [1.8, 45.4, 13.6], [2.4, 40.6, 14.4], [2.5, 39.6, 14.8]],
+        "off": [[0.6, 47.6, 6.0], [1.4, 47.4, 12.6], [1.8, 47.0, 15.4], [2.4, 43.0, 16.6], [2.8, 38.8, 16.4]] } },
+    "SS": { "key": true, "role": "Right safety: deep half", "track": [[0, 32.4, 13], [1.0, 38.0, 15.0], [1.8, 42.0, 16.6], [2.5, 39.6, 16.6]] },
+    "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 6.6, 1.2], [1.2, 6.8, 8.4], [2.2, 7.2, 16.2]] },
+    "FS": { "role": "Left safety: deep half", "track": [[0, 21, 13], [1.2, 14.0, 15.0], [2.2, 10.0, 17.6]] },
+    "N": { "role": "Nickel: man-to-man on H", "track": [[0, 14.2, 1.6], [1.2, 14.4, 7.4], [1.8, 17.6, 9.4]] },
+    "M": { "role": "Linebacker: man-to-man on Y", "track": [[0, 37.2, 3.0], [1.2, 38.0, 7.4], [1.8, 40.4, 8.4]] },
+    "W": { "role": "Linebacker: watches the running back", "track": [[0, 23.2, 5.2], [1.0, 24.0, 4.0]] }
+  },
+  "man": [
+    { "def": "CBR", "off": "Z", "to": 2.4 }, { "def": "CBL", "off": "X", "to": 2.2 },
+    { "def": "N", "off": "H", "to": 1.8 }, { "def": "M", "off": "Y", "to": 1.8 }
+  ],
+  "branchQuestion": "How does the right cornerback play Z?",
+  "branchOrder": ["trail", "off"],
+  "branches": {
+    "trail": { "label": "Trails underneath, trusting the safety", "throws": [{ "to": "Z", "release": 1.7, "arrive": 2.5, "incomplete": true }] },
+    "off": { "label": "Plays off, staying on top", "throws": [{ "to": "Z", "release": 1.7, "arrive": 2.5 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Defenders right up on every receiver, and two safeties deep. That's 2-man: man coverage underneath, with each safety covering half of the deep field." },
+    { "t": 1.4, "title": "Up the field",
+      "text": {
+        "trail": "Z pushes up the field. The corner stays a step behind and to the inside, on his hip. He isn't worried about getting beaten deep: the safety is above them both.",
+        "off": "Z pushes up the field. The corner plays it safe and stays above him, worried about the deep ball even with a safety behind him."
+      } },
+    { "t": 1.8, "title": "The break",
+      "text": {
+        "trail": "Z breaks inside on a dig. The corner is already underneath him and inside, right in the throwing lane.",
+        "off": "Z breaks inside on a dig. The corner is above him and has to come back down to cover it."
+      } },
+    { "t": { "trail": 2.5, "off": 2.8 }, "title": "The result",
+      "text": {
+        "trail": "Broken up. The corner undercut the throw from where he was trailing.",
+        "off": "A gain of about 16. Playing on top threw away the advantage the safeties gave him."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: 2-man",
+      "points": [
+        "Five defenders play man coverage underneath, and two safeties split the deep field.",
+        "With help over the top, defenders trail their receivers from underneath and inside.",
+        "That takes away the short and intermediate throws that beat most man coverage.",
+        "It's a favourite on 3rd and medium, when the offense needs 5 to 10 yards."
+      ],
+      "risks": "Only four rushers, and nobody watching the quarterback. Defenders turned to their receivers make it easy for a quarterback to run."
+    },
+    "offense": {
+      "name": "The offense: beating 2-man",
+      "points": [
+        "Throwing underneath is hard: defenders are already there.",
+        "Routes that break back toward the sideline, away from a trailing defender, can work.",
+        "The quarterback scramble is often the best answer."
+      ],
+      "risks": "Throwing into a trailing defender who's sitting in the lane."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Scramble", "text": "Every defender has his back turned. See Spying a scrambling quarterback." },
+      { "name": "Rub routes", "text": "Crossing receivers knock trailing defenders off. See Mesh vs Cover 1." },
+      { "name": "Run the ball", "text": "Two deep safeties and defenders on receivers leave a light box." }
+    ],
+    "tv": [
+      "Defenders right up on receivers, with two safeties deep.",
+      "Corners running a step behind their receivers, on the inside hip.",
+      "Passes broken up from behind the receiver.",
+      "Quarterback scrambles when everyone is covered."
+    ],
+    "related": [
+      { "id": "def_third_down", "why": "Which defenses get off the field on 3rd down." },
+      { "id": "db_ball_production", "why": "Which defensive backs get their hands on the most passes." },
+      { "id": "separation", "why": "How much space receivers get at the catch." },
+      { "id": "qb_scramble_rate", "why": "Which quarterbacks run the most." }
+    ]
+  }
+}

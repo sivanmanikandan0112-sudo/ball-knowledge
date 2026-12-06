@@ -42,6 +42,14 @@
   "edge_contain_vs_bootleg",
   "qb_draw_third_long",
   "cover_2_vs_curl_flat",
-  "hitch_timing_vs_off_coverage"
+  "hitch_timing_vs_off_coverage",
+  "cutback_lb_vs_inside_zone",
+  "dagger_vs_cover_3",
+  "disguise_rotation",
+  "split_zone_vs_4_3",
+  "sim_pressure",
+  "qb_sneak_4th_and_1",
+  "two_man_under",
+  "option_route_vs_leverage"
  ]
 }

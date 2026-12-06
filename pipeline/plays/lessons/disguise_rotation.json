@@ -1,0 +1,115 @@
+{
+  "id": "disguise_rotation",
+  "title": "Disguising the coverage",
+  "offense": "Seam throw into the open middle",
+  "defense": "Two-high look that rotates to Cover 3",
+  "side": "defense",
+  "kind": "adjust",
+  "concepts": ["disguise", "single_high"],
+  "reviewed": false,
+  "terms": ["disguise", "two_high", "single_high", "cover_2", "cover_3", "seam"],
+  "question": "Before the snap the defense shows two deep safeties. At the snap it rotates. Which safety ends up alone in the deep middle?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Two safeties are deep, which usually means the middle of the field is open. Y will run up the seam. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "FS", "player": "FS", "label": "Left safety (FS)", "why": "Right. At the snap he slides to the middle of the field. The other safety comes down to a short zone. Two-high before the snap, one-high after it: Cover 3." },
+    { "id": "SS", "player": "SS", "label": "Right safety (SS)", "why": "He's the one who rotates down, to a short zone on the right." },
+    { "id": "CBL", "player": "CBL", "label": "Left cornerback (CB)", "why": "He backs up into the deep third on his side, not the middle." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He drops to a short zone. He can't cover the deep middle." }
+  ],
+  "answer": "FS",
+  "view": [-9.5, 23],
+  "staticPaths": [],
+  "focusX": 30,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_2high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: five-step drop", "track": [[0, 26.67, -5], [0.9, 26.67, -7.6], [1.3, 26.67, -7.2]] },
+    "RB": { "role": "Running back: stays in to block", "track": [[0, 24.4, -5], [0.6, 24.6, -3.6]] },
+    "Y": { "key": true, "role": "Right slot receiver: seam", "route": 2.4, "track": [[0, 38, -0.8], [1.0, 37.6, 6.0], [1.6, 36.2, 12.0], [2.2, 34.4, 18.0], [2.4, 33.9, 19.5]],
+      "then": { "stay": [[2.9, 33.0, 22.6]] } },
+    "X": { "role": "Left outside receiver: hitch", "route": 1.2, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [1.2, 6.0, 5.4]] },
+    "H": { "role": "Left slot receiver: seam", "route": 2.0, "track": [[0, 13.5, -1.8], [1.2, 14.0, 10.0], [2.0, 14.4, 16.0]] },
+    "Z": { "role": "Right outside receiver: go route", "route": 2.2, "track": [[0, 47, -1.8], [1.2, 46.6, 9.0], [2.2, 46.0, 17.0]] },
+
+    "FS": { "key": true, "role": "Left safety", "track": [[0, 21, 13]],
+      "then": {
+        "rotate": [[0.5, 22.4, 13.6], [1.2, 25.6, 15.4], [1.8, 29.4, 17.6], [2.4, 33.2, 19.8]],
+        "stay": [[0.5, 20.0, 14.0], [1.2, 18.0, 16.0], [1.8, 17.6, 17.4], [2.4, 21.0, 19.0], [2.9, 26.0, 21.0]] } },
+    "SS": { "key": true, "role": "Right safety", "track": [[0, 32.4, 13]],
+      "then": {
+        "rotate": [[0.5, 33.6, 11.0], [1.2, 36.4, 8.4], [1.8, 39.6, 7.6]],
+        "stay": [[0.5, 33.6, 14.0], [1.2, 36.0, 16.4], [1.8, 39.6, 18.0], [2.4, 40.4, 19.6], [2.9, 35.6, 22.2]] } },
+    "CBL": { "role": "Left cornerback", "track": [[0, 4.7, 6.5]],
+      "then": { "rotate": [[1.0, 5.2, 10.0], [2.0, 6.0, 16.0]], "stay": [[1.0, 5.6, 6.0], [2.0, 5.0, 6.4]] } },
+    "CBR": { "role": "Right cornerback", "track": [[0, 48.6, 6.5]],
+      "then": { "rotate": [[1.0, 48.0, 10.0], [2.0, 47.2, 16.0]], "stay": [[1.0, 47.4, 6.0], [2.0, 48.0, 6.4]] } },
+    "N": { "role": "Nickel: short zone", "track": [[0, 37, 5], [1.0, 37.4, 6.4], [1.8, 36.4, 8.6]] },
+    "W": { "role": "Linebacker: short zone", "track": [[0, 23.2, 5.2], [1.0, 21.0, 8.0]] },
+    "M": { "role": "Linebacker: short zone", "track": [[0, 30, 5.2], [1.0, 30.6, 8.0]] }
+  },
+  "branchQuestion": "What does the defense do at the snap?",
+  "branchOrder": ["rotate", "stay"],
+  "branches": {
+    "rotate": { "label": "Rotates to one deep safety", "throws": [{ "to": "Y", "release": 1.4, "arrive": 2.4, "incomplete": true }] },
+    "stay": { "label": "Stays in two deep safeties", "throws": [{ "to": "Y", "release": 1.4, "arrive": 2.4 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two safeties deep. That usually means Cover 2 or Cover 4, with the deep middle open between them. The quarterback plans to throw Y's seam right into that gap." },
+    { "t": 1.2, "title": "The rotation",
+      "text": {
+        "rotate": "At the snap the right safety drops down to a short zone and the left safety slides to the middle. Both corners back up. Two-high has become Cover 3.",
+        "stay": "At the snap both safeties back up toward the sidelines. It really is two deep: the middle is open."
+      } },
+    { "t": 1.4, "title": "The throw",
+      "text": {
+        "rotate": "The quarterback trusts what he saw before the snap and throws the seam. He doesn't see the safety arriving in the middle.",
+        "stay": "The quarterback throws the seam, between the two safeties."
+      } },
+    { "t": { "rotate": 2.4, "stay": 2.9 }, "title": "The result",
+      "text": {
+        "rotate": "Broken up, and nearly intercepted. The middle the quarterback saw before the snap was gone after it.",
+        "stay": "A gain of about 23. Two deep safeties leave the seam open, which is why defenses disguise."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: disguise",
+      "points": [
+        "Quarterbacks read the safeties before the snap: one deep or two deep.",
+        "A disguised defense shows one shell and plays another. Here, two-high turns into Cover 3.",
+        "The rotation has to happen at the snap: too early and the quarterback sees it, too late and nobody gets there.",
+        "The goal is to make the quarterback throw where the defense will be, not where it was."
+      ],
+      "risks": "Safeties moving at the snap are out of position for a moment. A quick throw or run can catch them in transit."
+    },
+    "offense": {
+      "name": "The offense: reading after the snap",
+      "points": [
+        "Quarterbacks make a guess before the snap, then confirm it after.",
+        "Watching the safety in the middle after the snap tells him whether the seam is really open.",
+        "Motion before the snap can force a disguised defense to show its hand."
+      ],
+      "risks": "Throwing off the pre-snap look alone, into a safety who rotated."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Motion", "text": "Moving a receiver before the snap makes defenders adjust, and the rotation shows early." },
+      { "name": "Snap it fast", "text": "A quick snap catches safeties before they've rotated." },
+      { "name": "Read it late", "text": "The quarterback looks at the middle safety on his drop, not before the snap." }
+    ],
+    "tv": [
+      "Safeties moving just as the ball is snapped.",
+      "Two deep safeties before the snap, one after it.",
+      "A quarterback throwing where a safety arrives a moment later.",
+      "Interceptions that look like the quarterback never saw the defender."
+    ],
+    "related": [
+      { "id": "int_worthy_rate", "why": "Which quarterbacks throw passes that should be picked off." },
+      { "id": "def_takeaway_rate", "why": "Which defenses force the most turnovers." },
+      { "id": "def_epa", "why": "Which defenses allow the least per play." },
+      { "id": "db_ball_production", "why": "Which defensive backs get their hands on the most passes." }
+    ]
+  }
+}

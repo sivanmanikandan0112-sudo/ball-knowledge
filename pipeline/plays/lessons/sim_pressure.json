@@ -1,0 +1,110 @@
+{
+  "id": "sim_pressure",
+  "title": "Simulated pressure",
+  "offense": "Hot slant",
+  "defense": "Show six, rush four",
+  "side": "defense",
+  "kind": "core",
+  "concepts": ["simulated_pressure", "hot_route"],
+  "reviewed": false,
+  "terms": ["simulated_pressure", "hot_route", "blitz", "slant", "cover_3"],
+  "question": "The defense shows six rushers but sends only four. Which defender drops into the throwing lane of the hot slant?",
+  "setup": "Blue circles are the offense, orange squares are the defense. Two linebackers are standing in the gaps either side of the center. H, the left slot, has a quick slant if the defense blitzes. Click a defender, or pick from the list.",
+  "options": [
+    { "id": "LE", "player": "LE", "label": "Left defensive end (E)", "why": "Right. He looks like a rusher, but at the snap he drops back and inside, right where the hot slant is going. The quarterback expects that space to be empty." },
+    { "id": "M", "player": "M", "label": "Linebacker (M)", "why": "He's one of the two in the gaps. He drops too, but to the middle, not the slant lane." },
+    { "id": "W", "player": "W", "label": "Linebacker (W)", "why": "He actually rushes, through the gap next to the center." },
+    { "id": "N", "player": "N", "label": "Nickel (N)", "why": "He widens to the flat on that side." }
+  ],
+  "answer": "LE",
+  "view": [-9.5, 17],
+  "staticPaths": [],
+  "focusX": 20,
+  "splitStep": 1,
+  "formation": { "offense": "gun_2x2", "defense": "nickel_1high" },
+  "protection": "pass",
+  "players": {
+    "QB": { "key": true, "role": "Quarterback", "track": [[0, 26.67, -5], [0.7, 26.67, -6.6]],
+      "then": { "hot": [[1.0, 26.67, -6.6]], "hold": [[1.4, 26.67, -7.2], [1.6, 26.67, -7.0]] } },
+    "RB": { "role": "Running back: blocks", "track": [[0, 24.4, -5], [0.6, 25.2, -3.8]] },
+    "C": { "role": "Center: blocks the linebacker in the gap", "track": [[0, 26.67, -0.8], [0.6, 26.0, -1.6], [1.6, 25.8, -2.4]] },
+    "H": { "key": true, "role": "Left slot receiver: hot slant", "route": 1.2, "track": [[0, 13.5, -1.8], [0.4, 14.0, 1.2], [0.8, 16.2, 3.4], [1.2, 18.6, 5.0]],
+      "then": { "hold": [[1.8, 21.6, 7.0]] } },
+    "X": { "key": true, "role": "Left outside receiver: comeback", "route": 2.4, "track": [[0, 6, -0.8], [1.4, 6.4, 11.6], [1.8, 5.0, 10.4], [2.4, 4.1, 10.0]],
+      "then": { "hold": [[2.8, 4.6, 11.4]] } },
+    "Y": { "role": "Right slot receiver", "route": 1.6, "track": [[0, 38, -0.8], [1.0, 38.4, 6.0], [1.6, 41.0, 7.0]] },
+    "Z": { "role": "Right outside receiver", "route": 2.0, "track": [[0, 47, -1.8], [1.2, 46.8, 9.0], [2.0, 46.6, 15.0]] },
+
+    "LE": { "key": true, "label": "E", "role": "Left defensive end: drops into coverage", "track": [[0, 20.6, 0.9], [0.5, 20.2, 2.4], [1.0, 18.8, 4.6], [1.4, 17.8, 5.6]],
+      "then": { "hold": [[1.8, 19.4, 6.4]] } },
+    "W": { "key": true, "role": "Linebacker in the gap: rushes", "track": [[0, 25.6, 1.6], [0.6, 25.8, -1.0], [1.4, 25.6, -2.0]], "path": { "until": 1.4, "kind": "rush" } },
+    "M": { "key": true, "role": "Linebacker in the gap: drops", "track": [[0, 27.8, 1.6], [0.6, 27.6, 3.0], [1.2, 26.8, 6.4], [1.8, 26.0, 8.0]] },
+    "N": { "role": "Nickel: flat on the left", "track": [[0, 14.5, 5], [1.0, 12.4, 6.0], [1.8, 10.0, 7.6]] },
+    "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5.0, 7], [1.0, 5.4, 11.0], [1.8, 5.8, 13.6]],
+      "then": { "hold": [[2.4, 5.0, 12.0], [2.8, 5.0, 11.8]] } },
+    "SS": { "role": "Strong safety: flat on the right", "track": [[0, 38.5, 7.5], [1.0, 39.6, 7.0]] },
+    "CBR": { "role": "Right cornerback: deep third", "track": [[0, 48.3, 7], [1.2, 47.8, 11.0], [2.0, 47.4, 15.4]] },
+    "FS": { "role": "Free safety: deep middle", "track": [[0, 26.67, 14], [1.0, 26.0, 15.0]] }
+  },
+  "branchQuestion": "What does the quarterback do?",
+  "branchOrder": ["hot", "hold"],
+  "branches": {
+    "hot": { "label": "Throws the hot slant right away", "throws": [{ "to": "H", "release": 0.7, "arrive": 1.2, "incomplete": true }] },
+    "hold": { "label": "Sees only four rush and holds it", "throws": [{ "to": "X", "release": 1.5, "arrive": 2.4 }] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "Two linebackers stand in the gaps on either side of the center. With the four linemen, that's six players who look like they're rushing. The quarterback's rule: against a big blitz, throw the hot slant right away." },
+    { "t": 0.6, "title": "The snap",
+      "text": "Only four come: three linemen and one linebacker. The other linebacker backs off into the middle, and the left end turns and drops into coverage." },
+    { "t": { "hot": 1.2, "hold": 1.4 }, "title": "The slant",
+      "text": {
+        "hot": "The quarterback throws the slant as planned. The end who dropped is standing right in the throwing lane.",
+        "hold": "The quarterback sees only four rushing and that the slant lane is crowded. He has time, so he holds the ball."
+      } },
+    { "t": { "hot": 1.3, "hold": 2.8 }, "title": "The result",
+      "text": {
+        "hot": "Batted down by the end, and nearly intercepted. The defense made the quarterback expect a blitz, then played coverage.",
+        "hold": "A gain of about 11 on the comeback. Four rushers gave the quarterback time, and seven in coverage still left a gap outside."
+      } }
+  ],
+  "lesson": {
+    "defense": {
+      "name": "The defense: simulated pressure",
+      "points": [
+        "The defense lines up like a big blitz: six or more players near the line.",
+        "At the snap only four rush. The others drop into coverage.",
+        "Players who drop often go right into the lanes of hot throws: quick slants and short routes against the blitz.",
+        "Offensive linemen and backs block players who aren't coming, and the protection is wasted."
+      ],
+      "risks": "Only four rushers. If the quarterback recognises it, he has time, and a lineman in coverage is a mismatch."
+    },
+    "offense": {
+      "name": "The offense: hot throws",
+      "points": [
+        "Against a big blitz, a quick throw to a hot route beats the rush.",
+        "Quarterbacks decide before the snap whether they'll throw hot.",
+        "Recognising who actually rushes, after the snap, is the hard part."
+      ],
+      "risks": "Throwing hot into a defender who dropped into the lane."
+    },
+    "countersTitle": "How offenses fight back",
+    "counters": [
+      { "name": "Read it after the snap", "text": "Count the rushers before throwing hot." },
+      { "name": "Protect, then throw", "text": "Keep a running back in to block, so the quarterback can wait out the look." },
+      { "name": "Attack the dropper", "text": "A defensive end in coverage is slow. Routes aimed at him can win." }
+    ],
+    "tv": [
+      "Linebackers standing in the gaps on either side of the center before the snap.",
+      "Only four rushers coming after a blitz look.",
+      "A defensive lineman turning and running back into coverage.",
+      "Batted passes and interceptions on quick throws."
+    ],
+    "related": [
+      { "id": "def_pass_rushers", "why": "How many rushers defenses send." },
+      { "id": "dl_batted_passes", "why": "Which defensive linemen bat down the most passes." },
+      { "id": "qb_blitz_epa", "why": "Which quarterbacks punish blitzes." },
+      { "id": "blitz_rate", "why": "Which defenses blitz most." }
+    ]
+  }
+}

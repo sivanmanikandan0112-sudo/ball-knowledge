@@ -78,6 +78,13 @@
     { "id": "slide", "term": "Slide protection", "def": "A pass protection where the offensive line all step the same way and block zones, not men. The running back takes the first rusher on the other side." },
     { "id": "overload", "term": "Overload", "def": "A blitz that sends more rushers to one side than the offense has blockers there." },
     { "id": "contain", "term": "Contain", "def": "Keeping the quarterback or ball carrier inside, so he can't get outside the defense. Usually the defensive end's job on the back side." },
-    { "id": "cushion", "term": "Cushion", "def": "The distance between a defensive back and the receiver he's covering at the snap." }
+    { "id": "cushion", "term": "Cushion", "def": "The distance between a defensive back and the receiver he's covering at the snap." },
+    { "id": "disguise", "term": "Disguise", "def": "Lining up in one coverage and moving into another at the snap, so the quarterback reads the wrong one." },
+    { "id": "split_zone", "term": "Split zone", "def": "Inside zone with one blocker, usually the tight end, coming back across the formation to block the defensive end on the back side." },
+    { "id": "sneak", "term": "Quarterback sneak", "def": "The quarterback takes the snap and pushes straight forward behind the center. Used when the offense needs a yard or less." },
+    { "id": "simulated_pressure", "term": "Simulated pressure", "def": "Showing a blitz with six or more players near the line, then rushing only four and dropping the rest into coverage." },
+    { "id": "option_route", "term": "Option route", "def": "A route where the receiver decides where to break based on how the defender plays him: away from the defender's leverage." },
+    { "id": "two_man", "term": "2-man", "def": "Man coverage underneath with two safeties deep. Defenders can play tight and underneath because they have help over the top." },
+    { "id": "trail", "term": "Trail technique", "def": "Covering a receiver from a step behind and underneath, trusting a safety to help over the top." }
   ]
 }

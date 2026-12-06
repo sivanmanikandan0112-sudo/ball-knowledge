@@ -1,0 +1,122 @@
+{
+  "id": "qb_sneak_4th_and_1",
+  "title": "The quarterback sneak on 4th and 1",
+  "offense": "Quarterback sneak",
+  "defense": "Short-yardage front",
+  "side": "offense",
+  "kind": "situation",
+  "concepts": ["sneak", "double_team"],
+  "reviewed": false,
+  "terms": ["sneak", "double_team", "line_of_scrimmage", "gap"],
+  "question": "4th and 1. Why is the quarterback sneak one of the most successful plays in football?",
+  "setup": "Blue circles are the offense, orange squares are the defense. The ball is a yard short of the first-down line. The quarterback is under center.",
+  "options": [
+    { "id": "close", "label": "He already has the ball, right behind the line, and needs one push", "why": "Right. No handoff, no running start needed: he's half a yard from the line with the ball in his hands. The center and guard drive the nose tackle, and he only has to fall forward." },
+    { "id": "fast", "label": "Quarterbacks are the fastest players", "why": "Speed barely matters. The sneak is about being close and low, not fast." },
+    { "id": "surprise", "label": "The defense doesn't expect it", "why": "On 4th and 1 everyone expects it. It still works most of the time." },
+    { "id": "pass", "label": "It can turn into a pass", "why": "There's no pass option. It's a push forward." }
+  ],
+  "answer": "close",
+  "view": [-8.5, 9],
+  "staticPaths": [],
+  "focusX": 27,
+  "splitStep": 1,
+  "formation": { "offense": "singleback", "defense": "base_43" },
+  "protection": "run",
+  "labels": [{ "x": 44, "y": 1.4, "text": "1st-down line" }, { "x": 44, "y": -6, "text": "4th and 1", "to": 1.0 }],
+  "players": {
+    "QB": { "key": true, "role": "Quarterback: takes the snap and pushes forward", "path": { "until": 1.4, "kind": "carry" },
+      "track": [[0, 26.67, -1.5], [0.3, 26.67, -1.2], [0.6, 26.8, 0.0]],
+      "then": { "push": [[1.0, 26.9, 1.2], [1.4, 27.0, 2.0]], "low": [[1.0, 26.8, 0.3], [1.4, 26.8, 0.4]] } },
+    "C": { "key": true, "role": "Center: double-teams the nose tackle", "track": [[0, 26.67, -0.8], [0.4, 26.67, 0.2]],
+      "then": { "push": [[1.0, 26.8, 1.6], [1.4, 26.9, 2.6]], "low": [[1.0, 26.67, 0.3]] } },
+    "RG": { "role": "Right guard: double-teams the nose tackle", "track": [[0, 28.73, -0.8], [0.4, 28.2, 0.3]],
+      "then": { "push": [[1.0, 27.9, 1.6], [1.4, 27.9, 2.6]], "low": [[1.0, 28.0, 0.4]] } },
+    "LG": { "role": "Left guard", "track": [[0, 24.6, -0.8], [0.5, 24.8, 0.4]] },
+    "LT": { "role": "Left tackle", "track": [[0, 22.5, -0.8], [0.5, 22.6, 0.4]] },
+    "RT": { "role": "Right tackle", "track": [[0, 30.8, -0.8], [0.5, 30.8, 0.4]] },
+    "Y": { "role": "Tight end", "track": [[0, 32.9, -0.8], [0.5, 33.0, 0.4]] },
+    "RB": { "role": "Running back: pushes the pile", "track": [[0, 26.67, -6.5], [0.6, 26.8, -3.0], [1.0, 26.9, -1.2]] },
+    "X": { "role": "Left receiver", "track": [[0, 6, -0.8], [1.0, 6.4, 3.0]] },
+    "H": { "role": "Left slot receiver", "track": [[0, 13.5, -1.8], [1.0, 14.0, 2.6]] },
+    "Z": { "role": "Right receiver", "track": [[0, 47, -1.8], [1.0, 46.6, 3.0]] },
+
+    "RDT": { "key": true, "label": "T", "role": "Nose tackle, right over the center's shoulder", "track": [[0, 27.4, 0.9]],
+      "then": { "push": [[0.4, 27.4, 0.9], [1.0, 27.4, 2.2], [1.4, 27.5, 3.2]], "low": [[0.4, 27.2, 0.5], [1.0, 27.0, 0.6], [1.4, 27.0, 0.7]] } },
+    "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.2, 0.9], [0.5, 25.2, 0.6]] },
+    "LE": { "label": "E", "role": "Defensive end", "track": [[0, 21.4, 0.9], [0.5, 21.6, 0.6]] },
+    "RE": { "label": "E", "role": "Defensive end", "track": [[0, 32.6, 0.9], [0.5, 32.4, 0.6]] },
+    "M": { "role": "Middle linebacker", "track": [[0, 27.6, 3.4], [0.6, 27.4, 2.8]],
+      "then": { "push": [[1.4, 27.6, 3.8]], "low": [[1.4, 27.0, 1.4]] } },
+    "W": { "role": "Linebacker", "track": [[0, 23.6, 3.2], [0.6, 24.6, 2.4], [1.4, 25.6, 2.0]] },
+    "S": { "role": "Linebacker", "track": [[0, 31.6, 3.2], [0.6, 30.4, 2.4], [1.4, 29.0, 2.6]] },
+    "SS": { "role": "Strong safety: in the box", "track": [[0, 36.0, 4.0], [1.0, 33.0, 3.4]] },
+    "FS": { "role": "Free safety", "track": [[0, 26.67, 8.0], [1.0, 27.0, 6.6]] },
+    "CBL": { "role": "Left cornerback", "track": [[0, 6.6, 2.0], [1.0, 6.8, 3.4]] },
+    "CBR": { "role": "Right cornerback", "track": [[0, 46.6, 2.0], [1.0, 46.6, 3.4]] }
+  },
+  "branchQuestion": "What does the nose tackle do?",
+  "branchOrder": ["push", "low"],
+  "branches": {
+    "push": { "label": "Gets knocked back by the double team", "throws": [] },
+    "low": { "label": "Gets lower than the center", "throws": [] }
+  },
+  "steps": [
+    { "t": 0, "title": "Before the snap",
+      "text": "4th and 1. Both teams have packed the middle. The nose tackle is lined up over the center's right shoulder. The quarterback is under center, about half a yard behind the line." },
+    { "t": 0.6, "title": "The push",
+      "text": {
+        "push": "The center and right guard both fire into the nose tackle. The quarterback takes the snap and follows them, low.",
+        "low": "The center and right guard fire into the nose tackle, but he got off the ball first and lower than both of them. They can't move him."
+      } },
+    { "t": 1.0, "title": "The pile",
+      "text": {
+        "push": "The double team drives the nose tackle back a yard. The running back pushes the quarterback from behind.",
+        "low": "The pile stops at the line. The middle linebacker fills the only gap left."
+      } },
+    { "t": 1.4, "title": "The result",
+      "text": {
+        "push": "First down, a gain of about 2.",
+        "low": "Stopped short, and the ball goes over on downs. In short yardage, the lower player usually wins."
+      } }
+  ],
+  "lesson": {
+    "offense": {
+      "name": "The offense: the sneak",
+      "points": [
+        "The quarterback is already within a yard of the line, with the ball, when the play starts.",
+        "The center and a guard double-team the defender in front of the ball.",
+        "Backs and receivers push the pile from behind.",
+        "It's one of the highest-success plays in football when a yard or less is needed."
+      ],
+      "risks": "The quarterback takes hits in the pile. If the defense gets lower than the line, there's nowhere to go."
+    },
+    "defense": {
+      "name": "The defense: stopping the sneak",
+      "points": [
+        "Defensive linemen try to get off the ball first and lower than the offensive line.",
+        "Linebackers fill the gaps right at the line and push the pile back.",
+        "Timing the snap count matters: a jump is a penalty, a late start loses the leverage battle."
+      ],
+      "risks": "Jumping offside gives the offense the yard for free."
+    },
+    "countersTitle": "How defenses fight back",
+    "counters": [
+      { "name": "Get low", "text": "Linemen dive under the double team to stop the push at the line." },
+      { "name": "Fill over the top", "text": "Linebackers meet the quarterback at the line before he can fall forward." },
+      { "name": "Load the middle", "text": "Extra defenders in the interior gaps." }
+    ],
+    "tv": [
+      "Both teams with big players packed in the middle.",
+      "A quarterback under center when the offense usually uses the shotgun.",
+      "A pile of players at the line, and officials spotting the ball carefully.",
+      "Measurements with the chains after the play."
+    ],
+    "related": [
+      { "id": "fourth_go_rate", "why": "Which coaches go for it on 4th down most." },
+      { "id": "rb_short_yardage", "why": "Which runners convert short-yardage runs." },
+      { "id": "ol_power_success", "why": "Which lines convert short-yardage runs." },
+      { "id": "def_stuff_rate", "why": "Which defenses stop runs at or behind the line most." }
+    ]
+  }
+}
