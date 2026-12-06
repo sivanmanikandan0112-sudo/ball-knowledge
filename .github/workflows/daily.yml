@@ -1,0 +1,62 @@
+name: Daily stat
+
+# nflverse refreshes its data overnight after games. 14:00 UTC (9-10am US Eastern)
+# gives it time to finish. Runs every day; in the offseason the cards draw on
+# last season's data.
+on:
+  schedule:
+    - cron: "0 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # commit the new day's card back to the repo (keeps the archive)
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - name: Install
+        run: pip install -r pipeline/requirements.txt
+
+      # Fails (exit 2) if nflverse renamed or dropped a column we use. The job goes
+      # red, GitHub emails the repo owner, and nothing below runs, so the live site
+      # keeps the last good data.
+      - name: Build data and today's card
+        run: python pipeline/build.py --refresh
+
+      - name: Commit data
+        run: |
+          git config user.name "ball-knowledge-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add site/data
+          git diff --cached --quiet || git commit -m "Daily data $(date -u +%F)"
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
