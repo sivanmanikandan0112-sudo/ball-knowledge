@@ -2,21 +2,30 @@
 """Ball Knowledge data pipeline.
 
 Downloads nflverse datasets, checks their columns, computes every stat in
-stats_def.py and writes small JSON files into site/data/:
+stats_def.py, decides what is released, and writes small JSON files into
+site/data/:
 
-  site/data/meta.json            build time, season, week, sources
-  site/data/stats/index.json     stat definitions (no rows)
-  site/data/stats/<id>.json      one leaderboard per stat
-  site/data/days/<date>.json     the daily question + a snapshot of that stat
-  site/data/days/index.json      list of past days (for the archive)
+  site/data/meta.json            build time, season, week, sources, categories
+  site/data/cards/index.json     every released stat (launch set + daily), the release state
+  site/data/cards/<id>.json      a released stat's card: question, options, snapshot at release
+  site/data/stats/index.json     definitions of released stats only
+  site/data/stats/<id>.json      latest leaderboard for each released stat
+
+Releases
+  The first build releases every stat marked "launch" plus the first queued
+  stat. After that, each release day releases the next queued stat in
+  stats_def.py order: every day in season (September to mid-February), and
+  Monday/Wednesday/Friday in the offseason. Queued stats are never written to
+  site/data until released, so nobody can peek ahead.
 
 Nothing is written unless every dataset passes its schema check, so the live
 site keeps its last good data when nflverse changes something.
 
 Usage:
-  python pipeline/build.py                 # today's card, current season
+  python pipeline/build.py                 # today's build, current season
   python pipeline/build.py --date 2026-12-07
   python pipeline/build.py --refresh       # ignore the download cache
+  python pipeline/build.py --relaunch      # start over: new launch date = today
 """
 
 import argparse
@@ -24,6 +33,7 @@ import datetime as dt
 import json
 import os
 import random
+import shutil
 import sys
 import tempfile
 import urllib.request
@@ -33,17 +43,20 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 import pyarrow.parquet as pq
 
-from stats_def import GROUPS, SOURCES, STATS
+from stats_def import CATEGORIES, CATEGORY_POSITION, SOURCES, STATS
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "site" / "data"
 TZ = ZoneInfo("America/New_York")
+QUEUE_WARN = 7          # warn when fewer queued stats than this remain
+OFFSEASON_DAYS = (0, 2, 4)  # Mon, Wed, Fri
 
 NFLVERSE = "https://github.com/nflverse/nflverse-data/releases/download"
 
 # Next Gen Stats uses a few abbreviations that differ from nflverse play-by-play.
 TEAM_ALIASES = {"LAR": "LA", "JAC": "JAX", "WSH": "WAS", "OAK": "LV", "SD": "LAC", "STL": "LA"}
+NGS_POS_GROUP = {"QB": "QB", "RB": "RB", "FB": "RB", "WR": "WR", "TE": "TE"}
 
 
 def dataset_urls(season):
@@ -54,22 +67,37 @@ def dataset_urls(season):
         "ngs_receiving": f"{NFLVERSE}/nextgen_stats/ngs_receiving.parquet",
         "ngs_rushing": f"{NFLVERSE}/nextgen_stats/ngs_rushing.parquet",
         "players": f"{NFLVERSE}/players/players.parquet",
+        "stats_player": f"{NFLVERSE}/stats_player/stats_player_reg_{season}.parquet",
     }
 
+
+TACKLE_COLS = [
+    "solo_tackle_1_player_id", "solo_tackle_2_player_id",
+    "assist_tackle_1_player_id", "assist_tackle_2_player_id",
+    "assist_tackle_3_player_id", "assist_tackle_4_player_id",
+    "tackle_with_assist_1_player_id", "tackle_with_assist_2_player_id",
+]
+BALL_COLS = ["pass_defense_1_player_id", "pass_defense_2_player_id", "interception_player_id"]
+TFL_COLS = ["tackle_for_loss_1_player_id", "tackle_for_loss_2_player_id"]
 
 # Every column the pipeline reads. If nflverse renames or drops one, the build
 # stops here with a clear message instead of publishing wrong numbers.
 SCHEMA = {
     "pbp": [
         "game_id", "play_id", "season_type", "week", "posteam", "defteam", "play_type",
-        "down", "ydstogo", "wp", "half_seconds_remaining", "xpass", "pass", "no_huddle",
-        "qb_dropback", "qb_scramble", "qb_spike", "pass_attempt", "sack", "complete_pass",
-        "epa", "success", "id", "passer_player_id", "receiver_player_id", "rusher_player_id",
-    ],
+        "down", "ydstogo", "yardline_100", "wp", "half_seconds_remaining", "xpass", "pass",
+        "no_huddle", "qb_dropback", "qb_scramble", "qb_spike", "pass_attempt", "sack",
+        "complete_pass", "air_yards", "yards_gained", "first_down", "touchdown",
+        "third_down_converted", "epa", "success", "id", "passer_player_id",
+        "receiver_player_id", "rusher_player_id", "penalty", "penalty_type", "penalty_team",
+        "penalty_yards", "penalty_player_id", "home_team", "away_team", "home_score",
+        "away_score",
+    ] + TACKLE_COLS + BALL_COLS + TFL_COLS,
     "ftn": [
         "nflverse_game_id", "nflverse_play_id", "week", "is_motion", "is_play_action",
         "is_screen_pass", "is_rpo", "is_interception_worthy", "is_catchable_ball",
         "is_contested_ball", "is_created_reception", "is_drop", "n_blitzers",
+        "n_pass_rushers", "n_defense_box", "is_qb_out_of_pocket", "is_throw_away",
     ],
     "ngs_passing": [
         "season", "season_type", "week", "player_gsis_id", "player_display_name",
@@ -85,8 +113,13 @@ SCHEMA = {
         "season", "season_type", "week", "player_gsis_id", "player_display_name",
         "player_position", "team_abbr", "rush_attempts", "rush_yards_over_expected_per_att",
         "percent_attempts_gte_eight_defenders", "avg_time_to_los", "efficiency",
+        "expected_rush_yards",
     ],
-    "players": ["gsis_id", "display_name", "position", "latest_team"],
+    "players": ["gsis_id", "display_name", "position", "position_group", "latest_team"],
+    "stats_player": [
+        "player_id", "position_group", "recent_team", "games", "def_qb_hits", "def_sacks",
+        "def_tackles_solo", "def_tackle_assists",
+    ],
 }
 
 
@@ -110,11 +143,7 @@ def download(name, url, refresh):
         with urllib.request.urlopen(req, timeout=120) as r, tempfile.NamedTemporaryFile(
             dir=CACHE, delete=False
         ) as tmp:
-            while True:
-                chunk = r.read(1 << 20)
-                if not chunk:
-                    break
-                tmp.write(chunk)
+            shutil.copyfileobj(r, tmp, 1 << 20)
     except Exception as e:  # network errors, 404 when a season file doesn't exist yet
         raise PipelineError(f"Could not download {name} from {url}: {e}")
     os.replace(tmp.name, dest)
@@ -145,38 +174,66 @@ def load_all(season, refresh):
 # Helpers
 # --------------------------------------------------------------------------
 
-def player_lookup(players):
-    p = players.dropna(subset=["gsis_id"]).set_index("gsis_id")
-    return p["display_name"].to_dict(), p["position"].to_dict()
-
-
 def last_team(df, id_col, team_col="posteam"):
     """Most recent team a player appeared for in the play-by-play."""
     d = df.dropna(subset=[id_col]).sort_values(["week", "play_id"])
     return d.groupby(id_col)[team_col].last().to_dict()
 
 
-def player_rows(agg, names, positions, teams):
-    agg = agg.reset_index().rename(columns={agg.index.name or "index": "id"})
-    agg["name"] = agg["id"].map(names)
-    agg["pos"] = agg["id"].map(positions)
-    agg["team"] = agg["id"].map(teams)
-    return agg.dropna(subset=["name"])
+def credits(df, cols):
+    """Count plays per player across several credit columns (one credit per play per player)."""
+    parts = [df[["game_id", "play_id", c]].rename(columns={c: "pid"}) for c in cols]
+    s = pd.concat(parts).dropna(subset=["pid"]).drop_duplicates()
+    return s.groupby("pid").size()
 
 
-def ngs_rows(ngs, season, value_col, sample_col, scale=1.0):
-    d = ngs[(ngs.season == season) & (ngs.season_type == "REG") & (ngs.week == 0)]
-    d = d.dropna(subset=[value_col])
-    d = d[d[sample_col] > 0]
-    return pd.DataFrame({
-        "id": d.player_gsis_id,
-        "name": d.player_display_name,
-        "pos": d.player_position,
-        "team": d.team_abbr.replace(TEAM_ALIASES),
-        "value": d[value_col].astype(float) * scale,
-        "sample": d[sample_col].astype(int),
-    })
+def team_frame(a, id_col):
+    a = a.reset_index().rename(columns={id_col: "id"})
+    a["team"] = a["id"]
+    a["name"] = a["id"]
+    a["pos"] = None
+    a["pgroup"] = None
+    return a
 
+
+class Ctx:
+    """Shared lookups for turning per-player aggregates into rows."""
+
+    def __init__(self, players):
+        p = players.dropna(subset=["gsis_id"]).set_index("gsis_id")
+        self.names = p["display_name"].to_dict()
+        self.positions = p["position"].to_dict()
+        self.groups = p["position_group"].to_dict()
+        self.latest = p["latest_team"].to_dict()
+
+    def rows(self, agg, teams):
+        agg = agg.reset_index()
+        agg = agg.rename(columns={agg.columns[0]: "id"})
+        agg["name"] = agg["id"].map(self.names)
+        agg["pos"] = agg["id"].map(self.positions)
+        agg["pgroup"] = agg["id"].map(self.groups)
+        agg["team"] = agg["id"].map(teams).fillna(agg["id"].map(self.latest))
+        return agg.dropna(subset=["name"])
+
+    def ngs(self, ngs, season, value_col, sample_col):
+        d = ngs[(ngs.season == season) & (ngs.season_type == "REG") & (ngs.week == 0)]
+        d = d.dropna(subset=[value_col])
+        d = d[d[sample_col] > 0]
+        out = pd.DataFrame({
+            "id": d.player_gsis_id,
+            "name": d.player_display_name,
+            "pos": d.player_position,
+            "team": d.team_abbr.replace(TEAM_ALIASES),
+            "value": d[value_col].astype(float),
+            "sample": d[sample_col].astype(int),
+        })
+        out["pgroup"] = out["id"].map(self.groups).fillna(out["pos"].map(NGS_POS_GROUP))
+        return out
+
+
+# --------------------------------------------------------------------------
+# Stats
+# --------------------------------------------------------------------------
 
 def compute_all(f, season):
     pbp = f["pbp"]
@@ -184,7 +241,7 @@ def compute_all(f, season):
     if pbp.empty:
         raise PipelineError(f"No regular-season play-by-play for {season} yet.")
     week = int(pbp.week.max())
-    names, positions = player_lookup(f["players"])
+    cx = Ctx(f["players"])
 
     ftn = f["ftn"].rename(columns={"nflverse_game_id": "game_id", "nflverse_play_id": "play_id"})
     ftn = ftn.drop(columns=["week"])
@@ -198,106 +255,186 @@ def compute_all(f, season):
 
     plays = pbp[pbp.play_type.isin(["pass", "run"])]
     dropbacks = pbp[(pbp.qb_dropback == 1) & (pbp.qb_spike != 1)]
-    rushes = pbp[(pbp.play_type == "run") & (pbp.qb_scramble != 1) & pbp.rusher_player_id.notna()]
+    designed_runs = pbp[(pbp.play_type == "run") & (pbp.qb_scramble != 1)]
+    rushes = designed_runs[designed_runs.rusher_player_id.notna()]
+    targets = pbp[(pbp.pass_attempt == 1) & (pbp.sack != 1) & pbp.receiver_player_id.notna()]
     fplays = fp[fp.play_type.isin(["pass", "run"])]
     fdrop = fp[(fp.qb_dropback == 1) & (fp.qb_spike != 1)]
     fatt = fp[(fp.pass_attempt == 1) & (fp.sack != 1)]
     ftargets = fatt[fatt.receiver_player_id.notna()]
+    fruns = fp[(fp.play_type == "run") & (fp.qb_scramble != 1)]
 
     passer_team = last_team(pbp, "passer_player_id")
     dropback_team = last_team(dropbacks, "id")
     rec_team = last_team(pbp, "receiver_player_id")
     rush_team = last_team(pbp, "rusher_player_id")
 
+    sp = f["stats_player"].dropna(subset=["player_id"]).set_index("player_id")
+    sp_team = sp["recent_team"].to_dict()
+    games = sp["games"]
+    tackles = sp["def_tackles_solo"].fillna(0) + sp["def_tackle_assists"].fillna(0)
+
     qb_min = max(50, 15 * week)        # dropbacks / attempts
-    rec_min = max(15, 3 * week)        # catchable targets
+    rec_min = max(15, 3 * week)        # catchable targets / targets
     contested_min = max(5, week)       # contested targets
     created_min = max(10, 2 * week)    # receptions
     rush_min = max(25, 6 * week)       # carries
+    games_min = max(3, week // 2)      # defenders
+    regular = {"DL": 10, "LB": 25, "DB": 20}  # season tackles that make a defender a regular
 
     out = {}
 
+    def ngs(stat_id, frame, col, sample):
+        out[stat_id] = cx.ngs(frame, season, col, sample)
+
     # --- Next Gen Stats (season rows, NGS's own qualifiers)
     ngs_p, ngs_r, ngs_ru = f["ngs_passing"], f["ngs_receiving"], f["ngs_rushing"]
-    out["time_to_throw"] = ngs_rows(ngs_p, season, "avg_time_to_throw", "attempts")
-    out["aggressiveness"] = ngs_rows(ngs_p, season, "aggressiveness", "attempts")
-    out["air_yards_to_sticks"] = ngs_rows(ngs_p, season, "avg_air_yards_to_sticks", "attempts")
-    out["cpoe"] = ngs_rows(ngs_p, season, "completion_percentage_above_expectation", "attempts")
-    out["separation"] = ngs_rows(ngs_r, season, "avg_separation", "targets")
-    out["cushion"] = ngs_rows(ngs_r, season, "avg_cushion", "targets")
-    out["yac_oe"] = ngs_rows(ngs_r, season, "avg_yac_above_expectation", "receptions")
-    out["air_yards_share"] = ngs_rows(ngs_r, season, "percent_share_of_intended_air_yards", "targets")
-    out["ryoe"] = ngs_rows(ngs_ru, season, "rush_yards_over_expected_per_att", "rush_attempts")
-    out["stacked_box_rate"] = ngs_rows(ngs_ru, season, "percent_attempts_gte_eight_defenders", "rush_attempts")
-    out["time_to_los"] = ngs_rows(ngs_ru, season, "avg_time_to_los", "rush_attempts")
-    out["rush_efficiency"] = ngs_rows(ngs_ru, season, "efficiency", "rush_attempts")
+    ngs("time_to_throw", ngs_p, "avg_time_to_throw", "attempts")
+    ngs("aggressiveness", ngs_p, "aggressiveness", "attempts")
+    ngs("air_yards_to_sticks", ngs_p, "avg_air_yards_to_sticks", "attempts")
+    ngs("cpoe", ngs_p, "completion_percentage_above_expectation", "attempts")
+    ngs("separation", ngs_r, "avg_separation", "targets")
+    ngs("cushion", ngs_r, "avg_cushion", "targets")
+    ngs("yac_oe", ngs_r, "avg_yac_above_expectation", "receptions")
+    ngs("air_yards_share", ngs_r, "percent_share_of_intended_air_yards", "targets")
+    ngs("ryoe", ngs_ru, "rush_yards_over_expected_per_att", "rush_attempts")
+    ngs("stacked_box_rate", ngs_ru, "percent_attempts_gte_eight_defenders", "rush_attempts")
+    ngs("time_to_los", ngs_ru, "avg_time_to_los", "rush_attempts")
+    ngs("rush_efficiency", ngs_ru, "efficiency", "rush_attempts")
 
-    # --- Play-by-play
+    # Team run-blocking head start: NGS weekly rows (tracked carries), summed per team.
+    w = ngs_ru[(ngs_ru.season == season) & (ngs_ru.season_type == "REG") & (ngs_ru.week > 0)]
+    w = w.assign(team=w.team_abbr.replace(TEAM_ALIASES)).groupby("team")
+    a = pd.DataFrame({"value": w.expected_rush_yards.sum() / w.rush_attempts.sum(),
+                      "sample": w.rush_attempts.sum()})
+    out["ol_run_block"] = team_frame(a, "team")
+
+    # --- Play-by-play, players
     g = dropbacks.dropna(subset=["id", "epa"]).groupby("id")
     a = pd.DataFrame({"value": g.epa.mean(), "sample": g.size()})
-    a = a[a["sample"] >= qb_min]
-    out["epa_dropback"] = player_rows(a, names, positions, dropback_team)
+    out["epa_dropback"] = cx.rows(a[a["sample"] >= qb_min], dropback_team)
 
     g = rushes.dropna(subset=["epa"]).groupby("rusher_player_id")
     a = pd.DataFrame({"value": g.success.mean() * 100, "sample": g.size()})
-    a = a[a["sample"] >= rush_min]
-    out["rush_success"] = player_rows(a, names, positions, rush_team)
+    out["rush_success"] = cx.rows(a[a["sample"] >= rush_min], rush_team)
+
+    team_tgts = targets.groupby("posteam").size()
+    tg = targets.groupby("receiver_player_id")
+    rec_tm = pd.Series(rec_team)
+
+    a = pd.DataFrame({"sample": tg.size()})
+    a["value"] = a["sample"] / rec_tm.reindex(a.index).map(team_tgts).values * 100
+    out["rb_target_share"] = cx.rows(a[a["sample"] >= max(10, 2 * week)].dropna(), rec_team)
+
+    moved = ((targets.first_down == 1) | (targets.touchdown == 1)).groupby(targets.receiver_player_id)
+    a = pd.DataFrame({"value": moved.mean() * 100, "sample": tg.size()})
+    out["te_chain_mover"] = cx.rows(a[a["sample"] >= rec_min], rec_team)
+
+    a = pd.DataFrame({"value": tg.air_yards.apply(lambda s: (s >= 20).mean() * 100), "sample": tg.size()})
+    out["wr_deep_target_rate"] = cx.rows(a[a["sample"] >= rec_min], rec_team)
+
+    rz = targets[targets.yardline_100 <= 20]
+    rz_team = rz.groupby("posteam").size()
+    g = rz.groupby("receiver_player_id")
+    a = pd.DataFrame({"sample": g.size()})
+    a["value"] = a["sample"] / rec_tm.reindex(a.index).map(rz_team).values * 100
+    out["te_rz_share"] = cx.rows(a[a["sample"] >= max(3, week // 2)].dropna(), rec_team)
 
     # --- FTN charting, players
     g = fatt.dropna(subset=["passer_player_id"]).groupby("passer_player_id")
-    a = pd.DataFrame({
-        "value": g.is_interception_worthy.mean() * 100,
-        "sample": g.size(),
-        "count": g.is_interception_worthy.sum(),
-    })
-    a = a[a["sample"] >= qb_min]
-    out["int_worthy_rate"] = player_rows(a, names, positions, passer_team)
+    a = pd.DataFrame({"value": g.is_interception_worthy.mean() * 100, "sample": g.size(),
+                      "count": g.is_interception_worthy.sum()})
+    out["int_worthy_rate"] = cx.rows(a[a["sample"] >= qb_min], passer_team)
+    a = pd.DataFrame({"value": g.is_throw_away.mean() * 100, "sample": g.size(),
+                      "count": g.is_throw_away.sum()})
+    out["qb_throwaway_rate"] = cx.rows(a[a["sample"] >= qb_min], passer_team)
+
+    g = fdrop.dropna(subset=["id"]).groupby("id")
+    a = pd.DataFrame({"value": g.is_qb_out_of_pocket.mean() * 100, "sample": g.size()})
+    out["qb_out_of_pocket"] = cx.rows(a[a["sample"] >= qb_min], dropback_team)
 
     catchable = ftargets[ftargets.is_catchable_ball == True]  # noqa: E712
     g = catchable.groupby("receiver_player_id")
     a = pd.DataFrame({"value": g.is_drop.mean() * 100, "sample": g.size(), "count": g.is_drop.sum()})
-    a = a[a["sample"] >= rec_min]
-    out["drop_rate"] = player_rows(a, names, positions, rec_team)
+    out["drop_rate"] = cx.rows(a[a["sample"] >= rec_min], rec_team)
 
     contested = ftargets[ftargets.is_contested_ball == True]  # noqa: E712
     g = contested.groupby("receiver_player_id")
-    a = pd.DataFrame({"value": g.complete_pass.mean() * 100, "sample": g.size(), "count": g.complete_pass.sum()})
-    a = a[a["sample"] >= contested_min]
-    out["contested_catch_rate"] = player_rows(a, names, positions, rec_team)
+    a = pd.DataFrame({"value": g.complete_pass.mean() * 100, "sample": g.size(),
+                      "count": g.complete_pass.sum()})
+    out["contested_catch_rate"] = cx.rows(a[a["sample"] >= contested_min], rec_team)
 
     catches = ftargets[ftargets.complete_pass == 1]
     g = catches.groupby("receiver_player_id")
     a = pd.DataFrame({"value": g.is_created_reception.sum().astype(float), "sample": g.size()})
-    a = a[a["sample"] >= created_min]
-    out["created_receptions"] = player_rows(a, names, positions, rec_team)
+    out["created_receptions"] = cx.rows(a[a["sample"] >= created_min], rec_team)
+
+    # --- Offensive line (individual flags)
+    flags = pbp[(pbp.penalty == 1) & pbp.penalty_type.isin(["Offensive Holding", "False Start"])]
+    g = flags.dropna(subset=["penalty_player_id"]).groupby("penalty_player_id")
+    a = pd.DataFrame({"value": g.size().astype(float), "sample": g.size(),
+                      "count": g.penalty_type.apply(lambda s: (s == "Offensive Holding").sum())})
+    out["ol_penalties"] = cx.rows(a, last_team(flags, "penalty_player_id", "penalty_team"))
+
+    # --- Defenders (per game; games = games with a recorded stat in nflverse player stats)
+    def per_game(counts, group, extra=None):
+        ids = [i for i in sp.index if sp.at[i, "position_group"] == group
+               and games.get(i, 0) >= games_min and tackles.get(i, 0) >= regular[group]]
+        a = pd.DataFrame(index=pd.Index(ids, name="pid"))
+        a["count"] = counts.reindex(a.index).fillna(0).astype(int)
+        a["sample"] = games.reindex(a.index).astype(int)
+        a["value"] = a["count"] / a["sample"]
+        return cx.rows(a, sp_team)
+
+    qb_hits = sp["def_qb_hits"].fillna(0)
+    out["dl_qb_hits"] = per_game(qb_hits, "DL")
+    run_tfl = credits(designed_runs, TFL_COLS)
+    out["dl_run_stuffs"] = per_game(run_tfl, "DL")
+    stop_plays = plays[plays.epa <= 0]
+    out["lb_stops"] = per_game(credits(stop_plays, TACKLE_COLS), "LB")
+    ball = credits(pbp[pbp.pass_attempt == 1], BALL_COLS)
+    out["lb_pass_breakups"] = per_game(ball, "LB")
+    out["db_ball_production"] = per_game(ball, "DB")
+    out["db_stops"] = per_game(credits(designed_runs[designed_runs.epa <= 0], TACKLE_COLS), "DB")
+
+    dl = sp[(sp.position_group == "DL") & (qb_hits >= 8)]
+    a = pd.DataFrame({"value": dl.def_sacks.fillna(0) / dl.def_qb_hits * 100,
+                      "sample": dl.def_qb_hits.astype(int)})
+    out["dl_sack_conversion"] = cx.rows(a, sp_team)
 
     # --- Teams
-    def team_rate(df, team_col, flag, sample_min=1):
+    def team_rate(df, team_col, flag):
         g = df.dropna(subset=[team_col]).groupby(team_col)
-        a = pd.DataFrame({"value": g[flag].mean() * 100, "sample": g.size()})
-        a = a[a["sample"] >= sample_min].reset_index().rename(columns={team_col: "id"})
-        a["team"] = a["id"]
-        a["name"] = a["id"]
-        a["pos"] = None
-        return a
+        return team_frame(pd.DataFrame({"value": g[flag].mean() * 100, "sample": g.size()}), team_col)
 
     out["motion_rate"] = team_rate(fplays, "posteam", "is_motion")
     out["play_action_rate"] = team_rate(fdrop, "posteam", "is_play_action")
     out["screen_rate"] = team_rate(fdrop, "posteam", "is_screen_pass")
     out["rpo_rate"] = team_rate(fplays, "posteam", "is_rpo")
-    fdrop_b = fdrop.assign(blitz=(fdrop.n_blitzers > 0))
-    out["blitz_rate"] = team_rate(fdrop_b, "defteam", "blitz")
+    out["blitz_rate"] = team_rate(fdrop.assign(blitz=fdrop.n_blitzers > 0), "defteam", "blitz")
     out["no_huddle_rate"] = team_rate(plays, "posteam", "no_huddle")
+    out["ol_sack_rate"] = team_rate(dropbacks, "posteam", "sack")
+    out["def_light_box"] = team_rate(fruns.assign(light=fruns.n_defense_box <= 6), "defteam", "light")
+    explosive = ((plays.play_type == "run") & (plays.yards_gained >= 10)) | \
+                ((plays.play_type == "pass") & (plays.yards_gained >= 20))
+    out["off_explosive_rate"] = team_rate(plays.assign(expl=explosive), "posteam", "expl")
+    third = plays[plays.down == 3].assign(conv=lambda d: d.third_down_converted == 1)
+    out["def_third_down"] = team_rate(third, "defteam", "conv")
+
+    g = plays.dropna(subset=["epa"]).groupby("defteam")
+    out["def_epa"] = team_frame(pd.DataFrame({"value": g.epa.mean(), "sample": g.size()}), "defteam")
+
+    rush_n = fdrop[fdrop.n_pass_rushers > 0].groupby("defteam")
+    out["def_pass_rushers"] = team_frame(
+        pd.DataFrame({"value": rush_n.n_pass_rushers.mean(), "sample": rush_n.size()}), "defteam")
 
     neutral = plays[
         plays.down.isin([1, 2]) & plays.wp.between(0.2, 0.8)
         & (plays.half_seconds_remaining > 120) & plays.xpass.notna()
     ]
     g = neutral.groupby("posteam")
-    a = pd.DataFrame({"value": (g["pass"].mean() - g.xpass.mean()) * 100, "sample": g.size()})
-    a = a.reset_index().rename(columns={"posteam": "id"})
-    a["team"] = a["id"]; a["name"] = a["id"]; a["pos"] = None
-    out["proe"] = a
+    out["proe"] = team_frame(pd.DataFrame({"value": (g["pass"].mean() - g.xpass.mean()) * 100,
+                                           "sample": g.size()}), "posteam")
 
     fourth = pbp[
         (pbp.down == 4) & (pbp.ydstogo <= 3) & pbp.wp.between(0.05, 0.95)
@@ -307,12 +444,36 @@ def compute_all(f, season):
     a["count"] = fourth.groupby("posteam").go.sum().reindex(a["id"]).values
     out["fourth_go_rate"] = a
 
+    # Game-level team stats (only finished games: every game in the file has a final score row)
+    gm = pbp.groupby("game_id").agg(home=("home_team", "first"), away=("away_team", "first"),
+                                    hs=("home_score", "max"), as_=("away_score", "max"))
+    side = pd.concat([
+        pd.DataFrame({"team": gm.home, "pf": gm.hs, "pa": gm.as_}),
+        pd.DataFrame({"team": gm.away, "pf": gm.as_, "pa": gm.hs}),
+    ])
+    side["w"] = (side.pf > side.pa) + 0.5 * (side.pf == side.pa)
+    g = side.groupby("team")
+    pf, pa, n = g.pf.sum(), g.pa.sum(), g.size()
+    exp = pf ** 2.37 / (pf ** 2.37 + pa ** 2.37)
+    out["pyth_luck"] = team_frame(pd.DataFrame({"value": g.w.sum() - exp * n, "sample": n}), "team")
+
+    close = side[(side.pf - side.pa).abs() <= 8].groupby("team")
+    a = team_frame(pd.DataFrame({"value": close.w.mean() * 100, "sample": close.size()}), "team")
+    a["count"] = close.w.sum().reindex(a["id"]).values
+    out["team_one_score"] = a
+
+    pen = pbp[(pbp.penalty == 1) & pbp.penalty_team.notna()].groupby("penalty_team").penalty_yards.sum()
+    out["penalty_yards_pg"] = team_frame(pd.DataFrame({"value": pen / n.reindex(pen.index),
+                                                       "sample": n.reindex(pen.index)}), "penalty_team")
     return out, week
 
 
 def finalize(stat, df):
-    """Rank, percentile and tidy one stat's rows into JSON-ready records."""
+    """Filter to the stat's position, rank, add percentiles, tidy into JSON-ready records."""
     df = df.dropna(subset=["value"]).copy()
+    want = CATEGORY_POSITION.get(stat["cat"]) if stat["entity"] == "player" else None
+    if want:
+        df = df[df["pgroup"] == want]
     n = len(df)
     df = df.sort_values(["value", "sample"], ascending=[False, False]).reset_index(drop=True)
     df["rank"] = df["value"].rank(ascending=False, method="min").astype(int)
@@ -328,31 +489,37 @@ def finalize(stat, df):
             "value": round(float(r.value), 4), "sample": int(r.sample),
             "rank": int(r.rank), "pct": int(r.pct),
         }
-        if "count" in df.columns:
-            row["count"] = int(getattr(r, "count"))
+        if "count" in df.columns and pd.notna(getattr(r, "count")):
+            row["count"] = round(float(getattr(r, "count")), 1)
         rows.append(row)
     avg = round(float(df["value"].mean()), 4) if n else None
     return rows, avg
 
 
 # --------------------------------------------------------------------------
-# Daily question
+# Releases and cards
 # --------------------------------------------------------------------------
 
-def pick_day(date_str, stats_out, history):
-    """Choose today's stat and build a 4-option guess, deterministically per date."""
-    rng = random.Random(f"ball-knowledge:{date_str}")
-    usable = [s for s in STATS if len(stats_out[s["id"]]["rows"]) >= 8]
-    if not usable:
-        raise PipelineError("No stat has enough qualifiers to make a daily card.")
-    recent = [h["stat_id"] for h in history[: max(1, min(20, len(usable) - 4))]]
-    last_group = history[0]["group"] if history else None
-    pool = [s for s in usable if s["id"] not in recent and s["group"] != last_group]
-    pool = pool or [s for s in usable if s["id"] not in recent] or usable
-    stat = rng.choice(sorted(pool, key=lambda s: s["id"]))
-    direction = rng.choice(["high", "low"])
+def in_season(d):
+    return d.month >= 9 or d.month == 1 or (d.month == 2 and d.day <= 15)
 
-    rows = stats_out[stat["id"]]["rows"]
+
+def is_release_day(d):
+    return in_season(d) or d.weekday() in OFFSEASON_DAYS
+
+
+def next_release_day(d):
+    d = d + dt.timedelta(days=1)
+    while not is_release_day(d):
+        d += dt.timedelta(days=1)
+    return d
+
+
+def make_card(stat, snapshot, date_str, kind):
+    """Guess-first question with 4 options, deterministic per stat."""
+    rng = random.Random(f"ball-knowledge:{stat['id']}")
+    direction = rng.choice(stat.get("directions", ["high", "low"]))
+    rows = snapshot["rows"]
     ordered = rows if direction == "high" else list(reversed(rows))
     answer = ordered[0]
     # Distractors: regulars (bigger samples are more recognisable), never tied with the answer.
@@ -362,17 +529,59 @@ def pick_day(date_str, stats_out, history):
     distractors = rng.sample(regulars, k=min(3, len(regulars)))
     options = [answer] + distractors
     rng.shuffle(options)
-
     return {
-        "date": date_str,
-        "stat_id": stat["id"],
-        "group": stat["group"],
+        "id": stat["id"], "kind": kind, "date": date_str, "cat": stat["cat"],
         "direction": direction,
         "question": stat["q_high"] if direction == "high" else stat["q_low"],
         "answer_id": answer["id"],
         "options": [{"id": o["id"], "name": o["name"], "team": o["team"], "pos": o["pos"]} for o in options],
-        "snapshot": stats_out[stat["id"]],
+        "snapshot": snapshot,
     }
+
+
+def plan_releases(today, state, stats_out, relaunch):
+    """Return (released list, list of newly released (stat, kind))."""
+    by_id = {s["id"]: s for s in STATS}
+    released = [] if relaunch or not state else list(state["released"])
+    done = {r["id"] for r in released}
+    new = []
+    iso = today.isoformat()
+
+    def release(stat, kind):
+        if len(stats_out[stat["id"]]["rows"]) < 8:
+            print(f"  WARNING: {stat['id']} has only {len(stats_out[stat['id']]['rows'])} "
+                  f"qualifiers; releasing anyway", file=sys.stderr)
+        released.append({"id": stat["id"], "name": stat["name"], "cat": stat["cat"],
+                         "date": iso, "kind": kind})
+        done.add(stat["id"])
+        new.append((stat, kind))
+
+    if not released:
+        for s in STATS:
+            if s.get("release", "launch") == "launch":
+                release(s, "launch")
+        print(f"  launch set: {len(new)} stats")
+
+    last_daily = max((r["date"] for r in released if r["kind"] == "daily"), default="")
+    queue = [s for s in STATS if s.get("release", "launch") == "queue" and s["id"] not in done]
+    if is_release_day(today) and last_daily < iso:
+        if queue:
+            release(queue[0], "daily")
+            print(f"  daily release for {iso}: {queue[0]['id']}")
+            queue = queue[1:]
+        else:
+            print("::warning::Daily queue is empty: no new stat released today. "
+                  "Add stats with release='queue' to pipeline/stats_def.py.")
+    elif last_daily >= iso:
+        print(f"  daily stat for {iso} already released")
+    else:
+        print(f"  {iso} is not a release day")
+    if len(queue) < QUEUE_WARN:
+        print(f"::warning::Only {len(queue)} queued stats left. Add more to pipeline/stats_def.py.")
+    for r in released:
+        if r["id"] not in by_id:
+            raise PipelineError(f"Released stat '{r['id']}' is no longer defined in stats_def.py.")
+    return released, new, len(queue)
 
 
 # --------------------------------------------------------------------------
@@ -393,14 +602,15 @@ def default_season(today):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--season", type=int)
-    ap.add_argument("--date", help="Card date, YYYY-MM-DD (default: today, US Eastern)")
+    ap.add_argument("--date", help="Build date, YYYY-MM-DD (default: today, US Eastern)")
     ap.add_argument("--refresh", action="store_true", help="Re-download even if cached")
-    ap.add_argument("--force-day", action="store_true", help="Rebuild the card even if it exists")
+    ap.add_argument("--relaunch", action="store_true",
+                    help="Forget all releases and start a new launch on this date")
     args = ap.parse_args()
 
     today = dt.date.fromisoformat(args.date) if args.date else dt.datetime.now(TZ).date()
     season = args.season or default_season(today)
-    print(f"Ball Knowledge build: season {season}, card date {today}")
+    print(f"Ball Knowledge build: season {season}, date {today}")
 
     try:
         frames = load_all(season, args.refresh)
@@ -422,49 +632,48 @@ def main():
         if s["id"] not in computed:
             raise PipelineError(f"Stat '{s['id']}' is defined but not computed.")
         rows, avg = finalize(s, computed[s["id"]])
-        if len(rows) < 5:
-            print(f"  WARNING: {s['id']} has only {len(rows)} qualifiers", file=sys.stderr)
         stats_out[s["id"]] = {
-            **{k: v for k, v in s.items() if not k.startswith("q_")},
+            **{k: v for k, v in s.items() if not k.startswith("q_") and k not in ("release", "directions")},
             "season": season, "through_week": week, "avg": avg, "rows": rows,
         }
     empty = [k for k, v in stats_out.items() if not v["rows"]]
     if len(empty) > len(STATS) // 3:
         raise PipelineError(f"Too many empty stats ({empty}); refusing to publish.")
 
-    # Daily card
-    days_dir = OUT / "days"
-    index_path = days_dir / "index.json"
-    history = json.loads(index_path.read_text())["days"] if index_path.exists() else []
-    history = [h for h in history if h["date"] < today.isoformat()]
-    history.sort(key=lambda h: h["date"], reverse=True)
-    day_path = days_dir / f"{today.isoformat()}.json"
-    if day_path.exists() and not args.force_day:
-        day = json.loads(day_path.read_text())
-        print(f"  card for {today} already exists ({day['stat_id']}); kept as is")
-    else:
-        day = pick_day(today.isoformat(), stats_out, history)
-        print(f"  card for {today}: {day['stat_id']} ({day['direction']})")
-
-    names = {s["id"]: s["name"] for s in STATS}
-    days_index = [{"date": day["date"], "stat_id": day["stat_id"], "group": day["group"],
-                   "title": names[day["stat_id"]]}] + history
+    index_path = OUT / "cards" / "index.json"
+    state = None if args.relaunch or not index_path.exists() else json.loads(index_path.read_text())
+    released, new, queued_left = plan_releases(today, state, stats_out, args.relaunch)
+    released_ids = [r["id"] for r in released]
+    by_id = {s["id"]: s for s in STATS}
 
     # Write everything only after all checks passed.
-    write_json(day_path, day)
-    write_json(index_path, {"latest": max(d["date"] for d in days_index), "days": days_index})
-    for sid, obj in stats_out.items():
-        write_json(OUT / "stats" / f"{sid}.json", obj)
-    write_json(OUT / "stats" / "index.json", {
-        "groups": GROUPS,
-        "stats": [dict({k: v for k, v in s.items() if not k.startswith("q_")},
-                       n=len(stats_out[s["id"]]["rows"])) for s in STATS],
+    if args.relaunch:
+        shutil.rmtree(OUT / "cards", ignore_errors=True)
+    for stat, kind in new:
+        write_json(OUT / "cards" / f"{stat['id']}.json",
+                   make_card(stat, stats_out[stat["id"]], today.isoformat(), kind))
+    released_sorted = sorted(released, key=lambda r: (r["date"], r["kind"] == "daily"), reverse=True)
+    write_json(index_path, {
+        "launch_date": min(r["date"] for r in released),
+        "next_release": next_release_day(today).isoformat() if queued_left else None,
+        "released": released_sorted,
+    })
+    stats_dir = OUT / "stats"
+    for sid in released_ids:
+        write_json(stats_dir / f"{sid}.json", stats_out[sid])
+    for old in stats_dir.glob("*.json"):  # never leak unreleased stats
+        if old.stem != "index" and old.stem not in released_ids:
+            old.unlink()
+    write_json(stats_dir / "index.json", {
+        "stats": [dict({k: v for k, v in by_id[i].items()
+                        if not k.startswith("q_") and k not in ("release", "directions")},
+                       n=len(stats_out[i]["rows"])) for i in released_ids],
     })
     write_json(OUT / "meta.json", {
         "built_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-        "season": season, "through_week": week, "sources": SOURCES,
+        "season": season, "through_week": week, "sources": SOURCES, "categories": CATEGORIES,
     })
-    print(f"  wrote {len(stats_out)} stats through week {week} to {OUT.relative_to(ROOT)}")
+    print(f"  {len(released_ids)} stats released, {queued_left} queued, data through week {week}")
 
 
 if __name__ == "__main__":

@@ -12,7 +12,11 @@
     NYJ: "New York Jets", PHI: "Philadelphia Eagles", PIT: "Pittsburgh Steelers", SEA: "Seattle Seahawks",
     SF: "San Francisco 49ers", TB: "Tampa Bay Buccaneers", TEN: "Tennessee Titans", WAS: "Washington Commanders",
   };
-  const ENTITY_WORD = { qb: "QBs", rec: "pass-catchers", rb: "runners", team: "teams" };
+  const PLAYER_WORD = {
+    qb: "QBs", rb: "running backs", wr: "receivers", te: "tight ends", ol: "offensive linemen",
+    dl: "defensive linemen", lb: "linebackers", db: "defensive backs",
+  };
+  const TEAM_WORD = { ol: "offensive lines", off: "offenses", def: "defenses", team: "teams" };
   const DIRECTION = {
     good: "Higher is usually better",
     bad: "Lower is usually better",
@@ -22,6 +26,8 @@
   const main = document.getElementById("main");
   const tooltip = document.querySelector(".tooltip");
   const cache = new Map();
+  let CATS = {};
+  let cleanup = [];
 
   // ---------------------------------------------------------------- utils
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -38,15 +44,21 @@
 
   const store = {
     read() {
-      try { return JSON.parse(localStorage.getItem("bk:v1")) || { answers: {} }; } catch (e) { return { answers: {} }; }
+      try {
+        const v = JSON.parse(localStorage.getItem("bk:v2"));
+        return v && v.answers ? v : { answers: {} };
+      } catch (e) { return { answers: {} }; }
     },
     write(obj) {
-      try { localStorage.setItem("bk:v1", JSON.stringify(obj)); } catch (e) { /* private mode: fine */ }
+      try { localStorage.setItem("bk:v2", JSON.stringify(obj)); } catch (e) { /* private mode: fine */ }
     },
   };
 
+  function entityWord(stat) {
+    return stat.entity === "team" ? (TEAM_WORD[stat.cat] || "teams") : (PLAYER_WORD[stat.cat] || "players");
+  }
   function isSigned(stat) {
-    return ["dec2", "pp1"].includes(stat.fmt) || (stat.rows || []).some((r) => r.value < 0);
+    return ["pp1"].includes(stat.fmt) || (stat.rows || []).some((r) => r.value < 0);
   }
 
   function fmt(stat, v, opts) {
@@ -82,12 +94,21 @@
       ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
       : { weekday: "short", month: "short", day: "numeric" });
   }
+  function todayET() {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    return p; // YYYY-MM-DD
+  }
+  const PER_GAME = ["dl_qb_hits", "dl_run_stuffs", "lb_stops", "lb_pass_breakups", "db_ball_production", "db_stops"];
   function sampleText(stat, row) {
-    if (row.count != null) {
-      if (stat.id === "drop_rate") return `${row.count} drops on ${row.sample} ${stat.sample_label}`;
-      if (stat.id === "contested_catch_rate") return `${row.count} of ${row.sample} contested`;
-      if (stat.id === "int_worthy_rate") return `${row.count} of ${row.sample} ${stat.sample_label}`;
-      if (stat.id === "fourth_go_rate") return `${row.count} of ${row.sample} went for it`;
+    const c = row.count;
+    if (c != null) {
+      if (PER_GAME.includes(stat.id)) return `${c} in ${row.sample} games`;
+      if (stat.id === "drop_rate") return `${c} drops on ${row.sample} ${stat.sample_label}`;
+      if (stat.id === "contested_catch_rate") return `${c} of ${row.sample} contested`;
+      if (stat.id === "int_worthy_rate" || stat.id === "qb_throwaway_rate") return `${c} of ${row.sample} ${stat.sample_label}`;
+      if (stat.id === "fourth_go_rate") return `${c} of ${row.sample} went for it`;
+      if (stat.id === "ol_penalties") return `${c} holding, ${row.sample - c} false start`;
+      if (stat.id === "team_one_score") return `${c} wins in ${row.sample} games`;
     }
     return `${row.sample} ${stat.sample_label}`;
   }
@@ -125,14 +146,16 @@
   function dotStrip(el, stat, highlight) {
     const rows = stat.rows;
     const W = Math.max(300, Math.round(el.clientWidth || 600));
-    const r = W < 480 ? 4.5 : 5.5, gap = 1.5, padL = 12, padR = 12;
+    // Big boards (200 linemen) get smaller dots so the swarm stays readable.
+    const base = rows.length > 120 ? 3.5 : rows.length > 60 ? 4.5 : 5.5;
+    const r = W < 480 ? base - 1 : base, gap = 1.5, padL = 12, padR = 12;
     const vals = rows.map((d) => d.value);
     let lo = Math.min(...vals), hi = Math.max(...vals);
     const ticks = niceTicks(lo, hi, W < 480 ? 4 : 6);
     lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
     const x = (v) => padL + ((v - lo) / (hi - lo || 1)) * (W - padL - padR);
 
-    // simple beeswarm: alternate above/below the centre line until no overlap
+    // beeswarm: alternate above/below the centre line until no overlap
     const placed = [];
     const order = rows.map((d, i) => ({ d, i, cx: x(d.value) })).sort((a, b) => a.cx - b.cx);
     for (const p of order) {
@@ -154,7 +177,7 @@
 
     const hlIds = new Set(highlight.ids || []);
     let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(
-      `Dot chart of ${rows.length} qualifying ${ENTITY_WORD[stat.group]}. Values range from ${fv(stat, Math.min(...vals))} to ${fv(stat, Math.max(...vals))}; the average is ${fv(stat, stat.avg)}. Every value is listed in the table below.`
+      `Dot chart of ${rows.length} qualifying ${entityWord(stat)}. Values range from ${fv(stat, Math.min(...vals))} to ${fv(stat, Math.max(...vals))}; the average is ${fv(stat, stat.avg)}. Every value is listed in the table below.`
     )}">`;
     for (const t of ticks) {
       svg += `<line class="grid-line" x1="${x(t)}" x2="${x(t)}" y1="${labelSpace - 8}" y2="${axisY}"/>`;
@@ -173,15 +196,11 @@
       const rr = hlIds.has(p.d.id) ? r + 1.5 : r;
       svg += `<circle class="${cls}" cx="${p.cx.toFixed(1)}" cy="${(p.cy + cyOff).toFixed(1)}" r="${rr}" data-i="${p.i}"/>`;
     }
-    // Direct label: only the answer (or the leader when there's no question)
-    const labelId = highlight.label;
-    const lp = placed.find((p) => p.d.id === labelId);
+    const lp = placed.find((p) => p.d.id === highlight.label);
     if (lp) {
-      const w = who(lp.d, stat).name;
-      const ly = 14;
       const anchor = lp.cx > W - 110 ? "end" : lp.cx < 110 ? "start" : "middle";
-      svg += `<line class="leader" x1="${lp.cx}" x2="${lp.cx}" y1="${ly + 6}" y2="${lp.cy + cyOff - r - 2}"/>`;
-      svg += `<text class="lbl" x="${lp.cx}" y="${ly}" text-anchor="${anchor}">${esc(w)} · ${esc(fv(stat, lp.d.value))}</text>`;
+      svg += `<line class="leader" x1="${lp.cx}" x2="${lp.cx}" y1="20" y2="${lp.cy + cyOff - r - 2}"/>`;
+      svg += `<text class="lbl" x="${lp.cx}" y="14" text-anchor="${anchor}">${esc(who(lp.d, stat).name)} · ${esc(fv(stat, lp.d.value))}</text>`;
     }
     svg += `</svg>`;
     el.innerHTML = svg;
@@ -203,14 +222,98 @@
     svgEl.addEventListener("pointerleave", hideTip);
   }
 
+  // Histogram: used for whole-number counts and very big boards, where a dot swarm gets too tall.
+  const useHistogram = (stat) => stat.fmt === "int" || stat.rows.length > 120;
+
+  function histogram(el, stat, highlight) {
+    const rows = stat.rows;
+    const W = Math.max(300, Math.round(el.clientWidth || 600));
+    const H = 230, padL = 34, padR = 12, top = 34, axisY = H - 30;
+    const vals = rows.map((d) => d.value);
+    const lo = Math.min(...vals), hi = Math.max(...vals);
+    let edges;
+    if (stat.fmt === "int") {
+      edges = [];
+      for (let v = Math.floor(lo); v <= Math.ceil(hi) + 1; v++) edges.push(v - 0.5);
+    } else {
+      const t = niceTicks(lo, hi, W < 480 ? 10 : 16);
+      const step = t.length > 1 ? t[1] - t[0] : 1;
+      const start = Math.floor(lo / step) * step;
+      edges = [];
+      for (let e = start; e <= hi + step; e += step) edges.push(+e.toFixed(10));
+    }
+    const bins = edges.slice(0, -1).map((e, i) => ({ a: e, b: edges[i + 1], rows: [] }));
+    for (const d of rows) {
+      let i = bins.findIndex((bn) => d.value >= bn.a && d.value < bn.b);
+      if (i < 0) i = bins.length - 1;
+      bins[i].rows.push(d);
+    }
+    const x = (v) => padL + ((v - edges[0]) / (edges[edges.length - 1] - edges[0])) * (W - padL - padR);
+    const maxC = Math.max(...bins.map((bn) => bn.rows.length));
+    const yt = niceTicks(0, maxC, 3);
+    const yStep = yt.length > 1 ? yt[1] - yt[0] : 1;
+    if (yt[yt.length - 1] < maxC) yt.push(+(yt[yt.length - 1] + yStep).toFixed(10));
+    const yMax = yt[yt.length - 1] || maxC;
+    const y = (c) => axisY - (c / yMax) * (axisY - top);
+    const hlIds = new Set(highlight.ids || []);
+    const binW = x(edges[1]) - x(edges[0]);
+    const bw = Math.max(3, Math.min(24, binW - 2));
+
+    let svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(
+      `Histogram of ${rows.length} qualifying ${entityWord(stat)}. Values range from ${fv(stat, lo)} to ${fv(stat, hi)}; the average is ${fv(stat, stat.avg)}. Every value is listed in the table below.`
+    )}">`;
+    for (const t of yt) {
+      svg += `<line class="grid-line" x1="${padL}" x2="${W - padR}" y1="${y(t)}" y2="${y(t)}"/>`;
+      svg += `<text class="tick" x="${padL - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`;
+    }
+    bins.forEach((bn) => {
+      if (!bn.rows.length) return;
+      const cx = (x(bn.a) + x(bn.b)) / 2, h = axisY - y(bn.rows.length);
+      const isHl = bn.rows.some((r) => hlIds.has(r.id));
+      const rad = Math.min(4, h);
+      svg += `<path class="${isHl ? "bar-hl" : "bar"}" d="M${cx - bw / 2},${axisY} v${-(h - rad)} q0,${-rad} ${rad},${-rad} h${bw - 2 * rad} q${rad},0 ${rad},${rad} v${h - rad} z"/>`;
+    });
+    svg += `<line class="axis-line" x1="${padL}" x2="${W - padR}" y1="${axisY}" y2="${axisY}"/>`;
+    const xt = stat.fmt === "int" ? niceTicks(Math.ceil(lo), Math.floor(hi), W < 480 ? 5 : 8).filter((t) => Number.isInteger(t)) : niceTicks(lo, hi, W < 480 ? 4 : 6);
+    for (const t of xt) svg += `<text class="tick" x="${x(t)}" y="${axisY + 18}" text-anchor="middle">${esc(fv(stat, t))}</text>`;
+    const avgX = x(stat.avg);
+    svg += `<line class="avg-line" x1="${avgX}" x2="${avgX}" y1="${top - 8}" y2="${axisY}"/>`;
+    svg += `<text class="tick" x="${avgX}" y="${top - 14}" text-anchor="${avgX > W - 90 ? "end" : avgX < 90 ? "start" : "middle"}">avg ${esc(fv(stat, stat.avg))}</text>`;
+    const lr = rows.find((r) => r.id === highlight.label);
+    if (lr) {
+      const bn = bins.find((b) => b.rows.includes(lr));
+      const cx = (x(bn.a) + x(bn.b)) / 2;
+      const anchor = cx > W - 110 ? "end" : cx < 110 ? "start" : "middle";
+      svg += `<line class="leader" x1="${cx}" x2="${cx}" y1="20" y2="${y(bn.rows.length) - 3}"/>`;
+      svg += `<text class="lbl" x="${cx}" y="14" text-anchor="${anchor}">${esc(who(lr, stat).name)} · ${esc(fv(stat, lr.value))}</text>`;
+    }
+    svg += `</svg>`;
+    el.innerHTML = svg;
+
+    const svgEl = el.querySelector("svg");
+    svgEl.addEventListener("pointermove", (e) => {
+      const b = svgEl.getBoundingClientRect(), s = b.width / W;
+      const mx = (e.clientX - b.left) / s;
+      const bn = bins.find((q) => mx >= x(q.a) && mx < x(q.b));
+      if (!bn || !bn.rows.length) return hideTip();
+      const range = stat.fmt === "int" ? fv(stat, bn.a + 0.5) : `${fv(stat, bn.a)} to ${fv(stat, bn.b)}`;
+      const named = bn.rows.filter((r) => hlIds.has(r.id)).map((r) => esc(who(r, stat).name));
+      showTip(e, `<strong>${bn.rows.length} ${esc(entityWord(stat))}</strong><br>${esc(range)}${named.length ? "<br>Includes " + named.join(", ") : ""}`);
+    });
+    svgEl.addEventListener("pointerleave", hideTip);
+  }
+
   function chartBlock(stat, highlight) {
-    const keyItems = [`<span class="k"><i style="background:var(--data-muted)"></i>Every qualifier</span>`];
-    if (highlight.ids && highlight.ids.length) keyItems.push(`<span class="k"><i style="background:var(--data)"></i>${esc(highlight.idsLabel || "Highlighted")}</span>`);
-    if (highlight.pick) keyItems.push(`<span class="k"><i style="background:var(--data);box-shadow:0 0 0 2px var(--ink)"></i>Your pick</span>`);
+    const hist = useHistogram(stat);
+    const keyItems = [`<span class="k"><i style="background:var(--data-muted)${hist ? ";border-radius:2px" : ""}"></i>${hist ? "Count of qualifiers" : "Every qualifier"}</span>`];
+    if (highlight.ids && highlight.ids.length) keyItems.push(`<span class="k"><i style="background:var(--data)${hist ? ";border-radius:2px" : ""}"></i>${esc(hist ? "Includes " + (highlight.idsLabel || "highlighted").toLowerCase() : highlight.idsLabel || "Highlighted")}</span>`);
+    if (highlight.pick && !hist) keyItems.push(`<span class="k"><i style="background:var(--data);box-shadow:0 0 0 2px var(--ink)"></i>Your pick</span>`);
     keyItems.push(`<span class="k"><i style="width:2px;height:12px;border-radius:0;background:var(--ink-2)"></i>Average</span>`);
     return `<div class="card">
       <h2 class="section-title">Where everyone stands</h2>
-      <p class="muted small" style="margin-bottom:10px">Each dot is one of ${stat.rows.length} qualifying ${ENTITY_WORD[stat.group]}. Hover a dot for details.</p>
+      <p class="muted small" style="margin-bottom:10px">${useHistogram(stat)
+        ? `Each bar counts how many of the ${stat.rows.length} qualifying ${esc(entityWord(stat))} land in that range. Hover a bar for details.`
+        : `Each dot is one of ${stat.rows.length} qualifying ${esc(entityWord(stat))}. Hover a dot for details.`}</p>
       <div class="chart-wrap" data-chart></div>
       <div class="chart-key">${keyItems.join("")}</div>
     </div>`;
@@ -219,7 +322,7 @@
   function mountChart(stat, highlight) {
     const el = main.querySelector("[data-chart]");
     if (!el) return;
-    const draw = () => dotStrip(el, stat, highlight);
+    const draw = () => (useHistogram(stat) ? histogram : dotStrip)(el, stat, highlight);
     draw();
     let t;
     const ro = new ResizeObserver(() => { clearTimeout(t); t = setTimeout(draw, 120); });
@@ -231,7 +334,7 @@
   function explainer(stat, sources) {
     const src = sources[stat.source];
     return `<div class="card">
-      <p class="eyebrow"><span class="chip">${esc(GROUPS[stat.group] || stat.group)}</span><span>Season ${stat.season}, through week ${stat.through_week}</span></p>
+      <p class="eyebrow"><span class="chip">${esc(CATS[stat.cat] || stat.cat)}</span><span>Season ${stat.season}, through week ${stat.through_week}</span></p>
       <h2 class="stat-name">${esc(stat.name)}</h2>
       <p class="lede">${esc(stat.what)}</p>
       <p class="direction">${esc(DIRECTION[stat.higher])}</p>
@@ -239,7 +342,7 @@
         <section><h3>How it's measured</h3><p>${esc(stat.how)}</p></section>
         <section><h3>Why it matters</h3><p>${esc(stat.why)}</p></section>
         <section class="warn"><h3>Where it can fool you</h3><p>${esc(stat.caveat)}</p></section>
-        <section><h3>Source</h3><p>${src ? `<a href="${esc(src.url)}">${esc(src.credit)}</a> (${esc(src.license)}).` : ""} Minimum sample: qualifiers only, counted in ${esc(stat.sample_label)}.</p></section>
+        <section><h3>Source</h3><p>${src ? `<a href="${esc(src.url)}">${esc(src.credit)}</a> (${esc(src.license)}).` : ""} Only qualifiers are ranked, counted in ${esc(stat.sample_label)}.</p></section>
       </div>
     </div>`;
   }
@@ -255,7 +358,7 @@
     </div>`;
   }
 
-  function leaderboard(stat, mark) {
+  function leaderboard(stat) {
     const positions = [...new Set(stat.rows.map((r) => r.pos).filter(Boolean))].sort();
     const teams = [...new Set(stat.rows.map((r) => r.team).filter(Boolean))].sort();
     const isTeam = stat.entity === "team";
@@ -329,29 +432,52 @@
     render();
   }
 
+  // ---------------------------------------------------------------- releases
+  async function releases() {
+    const idx = await getJSON("data/cards/index.json");
+    const daily = idx.released.filter((r) => r.kind === "daily").sort((a, b) => a.date.localeCompare(b.date));
+    return { idx, daily };
+  }
+  function dailyNumber(daily, id) { return daily.findIndex((d) => d.id === id) + 1; }
+  function dailyStreak(daily, answers) {
+    let n = 0;
+    for (let i = daily.length - 1; i >= 0; i--) {
+      if (answers[daily[i].id] && answers[daily[i].id].pick) n++;
+      else if (i !== daily.length - 1) break;
+    }
+    return n;
+  }
+
   // ---------------------------------------------------------------- views
-  let GROUPS = {};
-  let cleanup = [];
-
-  async function viewDay(date) {
-    const idx = await getJSON("data/days/index.json");
-    const target = date || idx.latest;
+  async function viewCard(id, asToday) {
+    const { idx, daily } = await releases();
     const meta = await getJSON("data/meta.json");
-    let day;
-    try { day = await getJSON(`data/days/${target}.json`); }
-    catch (e) { return notFound("There's no stat for that day."); }
-    const stat = day.snapshot;
-    const dayNo = idx.days.slice().reverse().findIndex((d) => d.date === day.date) + 1;
-    const isToday = day.date === idx.latest;
-    setTitle(isToday ? "Today's stat" : prettyDate(day.date));
+    if (!id) {
+      const latest = daily[daily.length - 1] || idx.released[0];
+      if (!latest) return notFound("Nothing has been released yet.");
+      id = latest.id;
+    }
+    let card;
+    try { card = await getJSON(`data/cards/${id}.json`); } catch (e) { return notFound("That stat hasn't been released yet."); }
+    const stat = card.snapshot;
+    const n = dailyNumber(daily, card.id);
+    const isNew = card.kind === "daily" && card.date === todayET();
+    setTitle(asToday ? "Today's stat" : stat.name);
 
-    const s = store.read();
-    const saved = s.answers[day.date];
+    const label = card.kind === "daily" ? `Daily #${n}` : "Launch set";
+    const when = card.kind === "daily" ? prettyDate(card.date, true) : `Released ${prettyDate(card.date)}`;
+    let banner = "";
+    if (asToday) {
+      banner = isNew
+        ? `<p class="badge-new">New today</p>`
+        : `<p class="badge-wait">${idx.next_release ? `Latest daily stat. The next new one drops ${esc(prettyDate(idx.next_release, true))}.` : "Latest daily stat. More are on the way."}</p>`;
+    }
 
     main.innerHTML = `<div class="stack">
       <div class="card">
-        <p class="eyebrow"><span class="chip">Day ${dayNo}</span><span>${esc(prettyDate(day.date, true))}</span><span>${esc(GROUPS[stat.group])}</span></p>
-        <h1 class="question">${esc(day.question)}</h1>
+        ${banner}
+        <p class="eyebrow"><span class="chip">${esc(label)}</span><span>${esc(when)}</span><span>${esc(CATS[stat.cat])}</span></p>
+        <h1 class="question">${esc(card.question)}</h1>
         <fieldset class="options" data-options>
           <legend class="visually-hidden">Pick one answer</legend>
         </fieldset>
@@ -359,6 +485,7 @@
         <div class="row-actions" data-skip-wrap style="margin-top:8px"><button type="button" class="linkbtn" data-skip>Skip the guess and show me</button></div>
       </div>
       <div data-reveal></div>
+      ${asToday ? `<div class="card cta"><h2 class="section-title">Keep going</h2><p class="muted">${idx.released.length} stats are in the archive so far, across ${Object.keys(CATS).length} categories from quarterbacks to whole-team trends. Every one has a question to guess.</p><p style="margin-top:12px"><a class="btn" href="#/archive">Explore the archive</a></p></div>` : ""}
     </div>`;
 
     const optsEl = main.querySelector("[data-options]");
@@ -366,98 +493,93 @@
 
     function drawOptions(state) {
       optsEl.querySelectorAll("button").forEach((b) => b.remove());
-      for (const o of day.options) {
+      for (const o of card.options) {
         const r = rowById[o.id];
         const w = who(r || o, stat);
         const b = document.createElement("button");
         b.type = "button";
         b.className = "option";
-        b.dataset.id = o.id;
         let tag = "";
         if (state) {
           b.disabled = true;
-          if (o.id === day.answer_id) { b.classList.add("is-answer"); tag = "Answer"; }
+          if (o.id === card.answer_id) { b.classList.add("is-answer"); tag = "Answer"; }
           else if (o.id === state.pick) { b.classList.add("is-wrong"); tag = "Your pick"; }
-          if (o.id === day.answer_id && o.id === state.pick) tag = "Your pick · correct";
+          if (o.id === card.answer_id && o.id === state.pick) tag = "Your pick · correct";
         }
-        b.innerHTML = `${tag ? `<span class="tag">${esc(tag)}</span>` : ""}<span class="opt-name">${esc(w.name)}</span><span class="opt-team">${esc(stat.entity === "team" ? "" : teamName(o.team))}</span>${state && r ? `<span class="opt-value">${esc(fv(stat, r.value))} <span class="muted">· rank ${r.rank} of ${stat.rows.length}</span></span>` : ""}`;
+        const sub = stat.entity === "team" ? "" : [o.pos, teamName(o.team)].filter(Boolean).join(" · ");
+        b.innerHTML = `${tag ? `<span class="tag">${esc(tag)}</span>` : ""}<span class="opt-name">${esc(w.name)}</span><span class="opt-team">${esc(sub)}</span>${state && r ? `<span class="opt-value">${esc(fv(stat, r.value))} <span class="muted">· rank ${r.rank} of ${stat.rows.length}</span></span>` : ""}`;
         if (!state) b.addEventListener("click", () => answer(o.id));
         optsEl.appendChild(b);
       }
     }
 
-    function streak(answers) {
-      let n = 0;
-      const dates = idx.days.map((d) => d.date).sort().reverse();
-      for (const d of dates) { if (answers[d]) n++; else if (d !== idx.latest) break; }
-      return n;
-    }
-
     function reveal(state, announce) {
       drawOptions(state);
       main.querySelector("[data-skip-wrap]").hidden = true;
-      const ans = rowById[day.answer_id];
+      const ans = rowById[card.answer_id];
       const resEl = main.querySelector("[data-result]");
       const all = store.read().answers;
       const played = Object.values(all).filter((a) => a.pick);
       const right = played.filter((a) => a.correct).length;
+      const streak = dailyStreak(daily, all);
+      const tally = `${right} of ${played.length} correct overall${card.kind === "daily" ? ` · daily streak: ${streak}` : ""}.`;
       if (state.pick) {
         const good = state.correct;
         resEl.innerHTML = `<div class="result ${good ? "good" : "bad"}" tabindex="-1">
           <strong>${good ? "Correct. That's ball knowledge." : "Not quite."}</strong>
-          <span>${esc(who(ans, stat).name)} ${day.direction === "high" ? "leads" : "is lowest in"} the league at ${esc(fv(stat, ans.value))}. Streak: ${streak(all)} day${streak(all) === 1 ? "" : "s"} · ${right} of ${played.length} correct overall.</span>
+          <span>${esc(who(ans, stat).name)} ${card.direction === "high" ? "ranks highest" : "ranks lowest"} at ${esc(fv(stat, ans.value))}. ${esc(tally)}</span>
         </div>`;
       } else {
-        resEl.innerHTML = `<div class="result neutral" tabindex="-1"><strong>The answer: ${esc(who(ans, stat).name)}</strong><span>${esc(fv(stat, ans.value))}, ${day.direction === "high" ? "highest" : "lowest"} of ${stat.rows.length} qualifiers.</span></div>`;
+        resEl.innerHTML = `<div class="result neutral" tabindex="-1"><strong>The answer: ${esc(who(ans, stat).name)}</strong><span>${esc(fv(stat, ans.value))}, ${card.direction === "high" ? "highest" : "lowest"} of ${stat.rows.length} qualifiers.</span></div>`;
       }
       if (announce) resEl.firstElementChild.focus();
 
       const mark = {};
-      day.options.forEach((o) => { mark[o.id] = "Option"; });
-      mark[day.answer_id] = "Answer";
-      if (state.pick && state.pick !== day.answer_id) mark[state.pick] = "Your pick";
+      card.options.forEach((o) => { mark[o.id] = "Option"; });
+      mark[card.answer_id] = "Answer";
+      if (state.pick && state.pick !== card.answer_id) mark[state.pick] = "Your pick";
       const pickRow = state.pick && rowById[state.pick];
       const extraTile = pickRow ? `<div class="tile"><div class="k">Your pick</div><div class="v">${esc(fv(stat, pickRow.value))}</div><div class="who">${esc(who(pickRow, stat).name)}, ${ordinal(pickRow.rank)} of ${stat.rows.length}</div></div>` : "";
-      const ids = day.options.map((o) => o.id).join(",");
-      const compareLink = stat.entity === "team" || day.options.length < 2 ? "" :
-        `<a class="btn" href="#/compare?g=${stat.group}&ids=${encodeURIComponent(day.options.slice(0, 3).map((o) => o.id).join(","))}">Compare these players across every ${esc(GROUPS[stat.group].toLowerCase().replace(/s$/, ""))} stat</a>`;
+      const ids = card.options.map((o) => o.id);
+      const compareLink = `<a class="btn" href="#/compare?g=${stat.entity === "team" ? "teams" : stat.cat}&ids=${encodeURIComponent(ids.slice(0, 3).join(","))}">Compare these ${esc(entityWord(stat))}</a>`;
 
       const rev = main.querySelector("[data-reveal]");
       rev.className = "stack reveal-in";
       rev.innerHTML = `
         ${explainer(stat, meta.sources)}
         <div class="card"><h2 class="section-title">The numbers</h2>${tiles(stat, extraTile)}</div>
-        ${chartBlock(stat, { ids: ids.split(","), idsLabel: "Today's options", pick: state.pick })}
+        ${chartBlock(stat, { ids, idsLabel: "The options", pick: state.pick })}
         ${leaderboard(stat)}
         <div class="row-actions">
           ${compareLink}
-          <a class="btn secondary" href="#/stat/${esc(stat.id)}">See this stat with the latest data</a>
+          <a class="btn secondary" href="#/stat/${esc(stat.id)}">Latest numbers</a>
           <button type="button" class="btn secondary" data-share>Copy my result</button>
         </div>
-        <p class="muted small">This card is a snapshot from ${esc(prettyDate(day.date))} (data through week ${stat.through_week}). Numbers on the stat page update daily.</p>`;
-      mountChart(stat, { ids: ids.split(","), pick: state.pick, label: day.answer_id });
+        <p class="muted small">This card shows the numbers from ${esc(prettyDate(card.date))} (data through week ${stat.through_week}). "Latest numbers" updates daily.</p>`;
+      mountChart(stat, { ids, pick: state.pick, label: card.answer_id });
       mountLeaderboard(stat, mark);
       main.querySelector("[data-share]").addEventListener("click", async (e) => {
-        const text = `Ball Knowledge · Day ${dayNo}: ${stat.name} ${state.pick ? (state.correct ? "✅" : "❌") : "(skipped)"} · ${location.href.split("#")[0]}`;
+        const text = `Ball Knowledge · ${label}: ${stat.name} ${state.pick ? (state.correct ? "✅" : "❌") : "(skipped)"} · ${location.href.split("#")[0]}`;
         try { await navigator.clipboard.writeText(text); e.target.textContent = "Copied"; }
         catch (err) { e.target.textContent = "Couldn't copy"; }
       });
     }
 
-    function answer(id) {
+    function answer(pick) {
       const st = store.read();
-      st.answers[day.date] = { pick: id, correct: id === day.answer_id };
+      st.answers[card.id] = { pick, correct: pick === card.answer_id };
       store.write(st);
-      reveal(st.answers[day.date], true);
+      reveal(st.answers[card.id], true);
     }
 
     main.querySelector("[data-skip]").addEventListener("click", () => {
       const st = store.read();
-      st.answers[day.date] = { pick: null, correct: false, skipped: true };
+      st.answers[card.id] = { pick: null, correct: false };
       store.write(st);
-      reveal(st.answers[day.date], true);
+      reveal(st.answers[card.id], true);
     });
 
+    const saved = store.read().answers[card.id];
     if (saved) reveal(saved, false); else drawOptions(null);
     focusMain();
   }
@@ -465,56 +587,82 @@
   async function viewStat(id) {
     const meta = await getJSON("data/meta.json");
     let stat;
-    try { stat = await getJSON(`data/stats/${id}.json`); } catch (e) { return notFound("That stat doesn't exist."); }
+    try { stat = await getJSON(`data/stats/${id}.json`); } catch (e) { return notFound("That stat hasn't been released yet."); }
     setTitle(stat.name);
     const top3 = stat.rows.slice(0, 3).map((r) => r.id);
     main.innerHTML = `<div class="stack">
-      <h1 class="visually-hidden">${esc(stat.name)}</h1>
+      <h1 class="visually-hidden">${esc(stat.name)}: latest numbers</h1>
       ${explainer(stat, meta.sources)}
       <div class="card"><h2 class="section-title">The numbers</h2>${tiles(stat)}</div>
       ${chartBlock(stat, { ids: top3, idsLabel: "Top 3" })}
       ${leaderboard(stat)}
-      ${stat.entity === "player" ? `<div class="row-actions"><a class="btn" href="#/compare?g=${stat.group}&ids=${encodeURIComponent(top3.join(","))}">Compare the top 3</a></div>` : ""}
+      <div class="row-actions">
+        <a class="btn" href="#/compare?g=${stat.entity === "team" ? "teams" : stat.cat}&ids=${encodeURIComponent(top3.join(","))}">Compare the top 3</a>
+        <a class="btn secondary" href="#/card/${esc(stat.id)}">Play this stat's question</a>
+      </div>
     </div>`;
     mountChart(stat, { ids: top3, label: stat.rows[0] && stat.rows[0].id });
     mountLeaderboard(stat);
     focusMain();
   }
 
-  async function viewStats() {
-    const idx = await getJSON("data/stats/index.json");
-    setTitle("All stats");
-    const groups = Object.keys(idx.groups);
-    main.innerHTML = `<div class="card">
-      <h1 class="stat-name">Every stat, explained</h1>
-      <p class="lede muted">${idx.stats.length} lesser-known stats. Each page says what it is, why it matters, where it misleads, and ranks everyone.</p>
-      ${groups.map((g) => `<h2 class="group-h">${esc(idx.groups[g])}</h2>
-        <ul class="list">${idx.stats.filter((s) => s.group === g).map((s) => `<li><a href="#/stat/${esc(s.id)}"><span class="t">${esc(s.name)}</span><span class="d">${esc(s.what)}</span></a></li>`).join("")}</ul>`).join("")}
-    </div>`;
-    focusMain();
-  }
-
-  async function viewArchive() {
-    const idx = await getJSON("data/days/index.json");
+  async function viewArchive(params, keepFocus) {
+    const { idx, daily } = await releases();
+    const defs = Object.fromEntries((await getJSON("data/stats/index.json")).stats.map((s) => [s.id, s]));
     setTitle("Archive");
     const ans = store.read().answers;
-    main.innerHTML = `<div class="card">
-      <h1 class="stat-name">Past stats</h1>
-      <p class="lede muted">Every daily card so far. Missed a day? You can still play it.</p>
-      <ul class="list" style="margin-top:12px">${idx.days.map((d) => {
-        const a = ans[d.date];
-        const res = !a ? "" : a.pick ? `<span class="res ${a.correct ? "good" : "bad"}">${a.correct ? "Got it" : "Missed"}</span>` : `<span class="res">Skipped</span>`;
-        return `<li><a href="#/day/${esc(d.date)}">${res}<span class="t">${esc(d.title)}</span><span class="d">${esc(prettyDate(d.date, true))} · ${esc(GROUPS[d.group] || "")}</span></a></li>`;
-      }).join("")}</ul>
+    const cat = CATS[params.get("cat")] ? params.get("cat") : "";
+    const counts = {};
+    idx.released.forEach((r) => { counts[r.cat] = (counts[r.cat] || 0) + 1; });
+
+    const item = (r) => {
+      const a = ans[r.id];
+      const res = !a ? "" : a.pick ? `<span class="res ${a.correct ? "good" : "bad"}">${a.correct ? "Got it" : "Missed"}</span>` : `<span class="res">Skipped</span>`;
+      const when = r.kind === "daily" ? `Daily #${dailyNumber(daily, r.id)} · ${prettyDate(r.date)}` : "Launch set";
+      const d = defs[r.id];
+      return `<li><a href="#/card/${esc(r.id)}">${res}<span class="t">${esc(r.name)}</span><span class="d">${esc(CATS[r.cat])} · ${esc(when)}</span>${d ? `<span class="d">${esc(d.what)}</span>` : ""}</a></li>`;
+    };
+    const shown = idx.released.filter((r) => !cat || r.cat === cat);
+    const dailyShown = shown.filter((r) => r.kind === "daily").sort((a, b) => b.date.localeCompare(a.date));
+    const launchShown = shown.filter((r) => r.kind === "launch");
+    const launchByCat = Object.keys(CATS).map((c) => [c, launchShown.filter((r) => r.cat === c)]).filter(([, l]) => l.length);
+
+    main.innerHTML = `<div class="stack">
+      <div class="card">
+        <h1 class="stat-name">Archive</h1>
+        <p class="lede muted">Every stat released so far: ${idx.released.length} and counting. A new one drops every day during the season. Pick any of them to guess, then dig into the rankings.</p>
+        <fieldset class="seg" style="margin-top:16px"><legend>Category</legend>
+          <label><input type="radio" name="cat" value="" ${!cat ? "checked" : ""}><span>All (${idx.released.length})</span></label>
+          ${Object.entries(CATS).map(([k, v]) => `<label><input type="radio" name="cat" value="${k}" ${cat === k ? "checked" : ""}><span>${esc(v)} (${counts[k] || 0})</span></label>`).join("")}
+        </fieldset>
+      </div>
+      ${dailyShown.length ? `<div class="card"><h2 class="section-title">Daily releases</h2><ul class="list">${dailyShown.map(item).join("")}</ul></div>` : ""}
+      ${launchByCat.length ? `<div class="card"><h2 class="section-title">Launch set</h2><p class="muted small">The original stats the site opened with.</p>
+        ${launchByCat.map(([c, list]) => `<h3 class="group-h">${esc(CATS[c])}</h3><ul class="list">${list.map(item).join("")}</ul>`).join("")}</div>` : ""}
+      ${!shown.length ? `<div class="card"><p class="muted">Nothing in this category yet. Check back soon.</p></div>` : ""}
     </div>`;
-    focusMain();
+    main.querySelectorAll('input[name="cat"]').forEach((r) => r.addEventListener("change", () => {
+      history.replaceState(null, "", r.value ? `#/archive?cat=${r.value}` : "#/archive");
+      viewArchive(new URLSearchParams(r.value ? `cat=${r.value}` : ""), true);
+    }));
+    if (keepFocus) {
+      const checked = main.querySelector('input[name="cat"]:checked');
+      if (checked) checked.focus();
+    } else focusMain();
   }
 
   async function viewCompare(params) {
     const idx = await getJSON("data/stats/index.json");
     setTitle("Compare");
-    const groupKeys = Object.keys(idx.groups);
-    let group = groupKeys.includes(params.get("g")) ? params.get("g") : "qb";
+    // Groups: each player category with at least two released stats, plus all team stats together.
+    const groups = {};
+    for (const c of Object.keys(CATS)) {
+      const list = idx.stats.filter((s) => s.entity === "player" && s.cat === c);
+      if (list.length >= 2) groups[c] = { label: CATS[c], stats: list, team: false };
+    }
+    groups.teams = { label: "Teams", stats: idx.stats.filter((s) => s.entity === "team"), team: true };
+    const keys = Object.keys(groups);
+    let group = keys.includes(params.get("g")) ? params.get("g") : keys[0];
     let ids = (params.get("ids") || "").split(",").filter(Boolean);
 
     main.innerHTML = `<div class="stack">
@@ -522,7 +670,7 @@
         <h1 class="stat-name">Compare side by side</h1>
         <p class="lede muted">Pick up to three. Each bar is a percentile among qualifiers: a bar past the middle line means more than half of them are lower.</p>
         <fieldset class="seg" style="margin-top:16px"><legend>Compare</legend>
-          ${groupKeys.map((g) => `<label><input type="radio" name="grp" value="${g}" ${g === group ? "checked" : ""}><span>${esc(idx.groups[g])}</span></label>`).join("")}
+          ${keys.map((g) => `<label><input type="radio" name="grp" value="${g}" ${g === group ? "checked" : ""}><span>${esc(groups[g].label)}</span></label>`).join("")}
         </fieldset>
         <div class="pickers" data-pickers></div>
       </div>
@@ -533,49 +681,54 @@
     const out = main.querySelector("[data-cmp]");
 
     async function load() {
-      const defs = idx.stats.filter((s) => s.group === group);
+      const defs = groups[group].stats;
+      const isTeam = groups[group].team;
       const stats = await Promise.all(defs.map((d) => getJSON(`data/stats/${d.id}.json`)));
       const people = new Map();
       for (const st of stats) for (const r of st.rows) {
         const prev = people.get(r.id);
-        if (!prev || r.sample > prev.sample) people.set(r.id, { id: r.id, name: r.name, team: r.team, pos: r.pos, sample: r.sample, n: (prev ? prev.n : 0) + 1 });
-        else prev.n++;
+        if (!prev) people.set(r.id, { id: r.id, name: r.name, team: r.team, pos: r.pos, sample: r.sample, n: 1 });
+        else { prev.n++; if (r.sample > prev.sample) prev.sample = r.sample; }
       }
-      const list = [...people.values()].filter((p) => p.n >= Math.min(2, defs.length));
-      const isTeam = group === "team";
+      const list = [...people.values()].filter((p) => isTeam || p.n >= Math.min(2, defs.length));
       list.sort((a, b) => (isTeam ? teamName(a.team).localeCompare(teamName(b.team)) : a.name.localeCompare(b.name)));
       ids = ids.filter((id) => people.has(id)).slice(0, 3);
-      if (!ids.length) {
-        ids = [...list].sort((a, b) => b.sample - a.sample).slice(0, 2).map((p) => p.id);
-      }
+      if (!ids.length) ids = [...list].sort((a, b) => b.n - a.n || b.sample - a.sample).slice(0, 2).map((p) => p.id);
       const label = (p) => isTeam ? teamName(p.team) : `${p.name} (${p.team || "–"}${p.pos ? ", " + p.pos : ""})`;
       pickersEl.innerHTML = [0, 1, 2].map((i) => `<label class="field"><span><span class="sw sw-${i + 1}" aria-hidden="true"></span> ${isTeam ? "Team" : "Player"} ${i + 1}</span>
         <select data-slot="${i}"><option value="">${i < 2 ? "Choose…" : "None"}</option>${list.map((p) => `<option value="${esc(p.id)}" ${ids[i] === p.id ? "selected" : ""}>${esc(label(p))}</option>`).join("")}</select></label>`).join("");
       pickersEl.querySelectorAll("select").forEach((sel) => sel.addEventListener("change", () => {
         ids = [...pickersEl.querySelectorAll("select")].map((s) => s.value);
         draw();
-        const clean = ids.filter(Boolean);
-        history.replaceState(null, "", `#/compare?g=${group}&ids=${encodeURIComponent(clean.join(","))}`);
+        history.replaceState(null, "", `#/compare?g=${group}&ids=${encodeURIComponent(ids.filter(Boolean).join(","))}`);
       }));
+
+      function statRows(st, chosen, nm) {
+        const byId = Object.fromEntries(st.rows.map((r) => [r.id, r]));
+        return `<section class="cmp-stat" aria-labelledby="h-${st.id}">
+          <div class="cmp-head"><h3 id="h-${st.id}"><a href="#/stat/${esc(st.id)}">${esc(st.name)}</a></h3><span class="hint">${esc(DIRECTION[st.higher])}</span></div>
+          ${chosen.map((c) => {
+            const r = byId[c.id];
+            if (!r) return `<div class="cmp-row na"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span><span class="cmp-track" aria-hidden="true"><span class="mid"></span></span><span class="val">Doesn't qualify</span></div>`;
+            return `<div class="cmp-row"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span>
+              <span class="cmp-track" aria-hidden="true"><span class="fill f${c.slot}" style="width:${Math.max(2, r.pct)}%"></span><span class="mid"></span></span>
+              <span class="val"><strong>${esc(fv(st, r.value))}</strong> <small>· ${r.pct === 0 ? "lowest" : r.pct === 100 ? "highest" : ordinal(r.pct) + " pct"}<span class="visually-hidden">ile, rank ${r.rank} of ${st.rows.length}</span></small></span></div>`;
+          }).join("")}
+        </section>`;
+      }
 
       function draw() {
         const chosen = ids.map((id, i) => ({ id, slot: i + 1, p: people.get(id) })).filter((c) => c.id && c.p);
         if (!chosen.length) { out.innerHTML = `<p class="muted">Choose at least one ${isTeam ? "team" : "player"} above.</p>`; return; }
         const nm = (c) => isTeam ? teamName(c.p.team) : c.p.name;
-        out.innerHTML = `<div class="legend" aria-hidden="true">${chosen.map((c) => `<span><i class="sw sw-${c.slot}"></i>${esc(nm(c))}</span>`).join("")}</div>
-          ${stats.map((st) => {
-            const byId = Object.fromEntries(st.rows.map((r) => [r.id, r]));
-            return `<section class="cmp-stat" aria-labelledby="h-${st.id}">
-              <div class="cmp-head"><h2 id="h-${st.id}"><a href="#/stat/${esc(st.id)}">${esc(st.name)}</a></h2><span class="hint">${esc(DIRECTION[st.higher])}</span></div>
-              ${chosen.map((c) => {
-                const r = byId[c.id];
-                if (!r) return `<div class="cmp-row na"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span><span class="cmp-track" aria-hidden="true"><span class="mid"></span></span><span class="val">Not enough ${esc(st.sample_label)}</span></div>`;
-                return `<div class="cmp-row"><span class="nm"><i class="sw sw-${c.slot}" aria-hidden="true"></i><b>${esc(nm(c))}</b></span>
-                  <span class="cmp-track" aria-hidden="true"><span class="fill f${c.slot}" style="width:${Math.max(2, r.pct)}%"></span><span class="mid"></span></span>
-                  <span class="val"><strong>${esc(fv(st, r.value))}</strong> <small>· ${r.pct === 0 ? "lowest" : r.pct === 100 ? "highest" : ordinal(r.pct) + " pct"}<span class="visually-hidden">ile, rank ${r.rank} of ${st.rows.length}</span></small></span></div>`;
-              }).join("")}
-            </section>`;
-          }).join("")}`;
+        const legend = `<div class="legend" aria-hidden="true">${chosen.map((c) => `<span><i class="sw sw-${c.slot}"></i>${esc(nm(c))}</span>`).join("")}</div>`;
+        if (!isTeam) {
+          out.innerHTML = `<h2 class="visually-hidden">Results</h2>${legend}${stats.map((st) => statRows(st, chosen, nm)).join("")}`;
+          return;
+        }
+        // Teams: one heading per category
+        const cats = Object.keys(CATS).filter((c) => stats.some((s) => s.cat === c));
+        out.innerHTML = `${legend}${cats.map((c) => `<h2 class="group-h">${esc(CATS[c])}</h2>${stats.filter((s) => s.cat === c).map((st) => statRows(st, chosen, nm)).join("")}`).join("")}`;
       }
       draw();
     }
@@ -595,12 +748,15 @@
     const src = meta.sources;
     main.innerHTML = `<div class="card prose">
       <h1 class="stat-name">About Ball Knowledge</h1>
-      <p class="lede">One lesser-known NFL stat every day. Guess first, then learn what the stat means, why it matters, where it can fool you, and how every qualifying player or team ranks.</p>
-      <h2>How the daily stat is picked</h2>
-      <p>Each morning a script downloads the latest public NFL data, recomputes ${"every stat"}, and picks a stat for the day. It rotates between quarterbacks, receivers, running backs and team tendencies, and won't repeat a stat for about three weeks. Everyone sees the same card on the same day.</p>
-      <p>Each card is saved as a snapshot, so the archive shows the numbers as they were that day. The stat pages always show the latest numbers.</p>
+      <p class="lede">A brand-new, lesser-known NFL stat every day. Guess first, then learn what the stat means, why it matters, where it can fool you, and how every qualifying player or team ranks.</p>
+      <h2>How releases work</h2>
+      <p>The site opened with a launch set covering ${Object.keys(meta.categories).length} categories: ${esc(Object.values(meta.categories).join(", "))}. Those live in the archive.</p>
+      <p>After that, a stat that has never been on the site is released every day during the season (September to the Super Bowl), and on Mondays, Wednesdays and Fridays in the offseason. New releases can come from any category.</p>
+      <p>Each card keeps the numbers from the day it was released. Every stat also has a "latest numbers" page that updates daily.</p>
       <h2>Qualifiers</h2>
-      <p>Small samples produce silly leaders, so only players with enough plays are ranked. Next Gen Stats uses its own season qualifiers; for the other stats the minimum grows each week (for example, 15 dropbacks per week played for quarterbacks).</p>
+      <p>Small samples produce silly leaders, so only players with enough plays are ranked. Next Gen Stats uses its own season qualifiers. For the other stats the minimum grows each week (for example, 15 dropbacks per week played for quarterbacks), and defenders must be regulars with a minimum number of games and tackles.</p>
+      <h2>What free data can't show</h2>
+      <p>Public data has no per-player snap counts, pressures or coverage numbers during the season. So offensive line stats rate the unit by team (plus individual penalties), and defenders are measured per game.</p>
       <h2>Data sources and licences</h2>
       <ul>${Object.values(src).map((s) => `<li><a href="${esc(s.url)}">${esc(s.name)}</a>, credited as ${esc(s.credit)}. Licence: ${esc(s.license)}.</li>`).join("")}</ul>
       <p>Because FTN charting data is CC-BY-SA 4.0, the stats derived from it on this site are shared under the same licence. Ball Knowledge is not affiliated with or endorsed by the NFL, its teams, nflverse or FTN.</p>
@@ -625,18 +781,19 @@
     const [path, qs] = hash.split("?");
     const parts = path.split("/").filter(Boolean);
     const params = new URLSearchParams(qs || "");
-    const section = parts[0] || "today";
+    let section = parts[0] || "today";
+    if (section === "stats") section = "archive";
+    const navKey = { card: "archive", stat: "archive" }[section] || section;
     document.querySelectorAll("[data-nav]").forEach((a) => {
-      const on = a.dataset.nav === (section === "day" ? "archive" : section === "stat" ? "stats" : section);
-      if (on) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+      if (a.dataset.nav === navKey) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
     });
     try {
-      if (!Object.keys(GROUPS).length) GROUPS = (await getJSON("data/stats/index.json")).groups;
-      if (section === "today") await viewDay(null);
-      else if (section === "day" && /^\d{4}-\d{2}-\d{2}$/.test(parts[1] || "")) await viewDay(parts[1]);
-      else if (section === "stat" && /^[a-z0-9_]+$/.test(parts[1] || "")) await viewStat(parts[1]);
-      else if (section === "stats") await viewStats();
-      else if (section === "archive") await viewArchive();
+      if (!Object.keys(CATS).length) CATS = (await getJSON("data/meta.json")).categories;
+      const id = /^[a-z0-9_]+$/.test(parts[1] || "") ? parts[1] : null;
+      if (section === "today" || section === "day") await viewCard(null, true);
+      else if (section === "card" && id) await viewCard(id, false);
+      else if (section === "stat" && id) await viewStat(id);
+      else if (section === "archive") await viewArchive(params);
       else if (section === "compare") await viewCompare(params);
       else if (section === "about") await viewAbout();
       else notFound("That page doesn't exist.");
