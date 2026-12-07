@@ -468,6 +468,7 @@
         const btn = e.target.closest("[data-step]");
         if (!btn) return;
         setPlaying(false);
+        showStage();
         goStep(+btn.dataset.step, false);
         setPlaying(false);
       });

@@ -1243,8 +1243,8 @@
           <div class="explain">${L.counters.map((c) => `<section><h3>${esc(c.name)}</h3><p>${esc(c.text)}</p></section>`).join("")}</div>
         </div>` : ""}
         <div class="card"><h2 class="section-title">Spot it on TV</h2><ul class="pf-list">${L.tv.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>
-        ${terms.length ? `<div class="card"><h2 class="section-title">Words in this lesson</h2><p class="term-chips">${terms.map((t) => `<a class="chip" href="#/glossary?t=${esc(t)}">${esc(termName[t])}</a>`).join("")}</p></div>` : ""}
-        ${related.length ? `<div class="card"><h2 class="section-title">Related stats</h2><ul class="list">${related.map((r) => `<li><a href="#/stat/${esc(r.id)}"><span class="t">${esc(statName(r.id))}</span><span class="d">${esc(r.why)}</span></a></li>`).join("")}</ul></div>` : ""}
+        ${terms.length ? `<div class="card"><h2 class="section-title">Words in this lesson</h2><p class="term-chips">${terms.map((t) => `<a class="chip" href="#/glossary?t=${esc(t)}&amp;from=play">${esc(termName[t])}</a>`).join("")}</p></div>` : ""}
+        ${related.length ? `<div class="card"><h2 class="section-title">Related stats</h2><ul class="list">${related.map((r) => `<li><a href="#/stat/${esc(r.id)}?from=play"><span class="t">${esc(statName(r.id))}</span><span class="d">${esc(r.why)}</span></a></li>`).join("")}</ul></div>` : ""}
         <div class="row-actions">
           ${preview ? `<a class="btn secondary" href="#/review">Back to the review list</a>` : `<button type="button" class="btn secondary" data-share>Copy my result</button>
           <a class="btn secondary" href="#/archive/plays">Archived plays</a>
@@ -1252,6 +1252,12 @@
         </div>
         <p class="muted small">${esc(L.note)}</p>`;
       diagram = BKPlay.mount(rev.querySelector("[data-player]"), play, { mode: "player" });
+
+      // Words and related stats open on their own pages; remember the way back to this spot.
+      rev.addEventListener("click", (e) => {
+        const a = e.target.closest('a[href*="from=play"]');
+        if (a) rememberPlay({ hash: location.hash || "#/", y: Math.round(window.scrollY), link: a.getAttribute("href"), today: !id && !preview });
+      });
 
       const share = rev.querySelector("[data-share]");
       if (share) share.addEventListener("click", async (e) => {
@@ -1354,6 +1360,37 @@
     focusMain();
   }
 
+  // ---------------------------------------------------------------- back to the play
+  // A word or related stat opened from a play lesson shows a button back to the same spot in it.
+  const FROM_PLAY = "bk:from-play", RESTORE = "bk:restore";
+  const session = {
+    get(k) { try { return JSON.parse(sessionStorage.getItem(k)); } catch (e) { return null; } },
+    set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } },
+    drop(k) { try { sessionStorage.removeItem(k); } catch (e) { /* private mode */ } },
+  };
+  function rememberPlay(where) { session.set(FROM_PLAY, where); }
+  function showBackToPlay() {
+    const r = session.get(FROM_PLAY);
+    if (!r || !/^#\/(today\/play|play\/|review\/)/.test(r.hash)) return;
+    const a = document.createElement("a");
+    a.className = "back-pill";
+    a.href = r.hash;
+    a.innerHTML = `<span aria-hidden="true">&larr;</span> Back to ${r.today ? "today's play" : "the play"}`;
+    a.addEventListener("click", () => session.set(RESTORE, r));
+    document.body.appendChild(a);
+    document.body.classList.add("has-back-pill");
+    cleanup.push(() => { a.remove(); document.body.classList.remove("has-back-pill"); });
+  }
+  // Back on the play: return to where the reader left it, with focus on the link they followed.
+  function restorePlaySpot() {
+    const r = session.get(RESTORE);
+    if (!r || r.hash !== location.hash) return;
+    session.drop(RESTORE);
+    window.scrollTo(0, r.y);
+    const link = [...main.querySelectorAll("a")].find((x) => x.getAttribute("href") === r.link);
+    if (link) link.focus({ preventScroll: true });
+  }
+
   // ---------------------------------------------------------------- router
   async function route() {
     cleanup.forEach((f) => f()); cleanup = [];
@@ -1390,6 +1427,8 @@
       else if (section === "glossary") await viewGlossary(params.get("t"));
       else if (section === "about") await viewAbout();
       else notFound("That page doesn't exist.");
+      if (params.get("from") === "play") showBackToPlay();
+      restorePlaySpot();
     } catch (e) {
       console.error(e);
       main.innerHTML = `<p class="error" role="alert">Couldn't load the data. Check your connection and refresh.</p>`;
