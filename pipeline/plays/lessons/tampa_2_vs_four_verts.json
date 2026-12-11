@@ -23,7 +23,7 @@
   "protection": "pass",
   "players": {
     "QB": { "key": true, "role": "Quarterback: five-step drop from the shotgun", "track": [[0, 26.67, -5], [0.9, 26.67, -8.0], [1.6, 26.67, -7.6]] },
-    "RB": { "key": true, "role": "Running back: blocks, then slips out as a check-down", "route": 2.4, "track": [[0, 24.4, -5], [0.6, 24.6, -3.6], [1.4, 24.2, -1.6], [1.9, 24.0, 1.0], [2.4, 24.2, 4.0]],
+    "RB": { "key": true, "role": "Running back: blocks, then slips out as a check-down", "route": 2.4, "track": [[0, 24.4, -5], [0.6, 24.2, -3.6], [1.4, 23.4, -2.4], [1.9, 23.8, 0.6], [2.4, 24.2, 4.0]],
       "then": { "tampa": [[2.75, 24.2, 4.0], [3.3, 24.6, 7.4]] } },
     "X": { "role": "Left outside receiver: go route", "route": 3.0, "track": [[0, 6, -0.8], [1.0, 6.4, 6.0], [2.0, 6.8, 15.0], [3.0, 7.0, 24.5]] },
     "H": { "key": true, "role": "Left slot receiver: seam, bending toward the middle", "route": 3.0, "track": [[0, 13.5, -1.8], [1.0, 15.0, 5.5], [2.0, 18.0, 14.0], [2.6, 21.0, 18.5], [3.0, 22.4, 21.5]] },

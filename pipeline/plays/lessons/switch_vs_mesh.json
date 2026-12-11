@@ -44,6 +44,7 @@
         "chase": [[1.9, 28.8, 7.4], [2.5, 23.0, 7.6], [3.2, 17.0, 8.4]] } },
     "M": { "role": "Middle linebacker: man-to-man on the running back", "track": [[0, 23.6, 5.2], [0.6, 22.6, 4.4], [1.4, 18.6, 2.6], [2.2, 14.0, 2.4]],
       "then": { "switch": [[2.9, 11.6, 3.8], [3.4, 10.4, 4.6]] } },
+    "LDT": { "label": "T", "role": "Defensive tackle: lined up outside the left guard", "at": [23.9, 0.9] },
     "W": { "role": "Linebacker: rushes", "track": [[0, 25.5, 3.0], [0.5, 25.4, 0.5], [1.2, 25.6, -2.4]], "path": { "until": 1.2, "kind": "rush" } },
     "CBL": { "role": "Left cornerback: man-to-man on X", "track": [[0, 6.3, 1.2], [1.0, 6.6, 6.5], [2.0, 7.0, 15.5], [3.0, 7.3, 22.0]] },
     "CBR": { "role": "Right cornerback: man-to-man on Z", "track": [[0, 46.7, 1.2], [1.0, 46.5, 6.5], [2.0, 46.3, 15.5], [3.0, 46.1, 22.0]] },

@@ -37,7 +37,9 @@
 
     "LE": { "key": true, "label": "E", "role": "Left defensive end: drops into coverage", "track": [[0, 20.6, 0.9], [0.5, 20.2, 2.4], [1.0, 18.8, 4.6], [1.4, 17.8, 5.6]],
       "then": { "hold": [[1.8, 19.4, 6.4]] } },
+    "LDT": { "label": "T", "role": "Defensive tackle: lined up outside the left guard", "at": [23.9, 0.9] },
     "W": { "key": true, "role": "Linebacker in the gap: rushes", "track": [[0, 25.6, 1.6], [0.6, 25.8, -1.0], [1.4, 25.6, -2.0]], "path": { "until": 1.4, "kind": "rush" } },
+    "RDT": { "label": "T", "role": "Defensive tackle: lined up outside the right guard", "at": [29.6, 0.9] },
     "M": { "key": true, "role": "Linebacker in the gap: drops", "track": [[0, 27.8, 1.6], [0.6, 27.6, 3.0], [1.2, 26.8, 6.4], [1.8, 26.0, 8.0]] },
     "N": { "role": "Nickel: flat on the left", "track": [[0, 14.5, 5], [1.0, 12.4, 6.0], [1.8, 10.0, 7.6]] },
     "CBL": { "role": "Left cornerback: deep third", "track": [[0, 5.0, 7], [1.0, 5.4, 11.0], [1.8, 5.8, 13.6]],

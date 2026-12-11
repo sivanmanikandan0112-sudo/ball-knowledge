@@ -11,7 +11,7 @@
   "question": "The offensive line slides to the left. Where should the defense send its blitzers?",
   "setup": "Blue circles are the offense, orange squares are the defense. Two defenders are crowding the line on the right. Watch the offensive line at the snap.",
   "options": [
-    { "id": "away", "label": "To the right, away from the slide", "why": "Right. When the line slides left, only the right tackle and the running back are left to block the right side. Send three rushers there and one comes free." },
+    { "id": "away", "label": "To the right, away from the slide", "why": "Right. When the line slides left, the right guard is busy with the tackle in front of him, so only the right tackle and the running back are left for the edge. Send three rushers there and one comes free." },
     { "id": "into", "label": "To the left, into the slide", "why": "That's where the extra blockers are going. Rushers sent there just get picked up." },
     { "id": "middle", "label": "Straight up the middle", "why": "The center and guards handle the middle. The weak spot is wherever the line isn't." },
     { "id": "none", "label": "Don't blitz, drop eight into coverage", "why": "That can work, but it doesn't use what the slide gives away." }
@@ -59,7 +59,7 @@
       "text": "Two defenders are crowding the line on the offense's right: a linebacker and the strong safety. The defense is showing pressure from that side." },
     { "t": 0.6, "title": "The slide",
       "text": {
-        "away": "At the snap the center and left guard slide left. On the right, only the right tackle and the running back are left. The linebacker and the safety both come.",
+        "away": "At the snap the center and left guard slide left. On the right, the guard has the tackle in front of him, so only the right tackle and the running back are left for the edge. The linebacker and the safety both come.",
         "into": "At the snap the center and left guard slide left, and this time the blitz comes from the left: the other linebacker shoots the gap. The center is already sliding there to meet him."
       } },
     { "t": 1.2, "title": "The free rusher",

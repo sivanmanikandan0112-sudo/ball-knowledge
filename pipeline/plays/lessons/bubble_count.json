@@ -78,7 +78,7 @@
         "The quarterback counts before the snap: more blockers than defenders means throw it.",
         "It's often paired with a run as an RPO: whichever side is short a defender gets the ball."
       ],
-      "risks": "A wrong count leaves a defender unblocked. The ball is thrown backward, so a drop is a live fumble."
+      "risks": "A wrong count leaves a defender unblocked. The ball is thrown backward, so a drop isn't an incomplete pass: it's a loose ball either team can recover."
     },
     "defense": {
       "name": "The defense: matching numbers",

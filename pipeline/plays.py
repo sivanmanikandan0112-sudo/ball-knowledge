@@ -21,6 +21,7 @@ import argparse
 import datetime as dt
 import json
 import math
+import re
 import shutil
 import sys
 from pathlib import Path
@@ -177,6 +178,115 @@ def track_of(p, b):
     return p["track"] + (p.get("then", {}).get(b) or [])
 
 
+OL = {"LT", "LG", "C", "RG", "RT"}
+
+
+def step_time(s, b):
+    return s["t"] if isinstance(s["t"], (int, float)) else s["t"].get(b)
+
+
+def football_checks(c, b, byid, bad):
+    """Rules of football and plain physics that a drawing can get wrong.
+
+    Offense moves toward +y. Each check here caught a real mistake once."""
+    br = c["branches"][b]
+    holders = br["holders"]
+    times = [t for t in (step_time(s, b) for s in c["steps"]) if t is not None]
+    if not times:
+        return
+    end = max(times)
+    at = lambda pid, t: pos_at(track_of(byid[pid], b), t)
+    dist = lambda p, q: math.hypot(p[0] - q[0], p[1] - q[1])
+
+    def holder_at(t):
+        h = [x for x in holders if x[0] <= t + 1e-9]
+        return h[-1][1] if h else None
+
+    # The ball carrier: a defender returns a turnover toward the offense's goal,
+    # and nobody runs straight through an opponent and carries on.
+    for i, (t, hid) in enumerate(holders):
+        if hid == "C" or hid not in byid:
+            continue
+        until = holders[i + 1][0] if i + 1 < len(holders) else end
+        if byid[hid]["side"] == "def" and at(hid, until)[1] > at(hid, t)[1] + 0.5:
+            bad(f"[{b}] {hid} has the ball after a turnover but runs toward his own goal line")
+        tt = t
+        while tt <= until - 0.3:
+            here = at(hid, tt)
+            hit = next((q["id"] for q in c["players"] if q["side"] != byid[hid]["side"]
+                        and dist(here, at(q["id"], tt)) < 0.6), None)
+            if hit and dist(here, at(hid, until)) > 2.5:
+                bad(f"[{b}] ball carrier {hid} runs straight through {hit} at t={tt:.1f}")
+                break
+            tt += 0.1
+
+    # Passes: thrown from behind the line, one forward pass, no linemen downfield.
+    forward = 0
+    for th in br["throws"]:
+        thrower = holder_at(th["release"])
+        if thrower not in byid or th["to"] not in byid:
+            continue
+        s, e = at(thrower, th["release"]), at(th["to"], th["arrive"])
+        if e[1] <= s[1]:
+            continue
+        forward += 1
+        if s[1] > 0.3:
+            bad(f"[{b}] forward pass thrown from {s[1]:.1f} yards past the line")
+        if e[1] > 1:
+            for o in OL & set(byid):
+                if at(o, th["release"])[1] > 1.0:
+                    bad(f"[{b}] lineman {o} is {at(o, th['release'])[1]:.1f} yards downfield when the pass is "
+                        f"thrown (ineligible man downfield)")
+    if forward > 1:
+        bad(f"[{b}] {forward} forward passes on one play")
+
+    # At the snap: at most one man in motion, and he can't be heading for the line.
+    movers = [p["id"] for p in c["players"] if p["side"] == "off"
+              and dist(at(p["id"], -0.15), at(p["id"], 0)) > 0.05]
+    if len(movers) > 1:
+        bad(f"[{b}] {len(movers)} offensive players moving at the snap: {movers}")
+    for pid in movers:
+        if at(pid, 0)[1] - at(pid, -0.15)[1] > 0.075:
+            bad(f"[{b}] {pid} is moving toward the line at the snap (illegal motion)")
+
+    # Left and right in a role mean the left and right of the picture.
+    for p in c["players"]:
+        role = (p.get("role") or "").lower()
+        x = at(p["id"], 0)[0]
+        if (role.startswith("left") and x > 27.5) or (role.startswith("right") and x < 25.8):
+            bad(f"{p['id']}: role says '{role.split()[0]}' but he starts at x={x:.1f}")
+
+    # Teammates drawn on top of each other for a while (the quarterback under
+    # center, or behind him on a sneak, is fine).
+    ids = [p["id"] for p in c["players"]]
+    run, tt = {}, min(-2.0, min(k[0] for p in c["players"] for k in p["track"]))
+    while tt <= end:
+        pts = {i: at(i, tt) for i in ids}
+        for x in range(len(ids)):
+            for y in range(x + 1, len(ids)):
+                a, z = ids[x], ids[y]
+                if byid[a]["side"] != byid[z]["side"] or {a, z} == {"C", "QB"}:
+                    continue
+                if dist(pts[a], pts[z]) < 0.45:
+                    run[a, z] = run.get((a, z), 0) + 1
+                    if run[a, z] == 4:
+                        bad(f"[{b}] {a} and {z} are drawn on top of each other around t={tt:.1f}")
+                else:
+                    run[a, z] = 0
+        tt += 0.1
+
+    # "A gain of about N" in the result should match where the ball ends up.
+    txt = next((s["text"] if isinstance(s["text"], str) else s["text"].get(b)
+                for s in c["steps"] if step_time(s, b) == end), "") or ""
+    m = re.search(r"\b(gain|loss) of (about )?(\d+)", txt)
+    hid = holder_at(end)
+    if m and hid in byid and byid[hid]["side"] == "off":
+        said = int(m.group(3)) * (1 if m.group(1) == "gain" else -1)
+        drawn = at(hid, end)[1]
+        if abs(drawn - said) > 3:
+            bad(f"[{b}] the result says '{m.group(0)}' but {hid} ends {drawn:+.0f} yards from the line")
+
+
 def check_lesson(c, glossary, problems):
     lid = c["id"]
 
@@ -258,6 +368,7 @@ def check_lesson(c, glossary, problems):
             bx, by = pos_at(track_of(byid[h1[1]], b), h1[0])
             if math.hypot(ax - bx, ay - by) > 2.5:
                 bad(f"[{b}] handoff {h0[1]}->{h1[1]} at t={h1[0]}: players are {math.hypot(ax - bx, ay - by):.1f} yd apart")
+        football_checks(c, b, byid, bad)
         last = -99
         for s in c["steps"]:
             t = s["t"] if isinstance(s["t"], (int, float)) else s["t"].get(b)

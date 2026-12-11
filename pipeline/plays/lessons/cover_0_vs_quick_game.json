@@ -32,7 +32,9 @@
       "track": [[0, 38, -0.8], [0.5, 38.1, 1.6], [1.05, 35.6, 3.8], [1.6, 33.0, 6.0], [2.4, 31.5, 12.0], [3.0, 31.0, 16.5]] },
     "Z": { "key": true, "role": "Right outside receiver: go route", "route": 2.2, "track": [[0, 47, -1.8], [1.0, 47.3, 5.5], [2.2, 47.6, 15.5]] },
 
+    "LDT": { "label": "T", "role": "Defensive tackle: lined up outside the left guard", "at": [23.9, 0.9] },
     "W": { "label": "W", "role": "Linebacker: blitzes the left A gap", "track": [[0, 25.6, 1.6], [0.5, 25.4, -1.6], [1.2, 25.3, -2.6]], "path": { "until": 0.5, "kind": "rush" } },
+    "RDT": { "label": "T", "role": "Defensive tackle: lined up outside the right guard", "at": [29.6, 0.9] },
     "M": { "role": "Middle linebacker: blitzes the right A gap", "track": [[0, 27.8, 1.6], [0.5, 27.6, -1.0]], "path": { "until": 0.5, "kind": "rush" } },
     "SS": { "key": true, "role": "Strong safety: blitzes off the right edge, unblocked",
       "track": [[0, 34.8, 2.2], [0.6, 35.3, -1.4], [1.3, 30.5, -5.0], [1.7, 27.8, -5.6]], "path": { "until": 1.3, "kind": "rush" } },

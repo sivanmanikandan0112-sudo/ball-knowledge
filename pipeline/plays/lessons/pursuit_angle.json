@@ -42,7 +42,7 @@
     "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6], [0.6, 34.4, 3.4], [1.4, 33.8, 3.0]] },
     "SS": { "role": "Strong safety", "track": [[0, 38, 8], [1.0, 39.4, 7.0], [1.8, 40.4, 7.2]] },
     "M": { "role": "Middle linebacker", "track": [[0, 27.6, 5.0], [1.0, 30.0, 3.6], [2.0, 32.6, 5.0], [3.2, 34.6, 12.0]] },
-    "W": { "role": "Weak-side linebacker", "track": [[0, 22.3, 4.8], [1.2, 26.0, 4.0], [2.4, 31.0, 6.0], [3.6, 34.4, 12.0]] },
+    "W": { "role": "Weak-side linebacker", "track": [[0, 22.3, 4.8], [1.2, 26.0, 4.0], [2.4, 31.0, 6.0], [3.6, 32.4, 10.8]] },
     "CBR": { "role": "Right cornerback", "track": [[0, 48.3, 7], [1.4, 46.6, 8.0], [3.0, 44.0, 14.0], [4.0, 41.6, 22.0]] },
     "CBL": { "role": "Left cornerback", "track": [[0, 5.0, 7], [1.0, 5.6, 6.0], [3.0, 12.0, 10.0]] }
   },
@@ -65,7 +65,7 @@
     { "t": { "angle": 4.3, "chase": 5.0 }, "title": "The result",
       "text": {
         "angle": "A gain of about 25, and no more. The safety got there first because he aimed where the runner was going.",
-        "chase": "A gain of about 40, and the safety is still a step behind. A bad angle turns a long run into a much longer one."
+        "chase": "A gain of more than 30, and the safety is still a step behind. A bad angle turns a long run into a much longer one."
       } }
   ],
   "lesson": {

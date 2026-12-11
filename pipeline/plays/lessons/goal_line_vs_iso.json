@@ -32,7 +32,7 @@
       "then": { "attack": [[1.0, 29.6, 0.6], [1.6, 29.6, 0.8]], "wait": [[1.1, 29.8, 1.8], [1.5, 30.0, 3.2]] } },
     "RB": { "key": true, "role": "Running back: follows the fullback", "path": { "until": 2.2, "kind": "carry" },
       "track": [[0, 26.67, -7.0], [0.5, 27.2, -4.6], [0.9, 28.6, -2.2], [1.2, 29.4, -0.6]],
-      "then": { "attack": [[1.6, 29.6, 0.4], [2.0, 29.4, 0.9]], "wait": [[1.6, 29.8, 1.4], [1.9, 30.0, 3.0], [2.2, 30.2, 4.4]] } },
+      "then": { "attack": [[1.6, 29.0, -0.3], [2.0, 28.7, 0.5]], "wait": [[1.6, 29.8, 1.4], [1.9, 30.0, 3.0], [2.2, 30.2, 4.4]] } },
     "LG": { "role": "Left guard", "track": [[0, 24.6, -0.8], [0.5, 24.8, 0.4]] },
     "C": { "role": "Center: blocks the left tackle", "track": [[0, 26.67, -0.8], [0.5, 26.2, 0.2]] },
     "RG": { "role": "Right guard: blocks the tackle in front of him", "track": [[0, 28.73, -0.8], [0.5, 28.6, 0.4]] },
@@ -49,7 +49,7 @@
     "LDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 25.4, 0.9], [0.5, 25.8, 0.6]] },
     "RDT": { "label": "T", "role": "Defensive tackle", "track": [[0, 28.2, 0.9], [0.5, 28.0, 0.8]] },
     "RE": { "label": "E", "role": "Right defensive end", "track": [[0, 32.6, 0.9], [0.5, 32.2, 0.8]] },
-    "SS": { "role": "Strong safety: down in the box", "track": [[0, 37.0, 3.6], [0.6, 35.8, 2.8], [1.4, 33.6, 2.0]] },
+    "SS": { "role": "Strong safety: down in the box", "track": [[0, 37.0, 3.6], [0.6, 35.8, 2.8], [1.4, 34.8, 1.8]] },
     "FS": { "role": "Free safety", "track": [[0, 26.67, 6.5], [1.0, 28.4, 4.6], [2.0, 29.6, 3.6]] },
     "CBL": { "role": "Left cornerback", "track": [[0, 6.3, 1.2], [1.0, 6.8, 3.4]] },
     "CBR": { "role": "Right cornerback", "track": [[0, 46.7, 1.2], [1.0, 46.4, 2.8]] }

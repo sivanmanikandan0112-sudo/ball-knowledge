@@ -28,13 +28,13 @@
     "X": { "key": true, "role": "Left outside receiver: curl at 12 yards", "route": 1.95, "track": [[0, 6, -0.8], [1.6, 6.4, 11.6], [1.95, 7.4, 10.6]],
       "then": { "curl": [[2.75, 7.4, 10.6], [3.4, 8.6, 13.4]] } },
     "H": { "key": true, "role": "Left slot receiver: quick hitch", "route": 1.25, "track": [[0, 13.5, -1.8], [1.0, 13.6, 4.8], [1.25, 13.9, 4.2]],
-      "then": { "slot": [[1.6, 13.9, 4.2], [2.9, 15.2, 11.5]] } },
+      "then": { "slot": [[1.75, 13.8, 4.0], [2.2, 13.0, 2.6], [2.9, 10.2, -1.6]] } },
     "Y": { "role": "Tight end, split out right: seam", "route": 2.2, "track": [[0, 38, -0.8], [1.0, 37.4, 6.0], [2.2, 36.6, 15.5]] },
     "Z": { "role": "Right outside receiver: go route", "route": 2.4, "track": [[0, 47, -1.8], [1.2, 47.2, 8.0], [2.4, 47.5, 17.0]] },
 
     "LE": { "key": true, "role": "Left defensive end: drops into the short zone on the left", "track": [[0, 20.6, 0.9], [0.4, 20.2, 1.6], [1.15, 15.8, 4.7]],
       "path": { "until": 1.15, "kind": "drop" },
-      "then": { "slot": [[1.6, 14.4, 4.4], [2.3, 15.4, 9.0], [2.9, 16.4, 13.6]], "curl": [[1.6, 15.4, 5.0], [2.75, 12.0, 8.0]] } },
+      "then": { "slot": [[1.6, 14.6, 3.5], [2.2, 12.4, 1.2], [2.9, 9.2, -2.4]], "curl": [[1.6, 15.4, 5.0], [2.75, 12.0, 8.0]] } },
     "N": { "key": true, "role": "Nickel: blitzes from the slot", "track": [[0, 16.0, 3.2], [0.6, 18.6, 0.2], [1.2, 21.6, -3.6]], "path": { "until": 1.2, "kind": "rush" } },
     "W": { "role": "Linebacker: blitzes the A gap", "track": [[0, 24.8, 4.2], [0.6, 25.2, 0.6], [1.1, 25.3, -2.2]], "path": { "until": 1.1, "kind": "rush" } },
     "M": { "role": "Middle linebacker: middle hook zone", "track": [[0, 29.5, 5.2], [0.8, 28.4, 8.0], [1.6, 27.0, 9.8]] },
@@ -76,7 +76,7 @@
       } },
     { "t": { "slot": 2.9, "curl": 3.4 }, "title": "The result",
       "text": {
-        "slot": "An interception, and the end has room to run. That's the trick of a fire zone: the quarterback reads 'blitz', throws to where the blitzer left, and a defender he didn't account for is there.",
+        "slot": "An interception. The end turns and runs back the other way, toward the offense's end zone, until H catches him about 6 yards later. That's the trick of a fire zone: the quarterback reads 'blitz', throws to where the blitzer left, and a defender he didn't account for is there.",
         "curl": "A gain of about 13. A fire zone only rushes five and keeps three deep, so if the quarterback isn't fooled, there's room in front of the deep defenders."
       } }
   ],

@@ -33,13 +33,13 @@
     "Y": { "role": "Tight end: blocks like it's a run", "track": [[0, 32.9, -0.8], [0.5, 33.4, -0.2], [1.5, 33.4, -1.0]] },
     "Z": { "role": "Right outside receiver: go route", "route": 3.0, "track": [[0, 47, -1.8], [1.0, 47.4, 6.0], [2.2, 47.8, 16.0], [3.0, 48.0, 22.0]] },
 
-    "W": { "key": true, "role": "Weak-side linebacker: hook zone", "track": [[0, 22.3, 4.8]],
-      "then": { "bite": [[0.6, 23.4, 3.4], [1.2, 24.4, 2.8], [2.0, 24.0, 4.6]], "drop": [[0.6, 21.8, 6.4], [1.6, 20.6, 9.6], [2.6, 20.4, 11.0]] } },
-    "M": { "key": true, "role": "Middle linebacker: hook zone", "track": [[0, 27.6, 5.0]],
+    "W": { "key": true, "role": "Weak-side linebacker: curl-to-flat zone on the left", "track": [[0, 22.3, 4.8]],
+      "then": { "bite": [[0.6, 23.4, 3.4], [1.2, 24.4, 2.8], [2.0, 24.0, 4.6]], "drop": [[0.6, 21.0, 6.4], [1.6, 18.4, 9.0], [2.6, 16.8, 10.0]] } },
+    "M": { "key": true, "role": "Middle linebacker: middle hook zone", "track": [[0, 27.6, 5.0]],
       "then": { "bite": [[0.6, 28.4, 3.6], [1.2, 29.2, 3.0], [2.0, 28.6, 5.6], [3.0, 29.6, 10.0]], "drop": [[0.6, 27.2, 7.0], [1.6, 27.2, 11.0], [2.6, 28.6, 15.6], [3.3, 31.4, 18.0]] } },
-    "S": { "role": "Strong-side linebacker", "track": [[0, 34.8, 4.6]],
-      "then": { "bite": [[0.6, 34.6, 3.2], [1.2, 34.0, 2.6]], "drop": [[0.6, 35.6, 5.6], [1.6, 37.0, 6.4], [2.4, 37.8, 5.4], [3.4, 38.4, 4.6]] } },
-    "SS": { "role": "Strong safety: curl-to-flat zone", "track": [[0, 38, 8]],
+    "S": { "role": "Strong-side linebacker: hook zone on the right", "track": [[0, 34.8, 4.6]],
+      "then": { "bite": [[0.6, 34.6, 3.2], [1.2, 34.0, 2.6]], "drop": [[0.6, 34.8, 6.4], [1.6, 34.2, 8.6], [2.4, 35.0, 8.2], [3.4, 38.4, 4.6]] } },
+    "SS": { "role": "Strong safety: curl-to-flat zone on the right", "track": [[0, 38, 8]],
       "then": { "bite": [[0.6, 37.6, 6.6], [1.2, 37.0, 5.6]], "drop": [[1.2, 39.0, 8.6], [2.4, 40.6, 9.4]] } },
     "FS": { "key": true, "role": "Free safety: deep middle third", "track": [[0, 26.67, 13]],
       "then": { "bite": [[1.0, 26.8, 12.4], [2.0, 27.0, 13.0], [3.0, 29.2, 15.6], [3.6, 32.4, 18.0], [4.2, 36.8, 20.8]], "drop": [[1.0, 26.67, 14.4], [2.0, 27.0, 16.6]] } },
@@ -50,9 +50,10 @@
     { "owner": "CBL", "label": "Deep third", "cx": 8.9, "cy": 20, "rx": 8.6, "ry": 3.6 },
     { "owner": "FS", "label": "Deep third", "cx": 26.67, "cy": 20, "rx": 8.6, "ry": 3.6 },
     { "owner": "CBR", "label": "Deep third", "cx": 44.4, "cy": 20, "rx": 8.6, "ry": 3.6 },
-    { "owner": "W", "label": "Hook", "cx": 20.5, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
-    { "owner": "M", "label": "Hook", "cx": 29.0, "cy": 9.5, "rx": 4.6, "ry": 3.2 },
-    { "owner": "SS", "label": "Curl-flat", "cx": 40.5, "cy": 8.5, "rx": 6, "ry": 3.2 }
+    { "owner": "W", "label": "Curl-flat", "cx": 15.0, "cy": 8.5, "rx": 6, "ry": 3.2 },
+    { "owner": "M", "label": "Hook", "cx": 26.67, "cy": 9.5, "rx": 4.2, "ry": 3.2 },
+    { "owner": "S", "label": "Hook", "cx": 34.6, "cy": 9.5, "rx": 4.2, "ry": 3.2 },
+    { "owner": "SS", "label": "Curl-flat", "cx": 42.4, "cy": 8.5, "rx": 6, "ry": 3.2 }
   ],
   "branchQuestion": "Do the linebackers bite on the fake?",
   "branchOrder": ["bite", "drop"],
@@ -80,7 +81,7 @@
       } },
     { "t": { "bite": 4.2, "drop": 3.4 }, "title": "The result",
       "text": {
-        "bite": "A gain of about 28 before the free safety catches up. Three steps forward on the fake turned into thirty yards behind them.",
+        "bite": "A gain of about 22 before the free safety catches up. Three steps forward on the fake turned into a big play behind them.",
         "drop": "A gain of about 5. Play action only works when the defense believes the run."
       } }
   ],
