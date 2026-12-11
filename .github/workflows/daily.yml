@@ -1,11 +1,15 @@
 name: Daily stat
 
-# nflverse refreshes its data overnight after games. 14:00 UTC (9-10am US Eastern)
-# gives it time to finish. Runs every day; in the offseason the cards draw on
+# Runs five times a day. GitHub often starts scheduled jobs hours late and
+# sometimes skips one, so a single daily slot can miss a day. Each run is safe to
+# repeat: the first run after midnight US Eastern releases that day's stat and
+# play, and later runs only refresh the leaderboards as nflverse posts new games.
+# Times are UTC (00:23, 04:23, 08:23, 12:23, 16:23 Eastern in winter), off the
+# top of the hour, when GitHub is busiest. In the offseason the cards draw on
 # last season's data.
 on:
   schedule:
-    - cron: "0 14 * * *"
+    - cron: "23 5,9,13,17,21 * * *"
   workflow_dispatch:
   push:            # redeploy when code changes (the bot's own data commits don't retrigger)
     branches: [main]
