@@ -95,8 +95,8 @@
       ? { weekday: "long", month: "long", day: "numeric", year: "numeric" }
       : { weekday: "short", month: "short", day: "numeric" });
   }
-  function todayET() {
-    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  function todayCT() {
+    const p = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
     return p; // YYYY-MM-DD
   }
   function sampleText(stat, row) {
@@ -711,7 +711,7 @@
     try { card = await getJSON(`data/cards/${id}.json`); } catch (e) { return notFound("That stat hasn't been released yet."); }
     const stat = card.snapshot;
     const n = dailyNumber(daily, card.id);
-    const isNew = card.kind === "daily" && card.date === todayET();
+    const isNew = card.kind === "daily" && card.date === todayCT();
     setTitle(asToday ? "Today's stat" : stat.name);
 
     const label = card.kind === "daily" ? `Daily #${n}` : "Launch set";
@@ -1141,7 +1141,7 @@
     const play = await getJSON(`${base}/${entry.id}.json`);
     const statIdx = await getJSON("data/stats/index.json").catch(() => null);
     const glossary = await getJSON("data/glossary.json").catch(() => ({ terms: [] }));
-    const isToday = !preview && entry.date === todayET();
+    const isToday = !preview && entry.date === todayCT();
     setTitle(id ? play.title : "Today's play");
     const L = play.lesson;
     const n = plays.findIndex((p) => p.id === entry.id) + 1;

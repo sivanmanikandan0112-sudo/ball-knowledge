@@ -1,15 +1,17 @@
 name: Daily stat
 
-# Runs five times a day. GitHub often starts scheduled jobs hours late and
-# sometimes skips one, so a single daily slot can miss a day. Each run is safe to
-# repeat: the first run after midnight US Eastern releases that day's stat and
-# play, and later runs only refresh the leaderboards as nflverse posts new games.
-# Times are UTC (00:23, 04:23, 08:23, 12:23, 16:23 Eastern in winter), off the
-# top of the hour, when GitHub is busiest. In the offseason the cards draw on
-# last season's data.
+# The site's day starts at midnight US Central (pipeline/build.py TZ). GitHub
+# starts scheduled jobs late and sometimes skips one, so there are six tries
+# around midnight Central, then three daytime refreshes. Every run is safe to
+# repeat: the first one after midnight releases that day's stat and play, and
+# later runs only refresh the leaderboards as nflverse posts new games.
+# Cron is UTC with no daylight saving. 05:01 UTC is 12:01 AM in summer (CDT)
+# and 11:01 PM in winter (CST), when it only refreshes; 06:01 UTC is 12:01 AM
+# in winter. In the offseason the cards draw on last season's data.
 on:
   schedule:
-    - cron: "23 5,9,13,17,21 * * *"
+    - cron: "1,31 5,6,7 * * *"
+    - cron: "17 14,18,22 * * *"
   workflow_dispatch:
   push:            # redeploy when code changes (the bot's own data commits don't retrigger)
     branches: [main]
@@ -56,7 +58,8 @@ jobs:
           git config user.name "ball-knowledge-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add site/data
-          git diff --cached --quiet || git commit -m "Daily data $(date -u +%F)"
+          # Skip the commit when only the build time changed (refresh runs with no new data).
+          git diff --cached --quiet -- . ':!site/data/meta.json' || git commit -m "Daily data $(TZ=America/Chicago date +%F)"
           git push
 
       - uses: actions/configure-pages@v5

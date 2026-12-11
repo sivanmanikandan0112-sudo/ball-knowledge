@@ -398,7 +398,7 @@ def preview():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=["check", "release", "preview"])
-    ap.add_argument("--date", help="Release date, YYYY-MM-DD (default: today, US Eastern)")
+    ap.add_argument("--date", help="Release date, YYYY-MM-DD (default: today, US Central)")
     args = ap.parse_args()
     if args.command == "check":
         order, compiled, problems = load_all()

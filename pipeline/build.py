@@ -49,7 +49,7 @@ ROOT = Path(__file__).resolve().parent.parent
 CACHE = ROOT / "pipeline" / ".cache"
 OUT = ROOT / "site" / "data"
 HISTORY = ROOT / "pipeline" / "history"
-TZ = ZoneInfo("America/New_York")
+TZ = ZoneInfo("America/Chicago")  # the site's day starts at midnight US Central
 QUEUE_WARN = 7          # warn when fewer queued stats than this remain
 OFFSEASON_DAYS = (0, 2, 4)  # Mon, Wed, Fri
 
@@ -869,7 +869,7 @@ def default_season(today):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--season", type=int)
-    ap.add_argument("--date", help="Build date, YYYY-MM-DD (default: today, US Eastern)")
+    ap.add_argument("--date", help="Build date, YYYY-MM-DD (default: today, US Central)")
     ap.add_argument("--refresh", action="store_true", help="Re-download even if cached")
     ap.add_argument("--relaunch", action="store_true",
                     help="Forget all releases and start a new launch on this date")
